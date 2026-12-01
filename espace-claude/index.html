@@ -71,6 +71,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/SimreseauV4.exe" download><b>SimRéseau V4 — version sans les services (Windows)</b><span>SimreseauV4.exe · 8 Mo · Windows 10/11 64 bits · sans installation · version précédente</span></a>
     <a class="card dl" href="logiciel/bastion-windows.zip" download><b>Bastion — pare-feu personnel (Windows)</b><span>bastion-windows.zip · 0,1 Mo · Python 3 requis · lanceur lancer_windows.bat · droits administrateur</span></a>
     <a class="card dl" href="logiciel/bastion-linux.zip" download><b>Bastion — pare-feu personnel (Linux)</b><span>bastion-linux.zip · 0,1 Mo · Python 3 + nftables · lanceur lancer_linux.sh · sudo</span></a>
+    <a class="card dl" href="logiciel/sd-rescue.zip" download><b>SD Rescue — effacement, test et formatage de cartes SD (Windows)</b><span>sd-rescue.zip · 0,02 Mo · Windows 10/11 · PowerShell intégré · lanceur Lancer-SDRescue.bat · droits administrateur</span></a>
     <a class="card dl" href="logiciel/ciel-scan.exe" download><b>ciel-scan — scanner réseau pédagogique (Windows)</b><span>ciel-scan.exe · 0,7 Mo · Windows 64 bits · ligne de commande · sans installation</span></a>
     <a class="card dl" href="logiciel/wordcraft-0.8.0-windows-x64.msi" download><b>WordCraft — traitement de texte libre, équivalent de Word (Windows)</b><span>wordcraft-0.8.0-windows-x64.msi · 81 Mo · Windows 64 bits · installeur · logiciel tiers open source (ArtCraft), jeune version 0.8</span></a>
     <a class="card dl" href="logiciel/gridcraft-0.11.1-windows-x64.msi" download><b>GridCraft — tableur libre, équivalent d’Excel (Windows)</b><span>gridcraft-0.11.1-windows-x64.msi · 15 Mo · Windows 64 bits · installeur · logiciel tiers open source (ArtCraft)</span></a>
@@ -95,6 +96,14 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <li>L’interface s’ouvre dans le navigateur. Sans droits administrateur, elle démarre en mode simulation (rien n’est appliqué).</li>
   </ol>
   <p class="note warn">Un pare-feu mal réglé peut couper la connexion : après « Appliquer », il faut « Confirmer » sous 30 secondes, sinon l’ancien état revient seul. Testé sous Linux ; les commandes Windows sont générées mais n’ont pas encore été essayées sur un vrai Windows.</p>
+  <h2>SD Rescue</h2>
+  <p>Outil de réparation de cartes SD à interface graphique : effacement de chaque secteur (0x00 ou 0xFF), test intégral écriture/relecture qui détecte les secteurs défectueux et les fausses cartes (comme H2testw), diagnostic en lecture seule, suppression de la protection en écriture logicielle, puis partition MBR alignée sur 4 Mo et formatage selon la norme SD (FAT16, FAT32 ou exFAT avec la bonne taille de cluster). Seuls les supports amovibles sont proposés et il faut taper EFFACER pour confirmer. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/sd-rescue">dossier sd-rescue</a>.</p>
+  <ol class="steps">
+    <li>Cliquer sur la carte « SD Rescue » ci-dessus, puis décompresser l’archive.</li>
+    <li>Double-cliquer sur <code>Lancer-SDRescue.bat</code> et accepter la demande d’administrateur. Si Windows bloque le fichier : clic droit › Propriétés › « Débloquer ».</li>
+    <li>Choisir la carte, le mode d’effacement, puis « Effacer et formater la carte ».</li>
+  </ol>
+  <p class="note warn">Toutes les données de la carte sont effacées définitivement. Un vrai formatage « bas niveau » d’usine est impossible à travers un lecteur de cartes : l’outil fait le plus proche possible. Pas encore essayé sur un vrai Windows : commencer par le bouton « Diagnostic » (lecture seule) sur une carte sans données importantes.</p>
   <h2>ciel-scan</h2>
   <p>Scanner réseau écrit en Rust pour le bac pro CIEL, sur le modèle des scanners d’administration : balayage d’une plage d’adresses (ping), ports TCP ouverts, nom DNS, adresse MAC et fabricant, SNMP v2c, dossiers partagés Windows, réveil à distance (Wake-on-LAN) et export CSV. Le code est écrit de zéro à partir des protocoles publics et se lit en classe : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/ciel-scan">code source et README</a>.</p>
   <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation. Par défaut, le programme refuse les adresses publiques.</p>

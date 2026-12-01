@@ -1,0 +1,45 @@
+SD Rescue 1.0 - Formatage bas niveau et reparation de cartes SD (Windows 10 / 11)
+=================================================================================
+
+LANCEMENT
+  Double-clic sur "Lancer-SDRescue.bat", puis accepter la demande d'administrateur.
+  (Aucune installation : utilise PowerShell, deja present dans Windows.)
+  Si Windows bloque le fichier telecharge : clic droit > Proprietes > cocher "Debloquer".
+
+UTILISATION
+  1. Inserer la carte, cliquer "Actualiser", choisir la carte dans la liste.
+  2. Choisir le mode d'effacement :
+     - Rapide       : efface seulement la table de partitions (quelques secondes).
+     - Complet 0x00 : reecrit tous les secteurs avec des zeros.
+     - Complet 0xFF : reecrit tous les secteurs avec 0xFF (etat "vierge" de la flash).
+     - Test integral: ecrit un motif unique dans chaque secteur puis relit tout
+                      (secteurs defectueux + fausses cartes, comme H2testw).
+  3. Formatage : "Auto (norme SD)" choisit seul le bon systeme de fichiers :
+       <= 2 Go  -> FAT16, cluster 32 Ko
+       4-32 Go  -> FAT32, cluster 32 Ko
+       > 32 Go  -> exFAT, cluster 128 Ko (256 Ko au-dela de 512 Go)
+     Partition MBR alignee sur 4 Mo (comme l'outil officiel de la SD Association).
+  4. Cliquer "EFFACER ET FORMATER LA CARTE" et taper EFFACER pour confirmer.
+
+OUTILS
+  - Diagnostic (lecture seule) : lit toute la carte sans rien modifier.
+  - Retirer la protection en ecriture : attribut disque + strategie du registre.
+  - Exporter le journal : sauvegarde le rapport en .txt.
+
+SECURITE
+  - Seuls les supports amovibles (lecteurs SD, cles USB) sont proposes.
+    Disques internes, disque systeme et disques durs externes sont exclus.
+  - Avant chaque operation, l'outil verifie que la carte n'a pas change
+    (meme numero, meme nom, meme capacite).
+
+A SAVOIR
+  - Un "vrai" formatage bas niveau (reconstruction des secteurs physiques)
+    est fait en usine par le controleur de la carte : aucun logiciel ne peut le
+    refaire a travers un lecteur USB. Le plus proche possible, c'est ce que fait
+    cet outil : reecriture de chaque secteur + structure conforme a la norme SD.
+  - Le verrou "LOCK" sur le cote de la carte ou de l'adaptateur ne se
+    contourne pas par logiciel.
+  - Une carte qui repasse toute seule en lecture seule, ou qui accumule des
+    erreurs au test integral, est en fin de vie : a remplacer.
+  - Duree indicative d'un effacement complet : capacite / vitesse d'ecriture
+    (ex. 32 Go a 15 Mo/s = environ 35 min). Le test integral prend le double.
