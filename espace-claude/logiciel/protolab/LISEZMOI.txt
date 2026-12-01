@@ -1,0 +1,80 @@
+ProtoLab 1.0 — atelier d'électronique pour Linux (inspiré de Fritzing)
+=====================================================================
+
+INSTALLATION (une seule fois, sans droits administrateur)
+  1. Décompresser l'archive, ouvrir un terminal dans le dossier « protolab ».
+  2. Lancer :   ./installer.sh
+  3. ProtoLab apparaît dans le menu des applications (rubrique Éducation)
+     et se lance aussi avec la commande :   protolab
+
+  Sans installer : double-clic sur protolab.sh (ou : ./protolab.sh).
+  Désinstaller   : ./desinstaller.sh
+
+  ProtoLab s'ouvre dans sa propre fenêtre avec Chromium / Chrome / Brave / Edge
+  (sinon Firefox, sinon le navigateur par défaut). Fonctionne aussi sur
+  Raspberry Pi OS. Aucune connexion Internet nécessaire.
+  Conseillé :  sudo apt install chromium   (ou chromium-browser sur Ubuntu)
+
+LES TROIS VUES (comme Fritzing)
+  - Plaque d'essai : montage réaliste ; colonnes de 5 trous reliées, rails + / − ;
+    survoler un trou allume en vert tous les points reliés ; pattes vertes = branchées,
+    rouges = en l'air.
+  - Schéma : symboles normalisés (résistance rectangulaire européenne).
+  - Circuit imprimé : empreintes aux vraies dimensions (mm), pastilles, perçages,
+    pistes dessus/dessous, contrôle des règles (DRC) et export Gerber.
+  Les connexions sont partagées : ce qui est câblé dans une vue apparaît en
+  pointillés (« chevelu ») dans les autres. Double-clic sur un pointillé = liaison.
+
+SIMULATEUR (bouton ▶ Simuler ou F5)
+  Simulation temporelle en continu : analyse nodale, Newton-Raphson, modèles de
+  diodes, LED, transistors bipolaires et MOSFET, AOP à pôle dominant, NE555,
+  logique CMOS / 74HC, compteur CD4017, relais avec bobine, Arduino Nano à broches
+  réglables (entrée, sortie, clignotement « Blink », MLI).
+  - Les LED et ampoules s'allument, le moteur tourne, le buzzer sonne.
+  - Multimètre (V, A, Ω) et oscilloscope 2 voies avec mesure de fréquence.
+  - Pendant la simulation : clic sur les boutons / interrupteurs, molette sur les
+    potentiomètres, LDR, CTN et alimentations.
+  - Détection des erreurs : LED grillée, résistance qui fume, condensateur chimique
+    à l'envers qui explose, court-circuit de pile, transistor claqué faute de diode
+    de roue libre, broche d'Arduino surchargée... avec explication.
+
+BIBLIOTHÈQUE (61 composants, chacun avec dessin réaliste, symbole et empreinte)
+  Plaques d’essai : Plaque d’essai demi (400 pts), Plaque d’essai complète (830 pts)
+  Passifs : Résistance, Potentiomètre, Condensateur céramique, Condensateur électrolytique, Inductance, Quartz
+  Semi-conducteurs : Diode de signal 1N4148, Diode de redressement 1N4007, Diode Zener, Pont de diodes
+  Optoélectronique : LED 5 mm, LED RVB (cathode commune), Afficheur 7 segments
+  Transistors : NPN 2N2222, NPN BC547, PNP BC557, PNP 2N3906, Darlington TIP120, MOSFET-N 2N7000, MOSFET-N IRF520, MOSFET-N IRLZ44N, MOSFET-P IRF9540
+  Circuits intégrés : NE555 temporisateur, LM358 double AOP, LM741 AOP
+  Logique : 74HC00 4 × NAND, 74HC02 4 × NOR, 74HC04 6 × NON, 74HC08 4 × ET, 74HC32 4 × OU, 74HC86 4 × OU-X, CD4011 4 × NAND, CD4093 4 × NAND trigger, CD4069 6 × NON, CD4081 4 × ET, CD4071 4 × OU, CD4017 compteur décimal
+  Alimentation : 7805 régulateur 5 V, 7812 régulateur 12 V, LM317 régulateur ajustable, Pile / batterie, Alimentation de laboratoire, Générateur de signaux (GBF), Masse (0 V)
+  Interrupteurs : Bouton-poussoir, Interrupteur à glissière (inverseur), Relais 5 V (SRD-05VDC)
+  Actionneurs : Moteur à courant continu, Buzzer actif 5 V, Ampoule
+  Capteurs : Photorésistance (LDR), Thermistance CTN 10 kΩ
+  Microcontrôleurs : Arduino Nano
+  Connectique : Barrette mâle, Barrette femelle, Bornier à vis 2 points
+  Instruments : Multimètre, Oscilloscope 2 voies
+  Circuit imprimé : Carte de circuit imprimé
+
+EXEMPLES PRÊTS À SIMULER (menu Exemples)
+  LED + résistance · Diviseur de tension + multimètre · Clignotant NE555 avec
+  oscilloscope · Veilleuse automatique (LDR + transistor) · Régulateur 7805 ·
+  Arduino Nano « Blink » · Chenillard 10 LED (NE555 + CD4017)
+
+FICHIERS ET EXPORTS
+  - Projets : fichiers .protolab (JSON lisible), sauvegarde automatique du
+    dernier projet à chaque modification.
+  - Export : image PNG / SVG de la vue, nomenclature CSV (tableur), liste des
+    connexions, netlist SPICE, fichiers Gerber + perçage Excellon (ZIP).
+
+RACCOURCIS
+  R pivoter · Suppr supprimer · Ctrl+D dupliquer · flèches déplacer
+  Ctrl+Z / Ctrl+Y annuler / rétablir · Ctrl+S enregistrer · Ctrl+O ouvrir
+  Ctrl+1/2/3 changer de vue · F ajuster · F5 simuler · L couche PCB · F1 aide
+  Glisser le fond / clic droit / Espace = déplacer la vue · molette = zoom
+  Maj + glisser = sélection rectangulaire · Alt + glisser depuis un fil = dérivation
+
+LIMITES CONNUES
+  - Le programme de l'Arduino n'est pas émulé (broches réglées à la main).
+  - Pas d'autorouteur : le chevelu peut être converti en liaisons directes,
+    à arranger ensuite ; le DRC signale croisements et écarts < 0,3 mm.
+  - La sérigraphie Gerber contient les contours des composants (pas les textes).

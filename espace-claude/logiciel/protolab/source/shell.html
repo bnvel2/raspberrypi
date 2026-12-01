@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProtoLab — atelier d’électronique</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f4a'/%3E%3Cg fill='%23f4f1e8'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='32' cy='16' r='4'/%3E%3Ccircle cx='48' cy='16' r='4'/%3E%3Ccircle cx='16' cy='48' r='4'/%3E%3Ccircle cx='32' cy='48' r='4'/%3E%3Ccircle cx='48' cy='48' r='4'/%3E%3C/g%3E%3Cpath d='M16 16 C16 34 48 30 48 48' stroke='%23ff5a3c' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><span class="logo">⚡</span> ProtoLab <small>atelier d’électronique</small></div>
+    <div class="menus">
+      <div class="menu"><button>Fichier ▾</button><div class="drop">
+        <a data-act="new">Nouveau projet <kbd>Ctrl+N</kbd></a>
+        <a data-act="open">Ouvrir… <kbd>Ctrl+O</kbd></a>
+        <a data-act="save">Enregistrer <kbd>Ctrl+S</kbd></a>
+        <a data-act="saveas">Enregistrer sous…</a>
+        <hr><a data-act="print">Imprimer la vue…</a>
+      </div></div>
+      <div class="menu"><button>Édition ▾</button><div class="drop">
+        <a data-act="undo">Annuler <kbd>Ctrl+Z</kbd></a>
+        <a data-act="redo">Rétablir <kbd>Ctrl+Y</kbd></a>
+        <hr><a data-act="rotate">Pivoter de 90° <kbd>R</kbd></a>
+        <a data-act="dup">Dupliquer <kbd>Ctrl+D</kbd></a>
+        <a data-act="del">Supprimer <kbd>Suppr</kbd></a>
+        <hr><a data-act="selall">Tout sélectionner <kbd>Ctrl+A</kbd></a>
+      </div></div>
+      <div class="menu"><button>Affichage ▾</button><div class="drop">
+        <a data-act="fit">Ajuster à la fenêtre <kbd>F</kbd></a>
+        <a data-act="zin">Zoom avant <kbd>+</kbd></a>
+        <a data-act="zout">Zoom arrière <kbd>−</kbd></a>
+        <hr><a data-act="v-bb">Plaque d’essai <kbd>Ctrl+1</kbd></a>
+        <a data-act="v-sch">Schéma <kbd>Ctrl+2</kbd></a>
+        <a data-act="v-pcb">Circuit imprimé <kbd>Ctrl+3</kbd></a>
+        <hr><a data-act="togglebottom">Afficher / masquer le panneau du bas</a>
+      </div></div>
+      <div class="menu"><button>Exemples ▾</button><div class="drop" id="exMenu"></div></div>
+      <div class="menu"><button>Exporter ▾</button><div class="drop">
+        <a data-act="png">Image PNG de la vue</a>
+        <a data-act="svg">Image SVG de la vue</a>
+        <hr><a data-act="bom">Nomenclature (liste de pièces, CSV)</a>
+        <a data-act="netlist">Liste des connexions (texte)</a>
+        <a data-act="spice">Netlist SPICE (.cir)</a>
+        <hr><a data-act="gerber">Fichiers de fabrication Gerber + perçage (ZIP)</a>
+      </div></div>
+      <div class="menu"><button>Routage ▾</button><div class="drop">
+        <a data-act="rats2wires">Transformer le chevelu en fils / pistes</a>
+        <a data-act="layer">Couche PCB active : <b id="layerName">dessus</b> <kbd>L</kbd></a>
+        <a data-act="drc">Contrôle des règles (DRC)</a>
+        <a data-act="clearwires">Supprimer les fils / pistes de cette vue</a>
+      </div></div>
+      <div class="menu"><button>Aide ▾</button><div class="drop">
+        <a data-act="help">Guide d’utilisation <kbd>F1</kbd></a>
+        <a data-act="about">À propos</a>
+      </div></div>
+    </div>
+    <div class="simbar">
+      <button id="simBtn" class="sim" title="Lancer / arrêter la simulation (F5)">▶ Simuler</button>
+      <button id="resetBtn" title="Recommencer la simulation à t = 0">⟲</button>
+      <label title="Vitesse de la simulation par rapport au temps réel">Vitesse
+        <select id="speed"><option value="0.01">×0,01</option><option value="0.1">×0,1</option><option value="0.25">×0,25</option><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="5">×5</option></select></label>
+      <label title="Pas de calcul : plus petit = plus précis mais plus lent">Pas
+        <select id="dt"><option value="1e-5">10 µs</option><option value="5e-5">50 µs</option><option value="1e-4" selected>100 µs</option><option value="5e-4">500 µs</option><option value="1e-3">1 ms</option></select></label>
+      <button id="soundBtn" title="Son du buzzer">🔊</button>
+      <span id="simTime">t = 0 s</span>
+    </div>
+  </header>
+  <div id="main">
+    <aside id="bin">
+      <input id="search" type="search" placeholder="Rechercher un composant…">
+      <div id="binList"></div>
+    </aside>
+    <section id="center">
+      <nav id="tabs">
+        <button data-view="bb" class="on">🍞 Plaque d’essai</button>
+        <button data-view="sch">📐 Schéma</button>
+        <button data-view="pcb">🟩 Circuit imprimé</button>
+        <span id="routeInfo"></span>
+        <span class="tools">
+          <button id="rotBtn" title="Pivoter (R)">⟳</button>
+          <button id="delBtn" title="Supprimer (Suppr)">🗑</button>
+          <button id="fitBtn" title="Ajuster (F)">⤢</button>
+          <button id="undoBtn" title="Annuler (Ctrl+Z)">↶</button>
+          <button id="redoBtn" title="Rétablir (Ctrl+Y)">↷</button>
+        </span>
+      </nav>
+      <div id="canvasWrap">
+        <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="tooltip"></div>
+        <div id="toasts"></div>
+        <div id="hint"></div>
+      </div>
+      <div id="bottom">
+        <nav id="btabs"><button data-b="scope" class="on">Oscilloscope</button><button data-b="msg">Messages <span id="msgCount"></span></button><button data-b="notes">Notes du projet</button><span class="sp"></span><button id="bclose" title="Masquer">▾</button></nav>
+        <div id="bpScope" class="bp"><canvas id="scopeCanvas"></canvas><div id="scopeInfo"></div></div>
+        <div id="bpMsg" class="bp" hidden><ul id="msgList"></ul></div>
+        <div id="bpNotes" class="bp" hidden><textarea id="notes" placeholder="Notes, consignes, calculs…"></textarea></div>
+      </div>
+    </section>
+    <aside id="insp"></aside>
+  </div>
+  <footer id="status"><span id="stCoord"></span><span id="stHint">Glissez un composant depuis la colonne de gauche. Glissez depuis une patte ou un trou pour tirer un fil.</span><span id="stProj"></span></footer>
+</div>
+<div id="modal" hidden><div class="mbox"><div class="mhead"><b id="mtitle"></b><button id="mclose">✕</button></div><div id="mbody"></div></div></div>
+<input type="file" id="fileIn" accept=".protolab,.json" hidden>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
