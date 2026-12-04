@@ -115,7 +115,13 @@ PL.UF.prototype.union = function (a, b) {
 // extrémités et coudes de fils, plus les bus internes des pièces.
 PL.localConn = function (prj, view) {
   var uf = new PL.UF(), at = {};
-  function put(x, y, k) { var kk = PL.key(x, y); (at[kk] = at[kk] || []).push(k); uf.find(k); }
+  // sur le circuit imprimé, une piste ne touche que les points de SA couche ;
+  // pastilles traversantes et vias relient les deux couches
+  function put(x, y, k, layer) {
+    uf.find(k);
+    var base = PL.key(x, y), ks = view !== 'pcb' ? [base] : (layer ? [base + '|' + layer] : [base + '|top', base + '|bottom']);
+    ks.forEach(function (kk) { (at[kk] = at[kk] || []).push(k); });
+  }
   prj.parts.forEach(function (part) {
     var d = PL.LIB[part.type];
     if (!d.views[view] || !part[view]) return;
@@ -126,7 +132,7 @@ PL.localConn = function (prj, view) {
   });
   prj.wires.forEach(function (w) {
     if (w.view !== view) return;
-    for (var i = 0; i < w.pts.length; i++) put(w.pts[i][0], w.pts[i][1], 'w' + w.id + ':' + i);
+    for (var i = 0; i < w.pts.length; i++) put(w.pts[i][0], w.pts[i][1], 'w' + w.id + ':' + i, view === 'pcb' ? (w.layer === 'bottom' ? 'bottom' : 'top') : null);
     for (var j = 1; j < w.pts.length; j++) uf.union('w' + w.id + ':0', 'w' + w.id + ':' + j);
   });
   Object.keys(at).forEach(function (k) { var l = at[k]; for (var i = 1; i < l.length; i++) uf.union(l[0], l[i]); });

@@ -32,7 +32,7 @@ PL.S = (function () {
       S.circ(0, 0, 0.55, '#777', null, 0, ' opacity="0.75"') + S.circ(0.5, -0.5, 0.7, '#999', null, 0, ' opacity="0.65"') +
       S.circ(-0.3, -1.1, 0.8, '#aaa', null, 0, ' opacity="0.55"') + S.circ(0.4, -1.7, 0.6, '#bbb', null, 0, ' opacity="0.45"') + '</g>';
   };
-  S.burnt = function (x, y) { return S.text(x, y, '✕', 1.2, '#d00', 'middle', 0, ' font-weight="bold"'); };
+  S.burnt = function (x, y) { return S.line(x - 0.45, y - 0.45, x + 0.45, y + 0.45, '#c00', 0.16) + S.line(x - 0.45, y + 0.45, x + 0.45, y - 0.45, '#c00', 0.16); };
   S.glow = function (x, y, r, color, b) {
     if (!b || b < 0.01) return '';
     b = Math.min(1, b);

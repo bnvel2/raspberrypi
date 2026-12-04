@@ -3,6 +3,7 @@
 App.io = (function () {
   var IO = {};
   function download(name, data, mime) {
+    if (IO.nativeDownload) return IO.nativeDownload(name, data, mime);
     var blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'text/plain;charset=utf-8' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -164,13 +165,13 @@ App.io = (function () {
   IO.drc = function () {
     var prj = App.prj, out = [], board = prj.parts.filter(function (p) { return p.type === 'pcbboard'; })[0];
     var r = PL.ratsnest(prj, 'pcb', App.conn().gc);
-    if (r.unrouted) out.push('⚠ ' + r.unrouted + ' liaison(s) non routée(s) sur le circuit imprimé.');
-    var fps = prj.parts.filter(function (p) { return PL.LIB[p.type].views.pcb && p.pcb && p.type !== 'pcbboard'; });
+    if (r.unrouted) out.push(r.unrouted + ' liaison(s) non routée(s) sur le circuit imprimé.');
+    var fps = prj.parts.filter(function (p) { return PL.LIB[p.type].views.pcb && p.pcb && p.type !== 'pcbboard' && p.type !== 'via'; });
     if (board) {
       var bb = PL.bboxWorld(board, 'pcb');
-      fps.forEach(function (p) { var b = PL.bboxWorld(p, 'pcb'); if (b[0] < bb[0] || b[1] < bb[1] || b[2] > bb[2] || b[3] > bb[3]) out.push('⚠ ' + p.ref + ' dépasse du contour de la carte.'); });
+      fps.forEach(function (p) { var b = PL.bboxWorld(p, 'pcb'); if (b[0] < bb[0] || b[1] < bb[1] || b[2] > bb[2] || b[3] > bb[3]) out.push(p.ref + ' dépasse du contour de la carte.'); });
     }
-    for (var i = 0; i < fps.length; i++) for (var j = i + 1; j < fps.length; j++) if (PL.overlaps(PL.bboxWorld(fps[i], 'pcb'), PL.bboxWorld(fps[j], 'pcb'), -0.2)) out.push('⚠ ' + fps[i].ref + ' et ' + fps[j].ref + ' se chevauchent.');
+    for (var i = 0; i < fps.length; i++) for (var j = i + 1; j < fps.length; j++) if (PL.overlaps(PL.bboxWorld(fps[i], 'pcb'), PL.bboxWorld(fps[j], 'pcb'), -0.2)) out.push(fps[i].ref + ' et ' + fps[j].ref + ' se chevauchent.');
     // espacement entre pistes de réseaux différents (0,3 mm)
     var gc = App.conn().gc, lc = gc.locals.pcb, tr = prj.wires.filter(function (w) { return w.view === 'pcb'; });
     function segd(a, b, c, d) { return Math.min(sd(a, c, d), sd(b, c, d), sd(c, a, b), sd(d, a, b)); }
@@ -182,10 +183,10 @@ App.io = (function () {
       if (gc.uf.find('w' + A.id + ':0') === gc.uf.find('w' + B.id + ':0')) continue;
       for (var a = 1; a < A.pts.length; a++) for (var b2 = 1; b2 < B.pts.length; b2++) {
         var dd = cross(A.pts[a - 1], A.pts[a], B.pts[b2 - 1], B.pts[b2]) ? 0 : segd(A.pts[a - 1], A.pts[a], B.pts[b2 - 1], B.pts[b2]);
-        if (dd - A.width / 2 - B.width / 2 < 0.3) { bad++; if (bad <= 10) out.push('⚠ Pistes trop proches ou qui se croisent sur la couche ' + (A.layer === 'top' ? 'dessus' : 'dessous') + ' (écart ' + Math.max(0, dd - A.width / 2 - B.width / 2).toFixed(2).replace('.', ',') + ' mm < 0,3 mm).'); }
+        if (dd - A.width / 2 - B.width / 2 < 0.3) { bad++; if (bad <= 10) out.push('Pistes trop proches ou qui se croisent sur la couche ' + (A.layer === 'top' ? 'dessus' : 'dessous') + ' (écart ' + Math.max(0, dd - A.width / 2 - B.width / 2).toFixed(2).replace('.', ',') + ' mm < 0,3 mm).'); }
       }
     }
-    App.ui.modal('Contrôle des règles de conception (DRC)', out.length ? '<ul>' + out.map(function (x) { return '<li>' + PL.esc(x) + '</li>'; }).join('') + '</ul><p class="desc">Règles : liaisons complètes, composants dans la carte et sans chevauchement, isolement de 0,3 mm entre pistes de réseaux différents.</p>' : '<p>✓ Aucun problème détecté : la carte est prête à être fabriquée.</p>');
+    App.ui.modal('Contrôle des règles de conception (DRC)', out.length ? '<ul>' + out.map(function (x) { return '<li>' + PL.esc(x) + '</li>'; }).join('') + '</ul><p class="desc">Règles : liaisons complètes, composants dans la carte et sans chevauchement, isolement de 0,3 mm entre pistes de réseaux différents.</p>' : '<p>Aucun problème détecté : la carte est prête à être fabriquée.</p>');
   };
 
   // ---------------------------------------------------------------- Gerber + Excellon + ZIP
@@ -196,11 +197,12 @@ App.io = (function () {
     files.forEach(function (f) {
       var name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
       var h = new DataView(new ArrayBuffer(30));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      var dd = new Date(), dosT = (dd.getHours() << 11) | (dd.getMinutes() << 5) | (dd.getSeconds() >> 1), dosD = ((dd.getFullYear() - 1980) << 9) | ((dd.getMonth() + 1) << 5) | dd.getDate();
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dosT, true); h.setUint16(12, dosD, true);
       h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
       parts.push(new Uint8Array(h.buffer), name, data);
       var c = new DataView(new ArrayBuffer(46));
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dosT, true); c.setUint16(14, dosD, true);
       c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
       central.push(new Uint8Array(c.buffer), name);
       off += 30 + name.length + data.length;

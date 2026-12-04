@@ -124,8 +124,8 @@
     },
     led5: function (d) {
       d = d || 5;
-      return { name: 'LED Ø' + d + ' mm (pas 2,54 mm)', pads: [pad(0, 0, 1.8, 0.9), pad(2.54, 0, 1.8, 0.9, true)],
-        silk: S.path('M' + n(1.27 + d / 2 + 0.4) + ' ' + n(-Math.sqrt(Math.pow(d / 2 + 0.4, 2) - 0.0) * 0.6) + ' A' + n(d / 2 + 0.4) + ' ' + n(d / 2 + 0.4) + ' 0 1 0 ' + n(1.27 + d / 2 + 0.4) + ' ' + n(Math.sqrt(Math.pow(d / 2 + 0.4, 2)) * 0.6), 'none', SILK, 0.15) +
+ return { name: 'LED Ø' + d + ' mm (pas 2,54 mm) — pastille carrée = cathode', pads: [pad(0, 0, 1.8, 0.9), pad(2.54, 0, 1.8, 0.9, true)],
+        silk: S.text(-1.9, -1.9, '+', 1.4, SILK) + S.path('M' + n(1.27 + d / 2 + 0.4) + ' ' + n(-Math.sqrt(Math.pow(d / 2 + 0.4, 2) - 0.0) * 0.6) + ' A' + n(d / 2 + 0.4) + ' ' + n(d / 2 + 0.4) + ' 0 1 0 ' + n(1.27 + d / 2 + 0.4) + ' ' + n(Math.sqrt(Math.pow(d / 2 + 0.4, 2)) * 0.6), 'none', SILK, 0.15) +
           sl(1.27 + d / 2 + 0.4, -(d / 2 + 0.4) * 0.6, 1.27 + d / 2 + 0.4, (d / 2 + 0.4) * 0.6),
         bbox: [1.27 - d / 2 - 0.8, -d / 2 - 0.8, 1.27 + d / 2 + 0.8, d / 2 + 0.8] };
     },
@@ -136,6 +136,8 @@
   };
 
   // ================================================================ Aides plaque d'essai
+  // petit repère imprimé à côté d'une patte (polarité, nom de broche)
+  function mark(x, y, t, size) { return S.text(x, y, t, size || 0.38, '#3b4148', 'middle', 0, ' font-weight="700" stroke="#ffffff" stroke-width="0.09" paint-order="stroke"'); }
   function bbAxial(p, bodyFn, pitch, L) {
     var c = pitch / 2;
     return S.lead(0, 0, c - L / 2 + 0.1, 0) + S.lead(c + L / 2 - 0.1, 0, pitch, 0) + bodyFn(c);
@@ -163,7 +165,7 @@
       }
     };
   }
-  function to92BB(label) {
+  function to92BB(label, letters) {
     return {
       pins: function () { return [[0, 0], [1, 0], [2, 0]]; },
       bbox: function () { return [-0.4, -1.4, 2.4, 0.2]; },
@@ -171,12 +173,13 @@
         var s = S.lead(0, 0, 0, -0.5) + S.lead(1, 0, 1, -0.5) + S.lead(2, 0, 2, -0.5) +
           S.path('M-0.25 -0.45 L2.25 -0.45 L2.25 -1.1 Q1 -1.55 -0.25 -1.1 Z', '#252525', '#111', 0.04) +
           S.text(1, -0.8, label, 0.32, '#ddd');
+        (letters || []).forEach(function (t, i) { s += mark(i + 0.3, -0.22, t, 0.32); });
         if (st && st.burnt) s += S.smoke(1, -1.4);
         return s;
       }
     };
   }
-  function to220BB(label) {
+  function to220BB(label, letters) {
     return {
       pins: function () { return [[0, 0], [1, 0], [2, 0]]; },
       bbox: function () { return [-1.05, -4.1, 3.05, 0.2]; },
@@ -184,7 +187,8 @@
         var s = S.lead(0, 0, 0, -0.8) + S.lead(1, 0, 1, -0.8) + S.lead(2, 0, 2, -0.8) +
           S.rect(-1.0, -4.05, 4.0, 1.6, '#c9ccd0', '#888', 0.04) + S.circ(1, -3.3, 0.36, '#eee', '#888', 0.04) +
           S.rect(-1.0, -2.5, 4.0, 1.8, '#222', '#111', 0.04) + S.text(1, -1.6, label, 0.45, '#ddd');
-        if (st && (st.burnt || st.hot)) s += st.burnt ? S.smoke(1, -2.5) : S.text(1, -4.5, '🌡', 0.8);
+        (letters || []).forEach(function (t, i) { s += mark(i + (t.length > 1 ? 0 : 0.3), -0.3, t, t.length > 1 ? 0.26 : 0.32); });
+        if (st && (st.burnt || st.hot)) s += st.burnt ? S.smoke(1, -2.5) : S.rect(-1.0, -4.05, 4.0, 3.35, '#ff5a00', null, 0, 0.1, ' opacity="0.35"');
         return s;
       }
     };
@@ -445,7 +449,7 @@
       pins: function () { return [[0, 0], [1, 0]]; }, bbox: function () { return [-0.6, -3.1, 1.6, 0.2]; },
       draw: function (p, st) {
         if (st && st.burnt) return S.lead(0, 0, 0, -0.5) + S.lead(1, 0, 1, -0.5) + S.path('M-0.5 -0.5 L1.5 -0.5 L1.5 -1.9 L1.1 -2.4 L0.7 -1.9 L0.3 -2.5 L-0.1 -1.9 L-0.5 -2.3 Z', '#26314d', '#111', 0.04) + S.smoke(0.5, -2.6);
-        return S.lead(0, 0, 0, -0.5) + S.lead(1, 0, 1, -0.5) + S.rect(-0.55, -3.0, 2.1, 2.5, '#26314d', '#151c2e', 0.04, 0.25) +
+        return S.lead(0, 0, 0, -0.5) + S.lead(1, 0, 1, -0.5) + mark(-0.42, -0.25, '+') + mark(1.42, -0.25, '−') + S.rect(-0.55, -3.0, 2.1, 2.5, '#26314d', '#151c2e', 0.04, 0.25) +
           S.rect(1.05, -3.0, 0.45, 2.5, '#9aa3b8') + S.text(1.28, -1.75, '−', 0.45, '#26314d') + S.text(0.25, -1.75, PL.fmt(p.C, 'F').replace(' ', ''), 0.36, '#ddd', 'middle', 0, ' transform="rotate(-90 0.25 -1.75)"');
       }
     },
@@ -489,22 +493,37 @@
       { k: 'size', label: 'Diamètre', def: 5, kind: 'select', options: [3, 5], fmt: function (v) { return v + ' mm'; } }],
     pinNames: function () { return ['Anode (+)', 'Cathode (−)']; },
     bb: {
-      pins: function () { return [[0, 0], [1, 0]]; }, bbox: function () { return [-0.6, -2.6, 1.6, 0.2]; },
+      pins: function () { return [[0, 0], [1, 0]]; }, bbox: function (p) { return [-0.75, p.size === 3 ? -2.95 : -3.75, 1.75, 0.2]; },
       draw: function (p, st) {
-        var c = LEDBODY[p.color], g = LEDCOL[p.color], r = p.size === 3 ? 0.62 : 0.98;
-        var s = S.lead(0, 0, 0.2, -0.6) + S.lead(1, 0, 0.8, -0.6);
-        s += S.path('M' + n(0.5 - r) + ' -0.55 L' + n(0.5 + r) + ' -0.55 L' + n(0.5 + r) + ' -0.75 L' + n(0.5 - r) + ' -0.75 Z', c, null, 0, ' opacity="0.95"');
-        s += S.path('M' + n(0.5 - r * 0.85) + ' -0.75 L' + n(0.5 - r * 0.85) + ' ' + n(-0.75 - r * 1.1) + ' A' + n(r * 0.85) + ' ' + n(r * 0.85) + ' 0 0 1 ' + n(0.5 + r * 0.85) + ' ' + n(-0.75 - r * 1.1) + ' L' + n(0.5 + r * 0.85) + ' -0.75 Z', c, '#00000055', 0.03, ' opacity="0.88"');
-        s += S.line(0.5 + r * 0.85, -0.6, 0.5 + r * 0.85, -0.75, '#fff', 0.05);
-        if (st && st.b > 0.01 && !st.burnt) s += S.glow(0.5, -0.75 - r * 0.9, r * 0.75, g, Math.sqrt(Math.min(1.5, st.b)));
-        if (st && st.burnt) s += S.smoke(0.5, -2.2);
+        var c = LEDBODY[p.color], g = LEDCOL[p.color], small = p.size === 3;
+        var r = small ? 0.6 : 0.98, rr = small ? 0.72 : 1.14, yb = -1.25, yt = small ? -2.15 : -2.6, cx = 0.5;
+        // pattes : anode (+) plus longue et coudée, cathode (−) droite
+        var s = S.path('M0 0 L0 -0.42 L-0.14 -0.58 L0.06 -0.74 L0.3 -1.02', 'none', LEAD, 0.13) + S.path('M1 0 L1 -0.5 L0.72 -1.02', 'none', LEAD, 0.13);
+        // collerette avec méplat côté cathode
+        var xf = cx + rr * 0.74;
+        s += S.path('M' + n(cx - rr) + ' -1.02 L' + n(xf) + ' -1.02 L' + n(xf) + ' ' + n(yb) + ' L' + n(cx - rr) + ' ' + n(yb) + ' Z', c, '#00000040', 0.03);
+        // corps + dôme translucides
+        var body = 'M' + n(cx - r) + ' ' + n(yb) + ' L' + n(cx - r) + ' ' + n(yt) + ' A' + n(r) + ' ' + n(r) + ' 0 0 1 ' + n(cx + r) + ' ' + n(yt) + ' L' + n(cx + r) + ' ' + n(yb) + ' Z';
+        s += S.path(body, c, '#00000040', 0.03, ' opacity="0.72"');
+        // cadre de connexion interne : petite tige (anode) et grande enclume (cathode) avec la puce
+        var top = yt - r * 0.15;
+        s += S.path('M' + n(cx - 0.26) + ' ' + n(yb) + ' L' + n(cx - 0.26) + ' ' + n(top + 0.35) + ' L' + n(cx - 0.12) + ' ' + n(top + 0.25) + ' L' + n(cx - 0.12) + ' ' + n(yb) + ' Z', '#d0d4da', '#8a9099', 0.02);
+        s += S.path('M' + n(cx + 0.06) + ' ' + n(yb) + ' L' + n(cx + 0.06) + ' ' + n(top + 0.2) + ' L' + n(cx + 0.42) + ' ' + n(top + 0.05) + ' L' + n(cx + 0.42) + ' ' + n(top + 0.45) + ' L' + n(cx + 0.3) + ' ' + n(top + 0.5) + ' L' + n(cx + 0.3) + ' ' + n(yb) + ' Z', '#d0d4da', '#8a9099', 0.02);
+        s += S.rect(cx + 0.14, top + 0.02, 0.14, 0.12, '#3a3a3a') + S.path('M' + n(cx + 0.2) + ' ' + n(top + 0.02) + ' Q' + n(cx) + ' ' + n(top - 0.35) + ' ' + n(cx - 0.2) + ' ' + n(top + 0.27), 'none', '#c9a227', 0.025);
+        // reflet
+        s += S.path('M' + n(cx - r * 0.62) + ' ' + n(yb - 0.15) + ' L' + n(cx - r * 0.62) + ' ' + n(yt + 0.05) + ' A' + n(r * 0.62) + ' ' + n(r * 0.62) + ' 0 0 1 ' + n(cx - r * 0.15) + ' ' + n(yt - r * 0.55), 'none', '#ffffff', 0.07, ' opacity="0.45"');
+        if (st && st.b > 0.01 && !st.burnt) s += S.glow(cx, yt + 0.1, r * 0.8, g, Math.sqrt(Math.min(1.5, st.b)));
+        if (st && st.burnt) s += S.smoke(cx, yt - r - 0.2);
+        // repères de polarité
+        s += mark(-0.48, -0.25, '+') + mark(1.45, -0.25, '−');
         return s;
       }
     },
     sch: sch2(function (p, st) {
       var g = (st && st.b > 0.02 && !st.burnt) ? LEDCOL[p.color] : '#fff';
       return S.path('M-0.6 -0.65 L-0.6 0.65 L0.5 0 Z', g, INK, 0.11) + S.line(0.55, -0.7, 0.55, 0.7, INK, 0.14) +
-        S.path('M0.0 -0.9 L0.6 -1.5 M0.35 -1.5 L0.6 -1.5 L0.6 -1.25 M0.5 -0.7 L1.1 -1.3 M0.85 -1.3 L1.1 -1.3 L1.1 -1.05', 'none', INK, 0.08);
+        S.path('M0.0 -0.9 L0.6 -1.5 M0.35 -1.5 L0.6 -1.5 L0.6 -1.25 M0.5 -0.7 L1.1 -1.3 M0.85 -1.3 L1.1 -1.3 L1.1 -1.05', 'none', INK, 0.08) +
+        S.text(-2.2, -0.45, '+', 0.6, '#666') + S.text(2.2, -0.45, '−', 0.6, '#666');
     }, function (p) { return p.color; }, { in: 0.6 }),
     pcb: FP(function (p) { return fp.led5(p.size); }),
     sim: function (ctx, p, nd) {
@@ -545,7 +564,7 @@
       type: type, name: name, cat: 'Semi-conducteurs', ref: ref, pkg: pkg, desc: desc, props: propsArr || [],
       pinNames: function () { return ['Anode', 'Cathode']; },
       bb: { pins: function () { return [[0, 0], [4, 0]]; }, bbox: function () { return [-0.2, -0.5, 4.2, 0.5]; },
-        draw: function (p, st) { return bbAxial(p, function (c) { return body(c, p) + (st && st.burnt ? S.smoke(c, -0.5) : ''); }, 4, 1.6); } },
+        draw: function (p, st) { return bbAxial(p, function (c) { return body(c, p) + (st && st.burnt ? S.smoke(c, -0.5) : ''); }, 4, 1.6) + mark(0.55, -0.42, 'A', 0.34) + mark(3.45, -0.42, 'K', 0.34); } },
       sch: sch2(function (p) { return S.path('M-0.6 -0.65 L-0.6 0.65 L0.5 0 Z', '#fff', INK, 0.11) + sym(p); }, function (p) { return p.Vz ? 'Vz=' + p.Vz + 'V' : name.split(' ').pop(); }, { in: 0.6 }),
       pcb: FP(function () { return fp.axial(10.16, 4.2, 2.2, true, 'DO-35/DO-41 pas 10,16 mm (cathode = pastille carrée ?)'.replace(' (cathode = pastille carrée ?)', '')); }),
       sim: function (ctx, p, nd) { var st = ctx.st; addDiode(ctx, nd[0], nd[1], prmFn(p), st, imax, 'La diode ' + ctx.part.ref); ctx.add({ post: function () { st.P = Math.abs(st.V * st.I); } }); },
@@ -588,7 +607,7 @@
       type: type, name: name, cat: 'Transistors', ref: 'Q', pkg: (big ? 'TO-220' : 'TO-92') + ' — brochage ' + pinsOrder.join('-') + ' (vu de face)',
       desc: desc + ' β ≈ ' + prm.bf + ', Ic max ' + PL.fmt(prm.icmax, 'A') + ', Vce max ' + prm.vceo + ' V.',
       pinNames: function () { return pinsOrder.map(function (x) { return nm[x] + ' (' + x + ')'; }); },
-      bb: big ? to220BB(name.split(' ')[1]) : to92BB(name.split(' ')[1]),
+      bb: big ? to220BB(name.split(' ')[1], pinsOrder) : to92BB(name.split(' ')[1], pinsOrder),
       sch: {
         pins: function () { var r = []; pinsOrder.forEach(function (x, i) { r[i] = x === 'B' ? [-3, 0] : (x === 'C' ? [1, -3] : [1, 3]); }); return r; },
         bbox: function () { return [-3, -3, 2.2, 3]; },
@@ -619,7 +638,7 @@
       type: type, name: name, cat: 'Transistors', ref: 'Q', pkg: (big ? 'TO-220' : 'TO-92') + ' — brochage ' + pinsOrder.join('-'),
       desc: desc + ' Vgs(th) ≈ ' + prm.vth + ' V, Id max ' + PL.fmt(prm.icmax, 'A') + '.',
       pinNames: function () { return pinsOrder.map(function (x) { return nm[x]; }); },
-      bb: big ? to220BB(name.split(' ')[1]) : to92BB(name.split(' ')[1]),
+      bb: big ? to220BB(name.split(' ')[1], pinsOrder) : to92BB(name.split(' ')[1], pinsOrder),
       sch: {
         pins: function () { var r = []; pinsOrder.forEach(function (x, i) { r[i] = x === 'G' ? [-3, 0] : (x === 'D' ? [1, -3] : [1, 3]); }); return r; },
         bbox: function () { return [-3, -3, 2.2, 3]; },
@@ -658,7 +677,7 @@
     PL.def({
       type: type, name: name, cat: 'Alimentation', ref: 'U', pkg: 'TO-220 — brochage ' + pins.join(' / '), desc: desc,
       pinNames: function () { return pins; },
-      bb: to220BB(name.split(' ')[0]),
+      bb: to220BB(name.split(' ')[0], pins.map(function (x) { var m = x.match(/\(([^)]+)\)/); return m ? m[1] : x; })),
       sch: schBox(type === 'lm317' ? { l: [2], r: [1], b: [0] } : { l: [0], r: [2], b: [1] }, name.split(' ')[0], 8),
       pcb: FP(function () { return fp.to220(); }),
       sim: model,
@@ -857,7 +876,7 @@
   PL.def({
     type: 'switch', name: 'Interrupteur à glissière (inverseur)', cat: 'Interrupteurs', ref: 'SW', pkg: 'Glissière SS12D00, 3 pattes pas 2,54 mm',
     desc: 'Inverseur unipolaire : la borne commune (milieu) est reliée soit à la borne 1, soit à la borne 3. Cliquez dessus pendant la simulation pour basculer.',
-    props: [{ k: 'pos', label: 'Position', def: 0, kind: 'select', options: [0, 1], live: true, fmt: function (v) { return v ? 'commun ↔ 3' : 'commun ↔ 1'; } }],
+    props: [{ k: 'pos', label: 'Position', def: 0, kind: 'select', options: [0, 1], live: true, fmt: function (v) { return v ? 'commun relié à 3' : 'commun relié à 1'; } }],
     pinNames: function () { return ['1', 'Commun', '3']; },
     bb: {
       pins: function () { return [[0, 0], [1, 0], [2, 0]]; }, bbox: function () { return [-0.9, -1.5, 2.9, 0.2]; },
@@ -888,7 +907,7 @@
       draw: function (p, st) {
         var on = st && st.on;
         return S.rect(-0.45, -6.55, 7.9, 7.1, '#1f5fbf', '#123d80', 0.06, 0.2) + S.text(3.5, -4.2, 'SRD-' + (p.Vn === 12 ? '12' : '05') + 'VDC', 0.6, '#fff') + S.text(3.5, -3.2, '10A 250VAC', 0.45, '#cde') +
-          S.text(3.5, -1.6, on ? '● ON' : '○ OFF', 0.55, on ? '#7f7' : '#bcd');
+          S.text(3.5, -1.6, on ? 'COLLÉ' : 'REPOS', 0.55, on ? '#7f7' : '#bcd');
       }
     },
     sch: {
@@ -913,7 +932,7 @@
         post: function (V) { var i = Math.abs(ist.I || 0), inom = p.Vn / R; st.Icoil = ist.I; if (!st.on && i > 0.6 * inom) st.on = true; else if (st.on && i < 0.2 * inom) st.on = false; st.Vcoil = V(nd[0]) - V(nd[1]); }
       });
     },
-    meas: function (st) { return [['Courant bobine', PL.fmt(st.Icoil, 'A')], ['Tension bobine', PL.fmt(st.Vcoil, 'V')], ['État', st.on ? 'collé (COM ↔ NO)' : 'repos (COM ↔ NC)']]; }
+    meas: function (st) { return [['Courant bobine', PL.fmt(st.Icoil, 'A')], ['Tension bobine', PL.fmt(st.Vcoil, 'V')], ['État', st.on ? 'collé (COM relié à NO)' : 'repos (COM relié à NC)']]; }
   });
 
   // ================================================================ ACTIONNEURS
@@ -1182,7 +1201,7 @@
 
   icDef({
     type: 'cd4017', name: 'CD4017 compteur décimal', label: 'CD4017', cat: 'Logique',
-    desc: 'Compteur Johnson à 10 sorties décodées : à chaque front montant sur CLK, la sortie active (Q0 → Q9) avance d’un cran. Base du « chenillard » avec un NE555. EN (13) et RST (15) à la masse pour compter.',
+    desc: 'Compteur Johnson à 10 sorties décodées : à chaque front montant sur CLK, la sortie active (de Q0 à Q9) avance d’un cran. Base du « chenillard » avec un NE555. EN (13) et RST (15) à la masse pour compter.',
     pins: ['Q5', 'Q1', 'Q0', 'Q2', 'Q6', 'Q7', 'Q3', 'VSS', 'Q8', 'Q4', 'Q9', 'CO', 'EN', 'CLK', 'RST', 'VDD'],
     sch: { l: [13, 12, 14], r: [2, 1, 3, 6, 9, 0, 4, 5, 8, 10, 11], t: [15], b: [7] }, schW: 8,
     sim: function (ctx, p, nd) {
@@ -1415,6 +1434,14 @@
     pinNames: function () { return []; },
     pcb: { pins: function () { return []; }, pads: function () { return []; }, bbox: function (p) { return [0, 0, p.w, p.h]; },
       draw: function (p) { return S.rect(0, 0, p.w, p.h, '#1f5f2f', '#c9b458', 0.3, 1) + S.circ(3.5, 3.5, 1.6, '#123', '#c9b458', 0.3) + S.circ(p.w - 3.5, 3.5, 1.6, '#123', '#c9b458', 0.3) + S.circ(3.5, p.h - 3.5, 1.6, '#123', '#c9b458', 0.3) + S.circ(p.w - 3.5, p.h - 3.5, 1.6, '#123', '#c9b458', 0.3); } }
+  });
+
+
+  PL.def({
+    type: 'via', name: 'Via', cat: '_', ref: 'V', views: { pcb: true }, noRats: true, passive: true, noBOM: true,
+    desc: 'Trou métallisé reliant la piste du dessus à celle du dessous (Ø 0,9 mm, perçage 0,4 mm).',
+    pinNames: function () { return ['via']; },
+    pcb: { pins: function () { return [[0, 0]]; }, pads: function () { return [{ x: 0, y: 0, shape: 'circle', w: 0.9, h: 0.9, drill: 0.4 }]; }, bbox: function () { return [-0.45, -0.45, 0.45, 0.45]; }, draw: function () { return ''; }, info: function () { return 'Via Ø 0,9 mm, perçage 0,4 mm'; } }
   });
 
   // tri des catégories pour le bac à pièces

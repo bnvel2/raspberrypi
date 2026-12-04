@@ -12,16 +12,16 @@
 <body>
 <div id="app">
   <header id="top">
-    <div class="brand"><span class="logo">⚡</span> ProtoLab <small>atelier d’électronique</small></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="3" fill="#1f4e79"/><g fill="#fff"><rect x="5" y="6" width="2.4" height="2.4"/><rect x="10.8" y="6" width="2.4" height="2.4"/><rect x="16.6" y="6" width="2.4" height="2.4"/><rect x="5" y="15.6" width="2.4" height="2.4"/><rect x="10.8" y="15.6" width="2.4" height="2.4"/><rect x="16.6" y="15.6" width="2.4" height="2.4"/></g><path d="M6.2 8.4V12h11.6v3.6" stroke="#f0b429" stroke-width="1.4" fill="none"/></svg><span>ProtoLab</span></div>
     <div class="menus">
-      <div class="menu"><button>Fichier ▾</button><div class="drop">
+      <div class="menu"><button>Fichier</button><div class="drop">
         <a data-act="new">Nouveau projet <kbd>Ctrl+N</kbd></a>
         <a data-act="open">Ouvrir… <kbd>Ctrl+O</kbd></a>
         <a data-act="save">Enregistrer <kbd>Ctrl+S</kbd></a>
         <a data-act="saveas">Enregistrer sous…</a>
         <hr><a data-act="print">Imprimer la vue…</a>
       </div></div>
-      <div class="menu"><button>Édition ▾</button><div class="drop">
+      <div class="menu"><button>Édition</button><div class="drop">
         <a data-act="undo">Annuler <kbd>Ctrl+Z</kbd></a>
         <a data-act="redo">Rétablir <kbd>Ctrl+Y</kbd></a>
         <hr><a data-act="rotate">Pivoter de 90° <kbd>R</kbd></a>
@@ -29,7 +29,7 @@
         <a data-act="del">Supprimer <kbd>Suppr</kbd></a>
         <hr><a data-act="selall">Tout sélectionner <kbd>Ctrl+A</kbd></a>
       </div></div>
-      <div class="menu"><button>Affichage ▾</button><div class="drop">
+      <div class="menu"><button>Affichage</button><div class="drop">
         <a data-act="fit">Ajuster à la fenêtre <kbd>F</kbd></a>
         <a data-act="zin">Zoom avant <kbd>+</kbd></a>
         <a data-act="zout">Zoom arrière <kbd>−</kbd></a>
@@ -38,8 +38,8 @@
         <a data-act="v-pcb">Circuit imprimé <kbd>Ctrl+3</kbd></a>
         <hr><a data-act="togglebottom">Afficher / masquer le panneau du bas</a>
       </div></div>
-      <div class="menu"><button>Exemples ▾</button><div class="drop" id="exMenu"></div></div>
-      <div class="menu"><button>Exporter ▾</button><div class="drop">
+      <div class="menu"><button>Exemples</button><div class="drop" id="exMenu"></div></div>
+      <div class="menu"><button>Exporter</button><div class="drop">
         <a data-act="png">Image PNG de la vue</a>
         <a data-act="svg">Image SVG de la vue</a>
         <hr><a data-act="bom">Nomenclature (liste de pièces, CSV)</a>
@@ -47,25 +47,28 @@
         <a data-act="spice">Netlist SPICE (.cir)</a>
         <hr><a data-act="gerber">Fichiers de fabrication Gerber + perçage (ZIP)</a>
       </div></div>
-      <div class="menu"><button>Routage ▾</button><div class="drop">
-        <a data-act="rats2wires">Transformer le chevelu en fils / pistes</a>
+      <div class="menu"><button>Routage</button><div class="drop">
+        <a data-act="autoroute">Router automatiquement la vue <kbd>Ctrl+R</kbd></a>
+        <a data-act="placeroute">Placer et router (efface le routage de la vue)</a>
+        <a data-act="autoplace">Placer les composants automatiquement</a>
+        <hr><a data-act="rats2wires">Liaisons directes depuis le chevelu</a>
         <a data-act="layer">Couche PCB active : <b id="layerName">dessus</b> <kbd>L</kbd></a>
         <a data-act="drc">Contrôle des règles (DRC)</a>
-        <a data-act="clearwires">Supprimer les fils / pistes de cette vue</a>
+        <a data-act="clearwires">Effacer les fils / pistes de cette vue</a>
       </div></div>
-      <div class="menu"><button>Aide ▾</button><div class="drop">
+      <div class="menu"><button>Aide</button><div class="drop">
         <a data-act="help">Guide d’utilisation <kbd>F1</kbd></a>
         <a data-act="about">À propos</a>
       </div></div>
     </div>
     <div class="simbar">
-      <button id="simBtn" class="sim" title="Lancer / arrêter la simulation (F5)">▶ Simuler</button>
-      <button id="resetBtn" title="Recommencer la simulation à t = 0">⟲</button>
+      <button id="simBtn" class="sim" title="Lancer / arrêter la simulation (F5)">Lancer la simulation</button>
+      <button id="resetBtn" title="Recommencer la simulation à t = 0">Réinitialiser</button>
       <label title="Vitesse de la simulation par rapport au temps réel">Vitesse
         <select id="speed"><option value="0.01">×0,01</option><option value="0.1">×0,1</option><option value="0.25">×0,25</option><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="5">×5</option></select></label>
       <label title="Pas de calcul : plus petit = plus précis mais plus lent">Pas
         <select id="dt"><option value="1e-5">10 µs</option><option value="5e-5">50 µs</option><option value="1e-4" selected>100 µs</option><option value="5e-4">500 µs</option><option value="1e-3">1 ms</option></select></label>
-      <button id="soundBtn" title="Son du buzzer">🔊</button>
+      <button id="soundBtn" title="Son du buzzer">Son : activé</button>
       <span id="simTime">t = 0 s</span>
     </div>
   </header>
@@ -76,16 +79,17 @@
     </aside>
     <section id="center">
       <nav id="tabs">
-        <button data-view="bb" class="on">🍞 Plaque d’essai</button>
-        <button data-view="sch">📐 Schéma</button>
-        <button data-view="pcb">🟩 Circuit imprimé</button>
+        <button data-view="bb" class="on">Plaque d’essai</button>
+        <button data-view="sch">Schéma</button>
+        <button data-view="pcb">Circuit imprimé</button>
         <span id="routeInfo"></span>
         <span class="tools">
-          <button id="rotBtn" title="Pivoter (R)">⟳</button>
-          <button id="delBtn" title="Supprimer (Suppr)">🗑</button>
-          <button id="fitBtn" title="Ajuster (F)">⤢</button>
-          <button id="undoBtn" title="Annuler (Ctrl+Z)">↶</button>
-          <button id="redoBtn" title="Rétablir (Ctrl+Y)">↷</button>
+          <button id="routeBtn" title="Router automatiquement cette vue (Ctrl+R)">Autoroutage</button>
+          <button id="rotBtn" title="Pivoter (R)">Pivoter</button>
+          <button id="delBtn" title="Supprimer (Suppr)">Supprimer</button>
+          <button id="fitBtn" title="Ajuster (F)">Ajuster</button>
+          <button id="undoBtn" title="Annuler (Ctrl+Z)">Annuler</button>
+          <button id="redoBtn" title="Rétablir (Ctrl+Y)">Rétablir</button>
         </span>
       </nav>
       <div id="canvasWrap">
@@ -95,7 +99,7 @@
         <div id="hint"></div>
       </div>
       <div id="bottom">
-        <nav id="btabs"><button data-b="scope" class="on">Oscilloscope</button><button data-b="msg">Messages <span id="msgCount"></span></button><button data-b="notes">Notes du projet</button><span class="sp"></span><button id="bclose" title="Masquer">▾</button></nav>
+        <nav id="btabs"><button data-b="scope" class="on">Oscilloscope</button><button data-b="msg">Messages <span id="msgCount"></span></button><button data-b="notes">Notes du projet</button><span class="sp"></span><button id="bclose" title="Masquer le panneau">Masquer</button></nav>
         <div id="bpScope" class="bp"><canvas id="scopeCanvas"></canvas><div id="scopeInfo"></div></div>
         <div id="bpMsg" class="bp" hidden><ul id="msgList"></ul></div>
         <div id="bpNotes" class="bp" hidden><textarea id="notes" placeholder="Notes, consignes, calculs…"></textarea></div>
@@ -105,7 +109,7 @@
   </div>
   <footer id="status"><span id="stCoord"></span><span id="stHint">Glissez un composant depuis la colonne de gauche. Glissez depuis une patte ou un trou pour tirer un fil.</span><span id="stProj"></span></footer>
 </div>
-<div id="modal" hidden><div class="mbox"><div class="mhead"><b id="mtitle"></b><button id="mclose">✕</button></div><div id="mbody"></div></div></div>
+<div id="modal" hidden><div class="mbox"><div class="mhead"><b id="mtitle"></b><button id="mclose">Fermer</button></div><div id="mbody"></div></div></div>
 <input type="file" id="fileIn" accept=".protolab,.json" hidden>
 <script>
 /*__JS__*/

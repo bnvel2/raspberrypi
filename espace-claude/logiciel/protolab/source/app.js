@@ -13,6 +13,7 @@ App.setProject = function (prj, keepCam) {
   if (!App.hist) App.hist = new PL.History(function () { return App.prj; }, function (s) { App.prj = s; App.sel = []; App.changed(true); });
   if (!keepCam) setTimeout(function () { PL.VIEWS.forEach(function (v) { App.fit(v); }); App.render(); }, 0);
   $('notes').value = prj.notes || '';
+  if (App.ui) App.ui.title();
   App.changed(true);
 };
 App.checkpoint = function () { App.hist.push(); };
@@ -101,7 +102,7 @@ App.render = function () {
         if (q.drill) inner += S.circ(q.x, q.y, q.drill / 2, '#1b1b1b');
       });
       var bbl = d.pcb.bbox(p.props);
-      if (d.pcb.pads(p.props).length) inner += S.text((bbl[0] + bbl[2]) / 2, bbl[1] - 1, p.ref, 1.3, '#f2f2f2', 'middle', g.r);
+      if (d.pcb.pads(p.props).length && p.type !== 'via') inner += S.text((bbl[0] + bbl[2]) / 2, bbl[1] - 1, p.ref, 1.3, '#f2f2f2', 'middle', g.r);
     }
     out.push('<g transform="translate(' + S.n(g.x) + ' ' + S.n(g.y) + ') rotate(' + (g.r || 0) + ')"' + (dim ? ' opacity="0.35"' : '') + '>' + inner + '</g>');
   });
@@ -164,8 +165,8 @@ App.render = function () {
   var ri = $('routeInfo');
   var nPins = App.prj.parts.filter(function (p) { return PL.LIB[p.type].views[v] && !PL.LIB[p.type].noRats; }).length;
   if (!nPins) { ri.textContent = ''; ri.className = ''; }
-  else if (rats.unrouted) { ri.textContent = '⚠ ' + rats.unrouted + ' liaison' + (rats.unrouted > 1 ? 's' : '') + ' à réaliser dans cette vue (pointillés)'; ri.className = 'todo'; }
-  else { ri.textContent = '✓ Toutes les liaisons sont réalisées dans cette vue'; ri.className = 'ok'; }
+  else if (rats.unrouted) { ri.textContent = rats.unrouted + ' liaison' + (rats.unrouted > 1 ? 's' : '') + ' à réaliser (pointillés)'; ri.className = 'todo'; }
+  else { ri.textContent = 'Toutes les liaisons sont réalisées'; ri.className = 'ok'; }
 
   // sélection
   App.sel.forEach(function (x) {
@@ -246,6 +247,7 @@ App.snapEnd = function (w, excludeWire) {
   var best = null, tol = App.hitTol();
   App.prj.wires.forEach(function (wr) {
     if (wr.view !== App.view || wr === excludeWire) return;
+    if (App.view === 'pcb' && (wr.layer || 'top') !== App.pcbLayer) return;
     wr.pts.forEach(function (q) { var d = Math.sqrt(PL.dist2(q, w)); if (d <= tol && (!best || d < best.d)) best = { d: d, pt: q.slice() }; });
   });
   if (best) return { pt: best.pt };
@@ -274,7 +276,7 @@ App.rotateSel = function (dir) {
   App.checkpoint();
   ps.forEach(function (p) {
     var g = p[App.view], before = PL.pinsWorld(p, App.view);
-    g.r = ((g.r || 0) + (dir || 90) + 360) % 360;
+    g.r = ((g.r || 0) + (dir || 90) + 360) % 360; g.user = true;
     // les fils accrochés suivent les broches
     var after = PL.pinsWorld(p, App.view);
     App.prj.wires.forEach(function (w) {
@@ -308,6 +310,7 @@ App.addPartAt = function (type, w) {
   var b = PL.bboxWorld(p, App.view), g = App.view === 'pcb' ? 1.27 : 1;
   p[App.view].x = Math.round((w[0] - (b[0] + b[2]) / 2) / g) * g;
   p[App.view].y = Math.round((w[1] - (b[1] + b[3]) / 2) / g) * g;
+  p[App.view].user = true;
   App.sel = [{ kind: 'part', id: p.id }];
   App.changed();
   return p;
@@ -404,7 +407,7 @@ App.initCanvas = function () {
       var dx = Math.round((w[0] - D.start[0]) / g) * g, dy = Math.round((w[1] - D.start[1]) / g) * g;
       if (!dx && !dy && !D.moved) return;
       D.moved = true;
-      D.parts.forEach(function (x) { x.p[v].x = x.o[0] + dx; x.p[v].y = x.o[1] + dy; });
+      D.parts.forEach(function (x) { x.p[v].x = x.o[0] + dx; x.p[v].y = x.o[1] + dy; x.p[v].user = true; });
       D.pts.forEach(function (x) { x.w.pts[x.i] = [x.o[0] + dx, x.o[1] + dy]; });
       App.cache = null; App.requestRender(); App.updateHover(w, m);
       return;
@@ -536,6 +539,7 @@ App.initKeys = function () {
     if (c && (k === 'n' || k === 'N')) { e.preventDefault(); App.ui.act('new'); return; }
     if (c && (k === 'd' || k === 'D')) { e.preventDefault(); App.duplicateSel(); return; }
     if (c && (k === 'a' || k === 'A')) { e.preventDefault(); App.ui.act('selall'); return; }
+    if (c && (k === 'r' || k === 'R')) { e.preventDefault(); App.autoroute(); return; }
     if (c && k >= '1' && k <= '3') { e.preventDefault(); App.setView(PL.VIEWS[+k - 1]); return; }
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); App.deleteSel(); return; }
     if (k === 'r' || k === 'R') { App.rotateSel(e.shiftKey ? -90 : 90); return; }
@@ -566,8 +570,50 @@ App.setView = function (v) {
   document.querySelectorAll('#tabs>button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); });
   if (v === 'pcb' && !App.prj.parts.some(function (p) { return p.type === 'pcbboard'; })) { PL.addPart(App.prj, 'pcbboard', null, null, { pcb: [0, 0, 0] }); App.cache = null; }
   App.hover = null;
+  $('routeBtn').style.display = v === 'bb' ? 'none' : '';
   App.requestRender(); App.ui.inspector();
-  $('stHint').textContent = { bb: 'Glissez depuis une patte ou un trou pour tirer un fil. Tirez le milieu d’un fil pour le couder. Double-clic sur un coude pour le supprimer.', sch: 'Reliez les broches par des fils. Les pointillés violets montrent les liaisons faites dans les autres vues. Double-clic sur un pointillé = fil.', pcb: 'Tracez les pistes entre pastilles (couche active : touche L). Double-clic sur le chevelu jaune pour créer une piste.' }[v];
+  $('stHint').textContent = { bb: 'Glissez depuis une patte ou un trou pour tirer un fil. Tirez le milieu d’un fil pour le couder. Double-clic sur un coude pour le supprimer.', sch: 'Reliez les broches par des fils. Les pointillés montrent les liaisons faites dans les autres vues : « Autoroutage » (Ctrl+R) les trace proprement.', pcb: 'Tracez les pistes entre pastilles (couche active : touche L) ou cliquez sur « Autoroutage » (Ctrl+R).' }[v];
+};
+
+
+// ------------------------------------------------------------------ Autoroutage
+App.autoroute = function (mode) {
+  var v = App.view;
+  if (v === 'bb') { App.ui.toast('L’autoroutage s’applique au schéma et au circuit imprimé : passez dans l’une de ces vues.', 'warn'); return; }
+  if (v === 'pcb' && !App.prj.parts.some(function (p) { return p.type === 'pcbboard'; })) { App.ui.toast('Ajoutez d’abord une carte.', 'warn'); return; }
+  var before = PL.ratsnest(App.prj, v).unrouted;
+  // vue jamais câblée ni arrangée à la main : on dispose d'abord les composants
+  if (!mode && !App.prj.wires.some(function (w) { return w.view === v; }) && !App.prj.parts.some(function (p) { return p[v] && p[v].user; })) mode = 'place';
+  if (!before && mode !== 'place') { App.ui.toast('Toutes les liaisons de cette vue sont déjà réalisées.'); return; }
+  App.checkpoint();
+  var prj = JSON.parse(JSON.stringify(App.prj));
+  if (mode === 'place') {
+    prj.wires = prj.wires.filter(function (w) { return w.view !== v; });
+    if (v === 'pcb') prj.parts = prj.parts.filter(function (p) { return p.type !== 'via'; });
+    PL.Router.place(prj, v);
+  }
+  $('stHint').textContent = 'Routage en cours…';
+  var out = PL.Router.auto(prj, v);
+  App.setView(v);
+  if (out.error) { App.ui.toast(out.error, 'err'); return; }
+  App.prj = out.prj; App.sel = [];
+  App.changed();
+  App.fit(v); App.requestRender();
+  var r = out.res, left = PL.ratsnest(App.prj, v).unrouted;
+  var msg = r.routed + ' liaison' + (r.routed > 1 ? 's' : '') + ' routée' + (r.routed > 1 ? 's' : '') + (v === 'pcb' ? (r.vias.length ? ' (' + r.vias.length + ' via' + (r.vias.length > 1 ? 's' : '') + ')' : ' (sans via)') : '') + '.';
+  if (!left) { App.ui.toast(msg + ' Routage terminé.'); return; }
+  App.ui.toast(msg + ' ' + left + ' liaison(s) restent à router.', 'warn');
+  if (mode !== 'place' && confirm(left + ' liaison(s) n’ont pas pu être routées avec la disposition actuelle.\n\nRéorganiser automatiquement les composants de cette vue et tout router ?')) App.autoroute('place');
+};
+App.autoplace = function () {
+  var v = App.view;
+  if (v === 'bb') { App.ui.toast('Le placement automatique concerne le schéma et le circuit imprimé.', 'warn'); return; }
+  App.checkpoint();
+  App.prj.wires = App.prj.wires.filter(function (w) { return w.view !== v; });
+  if (v === 'pcb') App.prj.parts = App.prj.parts.filter(function (p) { return p.type !== 'via'; });
+  PL.Router.place(App.prj, v);
+  App.changed(); App.fit(v); App.requestRender();
+  App.ui.toast('Composants disposés. Lancez « Autoroutage » pour tracer les liaisons.');
 };
 
 // ------------------------------------------------------------------ Simulation
@@ -582,7 +628,7 @@ App.rebuildSim = function () {
 };
 App.startSim = function () {
   App.running = true; App.rebuildSim();
-  var b = $('simBtn'); b.textContent = '■ Arrêter'; b.classList.add('on');
+  var b = $('simBtn'); b.textContent = 'Arrêter la simulation'; b.classList.add('on');
   if (!App.sim.simParts.length) App.ui.toast('Rien à simuler : ajoutez une source (pile, alimentation) et des composants.', 'warn');
   else if (!App.sim.hasGround) App.ui.toast('Aucune source ni masse : la référence 0 V est choisie arbitrairement.', 'warn');
   App._last = performance.now();
@@ -592,7 +638,7 @@ App.startSim = function () {
 App.stopSim = function (silent) {
   App.running = false;
   if (App._raf) cancelAnimationFrame(App._raf);
-  var b = $('simBtn'); if (b) { b.textContent = '▶ Simuler'; b.classList.remove('on'); }
+  var b = $('simBtn'); if (b) { b.textContent = 'Lancer la simulation'; b.classList.remove('on'); }
   App.audio(false);
   if (!silent && App.ui) { App.requestRender(); App.ui.inspector(); }
 };

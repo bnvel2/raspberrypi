@@ -1,4 +1,4 @@
-ProtoLab 1.0 — atelier d'électronique pour Linux (inspiré de Fritzing)
+ProtoLab 1.1 — atelier d'électronique pour Linux (inspiré de Fritzing)
 =====================================================================
 
 INSTALLATION (une seule fois, sans droits administrateur)
@@ -14,6 +14,14 @@ INSTALLATION (une seule fois, sans droits administrateur)
   (sinon Firefox, sinon le navigateur par défaut). Fonctionne aussi sur
   Raspberry Pi OS. Aucune connexion Internet nécessaire.
   Conseillé :  sudo apt install chromium   (ou chromium-browser sur Ubuntu)
+
+NOUVEAUTÉS 1.1
+  - Autoroutage (bouton « Autoroutage » ou Ctrl+R) : pistes du PCB sur
+    2 couches avec vias et isolement de 0,3 mm, fils du schéma orthogonaux,
+    placement automatique des composants si nécessaire.
+  - Interface sobre, sans pictogrammes.
+  - LED réalistes (patte longue = +, méplat = −, repères + / −), noms des
+    pattes des transistors et régulateurs, repères A / K des diodes.
 
 LES TROIS VUES (comme Fritzing)
   - Plaque d'essai : montage réaliste ; colonnes de 5 trous reliées, rails + / − ;
@@ -75,6 +83,4 @@ RACCOURCIS
 
 LIMITES CONNUES
   - Le programme de l'Arduino n'est pas émulé (broches réglées à la main).
-  - Pas d'autorouteur : le chevelu peut être converti en liaisons directes,
-    à arranger ensuite ; le DRC signale croisements et écarts < 0,3 mm.
   - La sérigraphie Gerber contient les contours des composants (pas les textes).
