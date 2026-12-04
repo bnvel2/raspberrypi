@@ -9,7 +9,7 @@ var S = PL.S;
 
 // ------------------------------------------------------------------ Projet / historique
 App.setProject = function (prj, keepCam) {
-  App.prj = prj; App.sel = []; App.stopSim(true);
+  App.prj = prj; App.sel = []; App.stopSim(true); App.demo = false;
   if (!App.hist) App.hist = new PL.History(function () { return App.prj; }, function (s) { App.prj = s; App.sel = []; App.changed(true); });
   if (!keepCam) setTimeout(function () { PL.VIEWS.forEach(function (v) { App.fit(v); }); App.render(); }, 0);
   $('notes').value = prj.notes || '';
@@ -73,7 +73,8 @@ var COPPER = { top: '#e8a33d', bottom: '#3d8bd9' };
 App.render = function () {
   if (!App.prj) return;
   var v = App.view, c = App.cam[v], s = App.scale(), svg = $('canvas');
-  svg.setAttribute('class', 'v-' + v + (App.drag && App.drag.mode === 'pan' ? ' pan' : ''));
+  var artMode = v === 'pcb' && App.pcbMode && App.pcbMode !== 'normal';
+  svg.setAttribute('class', (artMode ? 'v-pcbart' : 'v-' + v) + (App.drag && App.drag.mode === 'pan' ? ' pan' : ''));
   var cn = App.conn(), lc = cn.gc.locals[v];
   var simSt = App.running && App.sim ? App.sim.state : {};
   var selIds = {}; App.sel.forEach(function (x) { selIds[x.id] = 1; });
@@ -85,6 +86,17 @@ App.render = function () {
   out.push('</defs>');
   out.push('<g transform="translate(' + S.n(c.x) + ' ' + S.n(c.y) + ') scale(' + S.n(s) + ')">');
   var W = svg.clientWidth, H = svg.clientHeight, w0 = App.toWorld(0, 0), w1 = App.toWorld(W, H);
+  if (artMode) {
+    var art = PL.pcbArt(App.prj, App.pcbMode);
+    out.push(art ? art.svg : '');
+    out.push('</g>');
+    svg.innerHTML = out.join('');
+    $('hint').textContent = art ? '' : 'Ajoutez une carte pour afficher le typon.';
+    var rr = PL.ratsnest(App.prj, 'pcb', cn.gc).unrouted, ri0 = $('routeInfo');
+    ri0.textContent = rr ? rr + ' liaison(s) non routée(s) : typon incomplet' : ({ 'typon-bottom': 'Typon cuivre dessous, vu côté composants', 'typon-top': 'Typon cuivre dessus, en miroir', implant: 'Plan d’implantation, vu de dessus' })[App.pcbMode];
+    ri0.className = rr ? 'todo' : 'ok';
+    return;
+  }
   out.push('<rect x="' + S.n(w0[0] - 5) + '" y="' + S.n(w0[1] - 5) + '" width="' + S.n(w1[0] - w0[0] + 10) + '" height="' + S.n(w1[1] - w0[1] + 10) + '" fill="url(#grid10)"/>');
 
   // pièces
@@ -122,7 +134,8 @@ App.render = function () {
       out.push(S.path(d, 'none', '#1d3557', 0.11));
     } else {
       if (sel) out.push(S.path(d, 'none', '#fff', w.width + 0.5, ' opacity="0.5"'));
-      out.push(S.path(d, 'none', COPPER[w.layer] || COPPER.top, w.width, w.layer === 'bottom' ? ' opacity="0.85"' : ''));
+      if (w.strap) out.push(S.path(d, 'none', '#d8dde3', 0.6, ' stroke-dasharray="1.2 0.6"'));
+      else out.push(S.path(d, 'none', COPPER[w.layer] || COPPER.top, w.width, w.layer === 'bottom' ? ' opacity="0.85"' : ''));
     }
     if (sel) w.pts.forEach(function (q, i) { if (i > 0 && i < w.pts.length - 1) out.push(S.circ(q[0], q[1], v === 'pcb' ? 0.5 : 0.18, '#fff', '#4dabf7', 0.06)); });
   });
@@ -571,6 +584,8 @@ App.setView = function (v) {
   if (v === 'pcb' && !App.prj.parts.some(function (p) { return p.type === 'pcbboard'; })) { PL.addPart(App.prj, 'pcbboard', null, null, { pcb: [0, 0, 0] }); App.cache = null; }
   App.hover = null;
   $('routeBtn').style.display = v === 'bb' ? 'none' : '';
+  $('pcbMode').style.display = v === 'pcb' ? '' : 'none';
+  $('printBtn').style.display = v === 'pcb' && App.pcbMode && App.pcbMode !== 'normal' ? '' : 'none';
   App.requestRender(); App.ui.inspector();
   $('stHint').textContent = { bb: 'Glissez depuis une patte ou un trou pour tirer un fil. Tirez le milieu d’un fil pour le couder. Double-clic sur un coude pour le supprimer.', sch: 'Reliez les broches par des fils. Les pointillés montrent les liaisons faites dans les autres vues : « Autoroutage » (Ctrl+R) les trace proprement.', pcb: 'Tracez les pistes entre pastilles (couche active : touche L) ou cliquez sur « Autoroutage » (Ctrl+R).' }[v];
 };
@@ -600,9 +615,9 @@ App.autoroute = function (mode) {
   App.changed();
   App.fit(v); App.requestRender();
   var r = out.res, left = PL.ratsnest(App.prj, v).unrouted;
-  var msg = r.routed + ' liaison' + (r.routed > 1 ? 's' : '') + ' routée' + (r.routed > 1 ? 's' : '') + (v === 'pcb' ? (r.vias.length ? ' (' + r.vias.length + ' via' + (r.vias.length > 1 ? 's' : '') + ')' : ' (sans via)') : '') + '.';
+  var msg = r.routed + ' liaison' + (r.routed > 1 ? 's' : '') + ' routée' + (r.routed > 1 ? 's' : '') + (v === 'pcb' ? (r.straps ? (r.vias.length ? ' (' + (r.vias.length / 2) + ' strap(s) à câbler côté composants)' : ' (simple face, sans strap)') : (r.vias.length ? ' (' + r.vias.length + ' via' + (r.vias.length > 1 ? 's' : '') + ')' : ' (sans via)')) : '') + '.';
   if (!left) { App.ui.toast(msg + ' Routage terminé.'); return; }
-  App.ui.toast(msg + ' ' + left + ' liaison(s) restent à router.', 'warn');
+  App.ui.toast(msg + ' ' + left + ' liaison(s) restent à router.' + (v === 'pcb' && App.prj.parts.some(function (p) { return p.type === 'pcbboard' && +p.props.layers === 1; }) ? ' Pour ce montage, passez la carte en double face (inspecteur de la carte).' : ''), 'warn');
   if (mode !== 'place' && confirm(left + ' liaison(s) n’ont pas pu être routées avec la disposition actuelle.\n\nRéorganiser automatiquement les composants de cette vue et tout router ?')) App.autoroute('place');
 };
 App.autoplace = function () {

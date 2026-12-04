@@ -61,6 +61,9 @@ PL.Router = (function () {
       for (var y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (var x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) fn(x, y);
     }
 
+    // carte simple face : seule la couche du dessous est utilisable
+    var single = pcb && +board.props.layers === 1, straps = single && opt.straps;
+    if (single && !straps) for (var c1 = 0; c1 < W * H; c1++) blocked[c1] = 1;
     // bords de la carte (PCB) : 1 mm de garde
     if (pcb) {
       var m = Math.ceil(1.0 / g);
@@ -81,7 +84,7 @@ PL.Router = (function () {
         var key = p.id + ':' + i, n = net(key), c = cmp(key);
         if (pcb) {
           var pd = pads[i], sw = ((p.pcb.r || 0) % 180) !== 0, rx = (sw ? pd.h : pd.w) / 2, ry = (sw ? pd.w : pd.h) / 2;
-          markDisk(q[0], q[1], rx, ry, function (x, y) { for (var l = 0; l < L; l++) { var k = idx(x, y, l); own[k] = n; comp[k] = c; blocked[k] = 0; } anchors.set(idx(x, y, 0), { pt: q }); });
+          markDisk(q[0], q[1], rx, ry, function (x, y) { for (var l = 0; l < L; l++) { var k = idx(x, y, l); own[k] = n; comp[k] = (straps && l === 0) ? -1 : c; if (l === 1 || !single || straps) blocked[k] = 0; } anchors.set(idx(x, y, 0), { pt: q }); });
           markDisk(q[0], q[1], rx + CLR + TW / 2, ry + CLR + TW / 2, function (x, y) { for (var l = 0; l < L; l++) setHalo(idx(x, y, l), n); });
         } else {
           var x = cx(q[0]), y = cy(q[1]); if (!inside(x, y)) return;
@@ -111,7 +114,7 @@ PL.Router = (function () {
           rasterSeg(a, b, function (x, y, end) {
             var k = idx(x, y, l);
             if (pcb) {
-              own[k] = n; comp[k] = c; blocked[k] = 0;
+              own[k] = n; comp[k] = c; if (l === 1 || !single || straps) blocked[k] = 0;
               if (!anchors.has(idx(x, y, 0)) || !anchors.get(idx(x, y, 0)).pt) anchors.set(k, { w: w, seg: seg });
               for (var dy = -hr; dy <= hr; dy++) for (var dx = -hr; dx <= hr; dx++) if (inside(x + dx, y + dy)) setHalo(idx(x + dx, y + dy, l), n);
             } else {
@@ -162,7 +165,9 @@ PL.Router = (function () {
           if (!inside(x, y)) continue;
           var c2 = idx(x, y, l);
           if (!pass(c2, n) && comp[c2] !== cbTarget) continue;
-          var cost = (d & 1) && pcb ? 1.414 : 1;
+          if (straps && l === 0 && own[c2] === n && comp[c2] === -1) continue;
+          if (straps && l === 0 && (d & 1)) continue; // les straps (fils de pontage) sont droits
+          var cost = ((d & 1) && pcb ? 1.414 : 1) * (straps && l === 0 ? 4 : 1);
           if (pcb && (d & 1)) { if (!pass(idx(x0 + DIRS[d][0], y0, l), n) || !pass(idx(x0, y0 + DIRS[d][1], l), n)) continue; }
           if (!pcb) {
             var hz = (d % 2) === 0;
@@ -179,7 +184,7 @@ PL.Router = (function () {
           heap.push(ng + h(x, y) * 1.05, ns);
         }
         if (pcb && viaOk(x0, y0, n)) {
-          var c3 = idx(x0, y0, 1 - l), vs = c3 * ND + NONE, vg = gcur + 12;
+          var c3 = idx(x0, y0, 1 - l), vs = c3 * ND + NONE, vg = gcur + (straps ? 30 : 12);
           if (!(stamp[vs] === run && gs[vs] <= vg)) { stamp[vs] = run; gs[vs] = vg; par[vs] = st; heap.push(vg + h(x0, y0), vs); }
         }
       }
@@ -214,10 +219,11 @@ PL.Router = (function () {
     rats.forEach(function (r) {
       var n = net(r.a), ca = cmp(r.a), cbb = cmp(r.b);
       // les grappes ont pu fusionner pendant le routage
-      var qa = PL.key(r.pa[0], r.pa[1]), ia = idx(cx(r.pa[0]), cy(r.pa[1]), 0), ib = idx(cx(r.pb[0]), cy(r.pb[1]), 0);
+      var qa = PL.key(r.pa[0], r.pa[1]), ia = idx(cx(r.pa[0]), cy(r.pa[1]), L - 1), ib = idx(cx(r.pb[0]), cy(r.pb[1]), L - 1);
       if (!inside(cx(r.pa[0]), cy(r.pa[1])) || !inside(cx(r.pb[0]), cy(r.pb[1]))) { fails.push(r); return; }
       ca = comp[ia]; cbb = comp[ib];
-      if (ca === cbb || ca < 0 || cbb < 0) return;
+      if (ca === cbb) return;
+      if (ca < 0 || cbb < 0) { fails.push(r); return; }
       var end = astar(n, ca, cbb, cx(r.pb[0]), cy(r.pb[1]));
       if (end < 0) { fails.push(r); return; }
       // reconstruction du chemin
@@ -243,7 +249,7 @@ PL.Router = (function () {
         if (si === 0) { var p0 = attach(keep[0][2], poly[0]); if (p0 && PL.key(p0[0], p0[1]) !== PL.key(poly[0][0], poly[0][1])) poly.unshift(p0); }
         if (si === segs.length - 1) { var last = keep[keep.length - 1]; var p1 = attach(last[2], poly[poly.length - 1]); if (p1 && PL.key(p1[0], p1[1]) !== PL.key(poly[poly.length - 1][0], poly[poly.length - 1][1])) poly.push(p1); }
         if (poly.length >= 2) {
-          var nw = { pts: poly, layer: sg.l === 1 ? 'bottom' : 'top' };
+          var nw = { pts: poly, layer: sg.l === 1 ? 'bottom' : 'top', strap: !!(straps && sg.l === 0) };
           newWires.push(nw);
           // ancres : chaque cellule du tracé pointe vers le segment qui la contient
           var off = (si === 0 && poly.length > keep.length && PL.key(poly[0][0], poly[0][1]) !== PL.key(cellPt(keep[0][0], keep[0][1])[0], cellPt(keep[0][0], keep[0][1])[1])) ? 1 : 0, ki = 0;
@@ -272,14 +278,14 @@ PL.Router = (function () {
       path.forEach(function (c) { comp[c] = ca; });
       if (pcb) newVias.forEach(function () {});
     });
-    return { wires: newWires, vias: newVias, failed: fails.length, routed: rats.length - fails.length, total: rats.length, fails: fails };
+    return { wires: newWires, vias: newVias, failed: fails.length, routed: rats.length - fails.length, total: rats.length, fails: fails, straps: !!straps };
   }
 
   // Applique le résultat au projet
   function apply(prj, view, res) {
-    res.wires.forEach(function (w) { PL.addWire(prj, view, w.pts, '#1d3557', { layer: w.layer, width: 0.5 }); });
+    res.wires.forEach(function (w) { var nw = PL.addWire(prj, view, w.pts, '#1d3557', { layer: w.layer, width: w.strap ? 0.6 : 0.5 }); if (w.strap) nw.strap = true; });
     res.vias.forEach(function (v) {
-      var p = { id: PL.uid(prj), type: 'via', ref: PL.nextRef(prj, 'V'), props: {} };
+      var p = { id: PL.uid(prj), type: 'via', ref: PL.nextRef(prj, res.straps ? 'W' : 'V'), props: res.straps ? { strap: 1 } : {} };
       p.pcb = { x: v[0], y: v[1], r: 0 };
       prj.parts.push(p);
     });
@@ -287,15 +293,19 @@ PL.Router = (function () {
   // Plusieurs essais (ordres différents), on garde le meilleur
   function auto(prj, view) {
     var orders = [{ order: 'asc' }, { order: 'desc' }, { order: 'rand', seed: 7 }, { order: 'rand', seed: 1234 }, { order: 'rand', seed: 99991 }, { order: 'rand', seed: 4242 }];
+    var bd = view === 'pcb' && prj.parts.filter(function (p) { return p.type === 'pcbboard'; })[0];
+    if (bd && +bd.props.layers === 1) { // simple face : d'abord sans strap, puis avec straps si nécessaire
+      orders = orders.concat(orders.map(function (o) { return { order: o.order, seed: o.seed, straps: true }; }));
+    }
     var best = null, t0 = Date.now();
     for (var i = 0; i < orders.length; i++) {
       var copy = JSON.parse(JSON.stringify(prj));
       var r = route(copy, view, orders[i]);
       if (r.error) return r;
       var len = 0; r.wires.forEach(function (w) { for (var k = 1; k < w.pts.length; k++) len += Math.sqrt(PL.dist2(w.pts[k - 1], w.pts[k])); });
-      var score = r.failed * 1e6 + r.vias.length * 20 + len;
+      var score = r.failed * 1e6 + r.vias.length * (r.straps ? 400 : 20) + len;
       if (!best || score < best.score) best = { score: score, prj: copy, res: r };
-      if (r.failed === 0 && i >= 1) break;
+      if (r.failed === 0 && i >= 1 && (!r.straps || i >= 7)) break;
       if (Date.now() - t0 > 6000) break;
     }
     // le meilleur essai est appliqué sur sa copie (les fils existants ont pu recevoir des points d'accroche)
@@ -325,7 +335,7 @@ PL.Router = (function () {
     var pcb = view === 'pcb', gap = pcb ? 4 : 5, grid = pcb ? 1.27 : 1;
     var board = pcb ? prj.parts.filter(function (p) { return p.type === 'pcbboard'; })[0] : null;
     var x0 = pcb ? board.pcb.x + 4 : 2, y0 = pcb ? board.pcb.y + 4 : 2;
-    if (pcb) gap = 6;
+    if (pcb) gap = +board.props.layers === 1 ? 9 : 6;
     var area = 0; list.forEach(function (p) { p[view].x = 0; p[view].y = 0; var b = PL.bboxWorld(p, view); area += (b[2] - b[0] + gap) * (b[3] - b[1] + gap); });
     var maxW = pcb ? Math.max(40, Math.min(160, Math.sqrt(area) * 1.5)) : Math.max(60, Math.sqrt(list.length) * 22);
     var x = x0, y = y0, rowH = 0;

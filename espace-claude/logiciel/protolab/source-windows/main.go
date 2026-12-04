@@ -27,7 +27,7 @@ import (
 //go:embed web/protolab.html
 var appHTML []byte
 
-const version = "1.1.0"
+const version = "3.0.0"
 
 var (
 	token     string

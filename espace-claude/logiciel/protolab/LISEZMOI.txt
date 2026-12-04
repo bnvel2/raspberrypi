@@ -1,5 +1,5 @@
-ProtoLab 1.1 — atelier d'électronique pour Linux (inspiré de Fritzing)
-=====================================================================
+ProtoLab v3 — atelier d'électronique pour Linux (inspiré de Fritzing)
+====================================================================
 
 INSTALLATION (une seule fois, sans droits administrateur)
   1. Décompresser l'archive, ouvrir un terminal dans le dossier « protolab ».
@@ -14,6 +14,20 @@ INSTALLATION (une seule fois, sans droits administrateur)
   (sinon Firefox, sinon le navigateur par défaut). Fonctionne aussi sur
   Raspberry Pi OS. Aucune connexion Internet nécessaire.
   Conseillé :  sudo apt install chromium   (ou chromium-browser sur Ubuntu)
+
+NOUVEAUTÉS v3
+  - À l'ouverture : démonstration du NE555 en monostable déclenché par un
+    bouton, déjà routée (schéma + circuit imprimé simple face) et simulée ;
+    BP1 est appuyé une fois automatiquement (LED ≈ 5 s, T = 1,1 × R1 × C1).
+    Votre travail précédent : Fichier › Reprendre le dernier travail.
+  - Vue circuit imprimé, liste « Vue » : typon cuivre dessous, typon cuivre
+    dessus (miroir) et plan d'implantation ; bouton « Imprimer 1:1 ».
+  - Export des fichiers de fabrication au format Proteus (menu Exporter) :
+    « <projet> - CADCAM Top/Bottom Copper.GBR », Solder Resist, Top Silk
+    Screen, Mechanical 1, Drill.DRL, Pick and Place.CSV, BOM.CSV, READ-ME.TXT
+    et PDF « Typons et implantation » 1:1, réunis dans un ZIP.
+  - Carte simple face (inspecteur de la carte › Couches) avec pose
+    automatique de straps si une piste ne passe pas.
 
 NOUVEAUTÉS 1.1
   - Autoroutage (bouton « Autoroutage » ou Ctrl+R) : pistes du PCB sur

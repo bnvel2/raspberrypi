@@ -67,6 +67,26 @@ App.io = (function () {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
 
+  // ---------------------------------------------------------------- typon / implantation
+  var ARTNAME = { 'typon-bottom': 'typon_cuivre_dessous', 'typon-top': 'typon_cuivre_dessus_miroir', implant: 'implantation' };
+  IO.exportArt = function (mode) {
+    var svg = PL.pcbArtSVG(App.prj, mode);
+    if (!svg) { App.ui.toast('Ajoutez d’abord une carte dans la vue Circuit imprimé.', 'warn'); return; }
+    if (mode !== 'implant' && PL.ratsnest(App.prj, 'pcb').unrouted) App.ui.toast('Attention : des liaisons ne sont pas encore routées, le typon est incomplet.', 'warn');
+    download(base() + '_' + ARTNAME[mode] + '.svg', svg, 'image/svg+xml');
+  };
+  IO.printArt = function (mode) {
+    var svg = PL.pcbArtSVG(App.prj, mode);
+    if (!svg) { App.ui.toast('Ajoutez d’abord une carte dans la vue Circuit imprimé.', 'warn'); return; }
+    var f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(f);
+    var d = f.contentWindow.document;
+    d.open(); d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + PL.esc(App.prj.name) + '</title><style>@page{margin:10mm}body{margin:0}svg{display:block}</style></head><body>' + svg + '</body></html>'); d.close();
+    setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function () { f.remove(); }, 2000); }, 300);
+    App.ui.toast('Dans la fenêtre d’impression, choisissez l’échelle 100 % (taille réelle) pour un typon à l’échelle 1:1.');
+  };
+
   // ---------------------------------------------------------------- nomenclature
   function valueOf(p) {
     var d = PL.LIB[p.type], out = [];
@@ -77,7 +97,7 @@ App.io = (function () {
     });
     return out.join(' ');
   }
-  IO.bom = function () {
+  IO.bomCSV = function () {
     var groups = {};
     App.prj.parts.forEach(function (p) {
       var d = PL.LIB[p.type]; if (d.noBOM) return;
@@ -89,9 +109,9 @@ App.io = (function () {
       var g = groups[k], fpn = g.d.pcb && g.d.pcb.info ? g.d.pcb.info(PL.defaults(g.d.type)) : (g.d.pkg || '');
       rows.push([g.refs.length, g.refs.sort().join(' '), g.d.name, g.v, g.d.pkg || fpn]);
     });
-    var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
-    download(base() + '_nomenclature.csv', csv, 'text/csv;charset=utf-8');
+    return '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
   };
+  IO.bom = function () { download(base() + '_nomenclature.csv', IO.bomCSV(), 'text/csv;charset=utf-8'); };
 
   // ---------------------------------------------------------------- netlist
   function netTable() {
@@ -173,7 +193,7 @@ App.io = (function () {
     }
     for (var i = 0; i < fps.length; i++) for (var j = i + 1; j < fps.length; j++) if (PL.overlaps(PL.bboxWorld(fps[i], 'pcb'), PL.bboxWorld(fps[j], 'pcb'), -0.2)) out.push(fps[i].ref + ' et ' + fps[j].ref + ' se chevauchent.');
     // espacement entre pistes de réseaux différents (0,3 mm)
-    var gc = App.conn().gc, lc = gc.locals.pcb, tr = prj.wires.filter(function (w) { return w.view === 'pcb'; });
+    var gc = App.conn().gc, lc = gc.locals.pcb, tr = prj.wires.filter(function (w) { return w.view === 'pcb' && !w.strap; });
     function segd(a, b, c, d) { return Math.min(sd(a, c, d), sd(b, c, d), sd(c, a, b), sd(d, a, b)); }
     function sd(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
     function cross(a, b, c, d) { function o(p, q, r) { return Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); } return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
@@ -217,7 +237,7 @@ App.io = (function () {
     if (!board) return null;
     var B = PL.bboxWorld(board, 'pcb');
     function X(x) { return Math.round((x - B[0]) * 1e6); } function Y(y) { return Math.round((B[3] - y) * 1e6); }
-    function head(title, extra) { return 'G04 ProtoLab - ' + title + '*\n%FSLAX46Y46*%\n%MOMM*%\n' + (extra || '') + '%LPD*%\n'; }
+    function head(title, extra) { return 'G04 ProtoLab - ' + title.normalize('NFD').replace(/[^\x20-\x7e]/g, '') + '*\n%FSLAX46Y46*%\n%MOMM*%\n' + (extra || '') + '%LPD*%\n'; }
     var pads = [], drills = {}, silk = [];
     prj.parts.forEach(function (p) {
       var d = PL.LIB[p.type]; if (!d.views.pcb || !p.pcb || p.type === 'pcbboard') return;
@@ -240,17 +260,17 @@ App.io = (function () {
         body += aper(key, def) + '*\nX' + X(q.x) + 'Y' + Y(q.y) + 'D03*\n';
       });
       prj.wires.forEach(function (w) {
-        if (w.view !== 'pcb' || w.layer !== layer) return;
+        if (w.view !== 'pcb' || w.layer !== layer || w.strap) return;
         body += aper('T' + w.width, 'C,' + w.width.toFixed(3)) + '*\nX' + X(w.pts[0][0]) + 'Y' + Y(w.pts[0][1]) + 'D02*\n';
         for (var i = 1; i < w.pts.length; i++) body += 'X' + X(w.pts[i][0]) + 'Y' + Y(w.pts[i][1]) + 'D01*\n';
       });
-      return head('cuivre ' + (layer === 'top' ? 'dessus' : 'dessous'), '%TF.FileFunction,Copper,L' + (layer === 'top' ? '1,Top' : '2,Bot') + '*%\n') + defs + body + 'M02*\n';
+      return head('cuivre ' + (layer === 'top' ? 'dessus' : 'dessous'), '%TF.GenerationSoftware,ProtoLab,ProtoLab,1.2*%\n%TF.FileFunction,Copper,L' + (layer === 'top' ? '1,Top' : '2,Bot') + '*%\n%TF.FilePolarity,Positive*%\n') + defs + body + 'M02*\n';
     }
     var sk = head('sérigraphie dessus', '%TF.FileFunction,Legend,Top*%\n') + '%ADD10C,0.150*%\nD10*\n';
     silk.forEach(function (b) { sk += 'X' + X(b[0]) + 'Y' + Y(b[1]) + 'D02*\nX' + X(b[2]) + 'Y' + Y(b[1]) + 'D01*\nX' + X(b[2]) + 'Y' + Y(b[3]) + 'D01*\nX' + X(b[0]) + 'Y' + Y(b[3]) + 'D01*\nX' + X(b[0]) + 'Y' + Y(b[1]) + 'D01*\n'; });
     sk += 'M02*\n';
     var edge = head('contour', '%TF.FileFunction,Profile,NP*%\n') + '%ADD10C,0.100*%\nD10*\nX' + X(B[0]) + 'Y' + Y(B[1]) + 'D02*\nX' + X(B[2]) + 'Y' + Y(B[1]) + 'D01*\nX' + X(B[2]) + 'Y' + Y(B[3]) + 'D01*\nX' + X(B[0]) + 'Y' + Y(B[3]) + 'D01*\nX' + X(B[0]) + 'Y' + Y(B[1]) + 'D01*\nM02*\n';
-    var drl = 'M48\n; ProtoLab - perçages\nFMAT,2\nMETRIC,TZ\n', tools = Object.keys(drills).sort();
+    var drl = 'M48\n; ProtoLab - percages\nFMAT,2\nMETRIC,TZ\n', tools = Object.keys(drills).sort();
     tools.forEach(function (d, i) { drl += 'T' + (i + 1) + 'C' + d + '\n'; });
     // trous de fixation aux coins
     var mh = [[3.5, 3.5], [board.props.w - 3.5, 3.5], [3.5, board.props.h - 3.5], [board.props.w - 3.5, board.props.h - 3.5]];
@@ -258,17 +278,106 @@ App.io = (function () {
     tools.forEach(function (d, i) { drl += 'T' + (i + 1) + '\n'; drills[d].forEach(function (q) { drl += 'X' + ((q[0] - B[0])).toFixed(3) + 'Y' + ((B[3] - q[1])).toFixed(3) + '\n'; }); });
     drl += 'T' + (tools.length + 1) + '\n'; mh.forEach(function (q) { drl += 'X' + q[0].toFixed(3) + 'Y' + (board.props.h - q[1]).toFixed(3) + '\n'; });
     drl += 'T0\nM30\n';
-    var n = base();
-    var readme = 'Fichiers de fabrication générés par ProtoLab\nProjet : ' + prj.name + '\nCarte : ' + board.props.w + ' × ' + board.props.h + ' mm, double face, FR-4 1,6 mm\n\n' +
-      n + '-F_Cu.gtl      cuivre dessus\n' + n + '-B_Cu.gbl      cuivre dessous\n' + n + '-F_SilkS.gto   sérigraphie dessus (contours des composants)\n' + n + '-Edge_Cuts.gm1 contour de la carte\n' + n + '.drl           perçages (Excellon, mm)\n\nFormat Gerber RS-274X, unités mm, 4.6. Vérifiez les fichiers dans une visionneuse Gerber avant commande.\n';
-    return [{ name: n + '-F_Cu.gtl', data: copper('top') }, { name: n + '-B_Cu.gbl', data: copper('bottom') }, { name: n + '-F_SilkS.gto', data: sk }, { name: n + '-Edge_Cuts.gm1', data: edge }, { name: n + '.drl', data: drl }, { name: 'LISEZMOI.txt', data: readme }];
+    // vernis épargne (solder resist) : pastilles élargies de 0,1 mm
+    function mask(side) {
+      var ap = {}, n2 = 10, defs = '', body = '';
+      pads.forEach(function (q) {
+        var w = q.w + 0.2, h = q.h + 0.2, key = q.shape + w + 'x' + h;
+        if (!ap[key]) { ap[key] = 'D' + (n2++); defs += '%AD' + ap[key] + (q.shape === 'circle' ? 'C,' + w.toFixed(3) : (q.shape === 'rect' ? 'R,' : 'O,') + w.toFixed(3) + 'X' + h.toFixed(3)) + '*%\n'; }
+        body += ap[key] + '*\nX' + X(q.x) + 'Y' + Y(q.y) + 'D03*\n';
+      });
+      return head('vernis épargne ' + (side === 'Top' ? 'dessus' : 'dessous'), '%TF.FileFunction,Soldermask,' + side + '*%\n%TF.FilePolarity,Negative*%\n') + defs + body + 'M02*\n';
+    }
+    // fichier de placement (pick and place), origine = coin inférieur gauche de la carte
+    var pnp = 'Designator,Value,Package,Center-X(mm),Center-Y(mm),Rotation,Layer\r\n';
+    prj.parts.forEach(function (p) {
+      var d = PL.LIB[p.type]; if (!d.views.pcb || !p.pcb || p.type === 'pcbboard' || p.type === 'via') return;
+      var bb = PL.bboxWorld(p, 'pcb');
+      var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+      pnp += [p.ref, q(PL.partValue(p) || d.name), q(d.pcb.info ? d.pcb.info(p.props) : d.pkg || ''), (((bb[0] + bb[2]) / 2) - B[0]).toFixed(3), (B[3] - (bb[1] + bb[3]) / 2).toFixed(3), (p.pcb.r || 0), 'Top'].join(',') + '\r\n';
+    });
+    var n = (prj.name || 'projet').replace(/[\\/:*?"<>|]+/g, '').trim() || 'projet';
+    var F = {
+      top: n + ' - CADCAM Top Copper.GBR', bot: n + ' - CADCAM Bottom Copper.GBR', tsr: n + ' - CADCAM Top Solder Resist.GBR', bsr: n + ' - CADCAM Bottom Solder Resist.GBR',
+      silk: n + ' - CADCAM Top Silk Screen.GBR', edge: n + ' - CADCAM Mechanical 1.GBR', drl: n + ' - CADCAM Drill.DRL', pnp: n + ' - CADCAM Pick and Place.CSV', bom: n + ' - BOM.CSV'
+    };
+    var readme = 'Fichiers de fabrication CADCAM générés par ProtoLab (nommage façon Proteus ARES)\r\nProjet : ' + prj.name + '\r\nCarte : ' + board.props.w + ' x ' + board.props.h + ' mm, double face, FR-4 1,6 mm, cuivre 35 µm\r\n\r\n' +
+      F.top + '\t cuivre dessus (Gerber RS-274X/X2)\r\n' + F.bot + '\t cuivre dessous\r\n' + F.tsr + '\t vernis épargne dessus\r\n' + F.bsr + '\t vernis épargne dessous\r\n' + F.silk + '\t sérigraphie dessus (contours des composants)\r\n' + F.edge + '\t contour de la carte\r\n' + F.drl + '\t perçages (Excellon, mm)\r\n' + F.pnp + '\t coordonnées de placement des composants\r\n' + F.bom + '\t nomenclature\r\n' + n + ' - Typons et implantation.PDF\t impression 1:1 (typons dessous / dessus miroir, implantation)\r\n\r\n' +
+      'Unités : mm, format 4.6, origine = coin inférieur gauche de la carte.\r\nVérifiez les fichiers dans une visionneuse Gerber avant de commander la carte.\r\n';
+    return [{ name: F.top, data: copper('top') }, { name: F.bot, data: copper('bottom') }, { name: F.tsr, data: mask('Top') }, { name: F.bsr, data: mask('Bot') }, { name: F.silk, data: sk }, { name: F.edge, data: edge }, { name: F.drl, data: drl }, { name: F.pnp, data: pnp }, { name: F.bom, data: IO.bomCSV() }, { name: 'READ-ME.TXT', data: readme }];
+  };
+
+  // ---------------------------------------------------------------- PDF 1:1 (typons + implantation)
+  // Chaque page est rendue à 600 points par pouce et placée à sa taille réelle sur une page A4.
+  IO.artPDF = function (modes) {
+    var DPI = 600, MM = 72 / 25.4;
+    function page(mode) {
+      return new Promise(function (res, rej) {
+        var a = PL.pcbArt(App.prj, mode); if (!a) return rej(new Error('pas de carte'));
+        var b = a.bbox, wmm = b[2] - b[0], hmm = b[3] - b[1];
+        var W = Math.round(wmm / 25.4 * DPI), H = Math.round(hmm / 25.4 * DPI);
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="' + [b[0], b[1], wmm, hmm].map(PL.S.n).join(' ') + '" font-family="DejaVu Sans, Arial, sans-serif"><rect x="' + b[0] + '" y="' + b[1] + '" width="' + wmm + '" height="' + hmm + '" fill="#fff"/>' + a.svg + '</svg>';
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = W; c.height = H;
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);
+          c.toBlob(function (bl) { bl.arrayBuffer().then(function (buf) { res({ jpg: new Uint8Array(buf), W: W, H: H, wmm: wmm, hmm: hmm }); }); }, 'image/jpeg', 0.97);
+        };
+        img.onerror = function () { rej(new Error('rendu impossible')); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    }
+    return Promise.all(modes.map(page)).then(function (pages) {
+      var enc = new TextEncoder(), chunks = [], offs = [], pos = 0;
+      function add(x) { var u = typeof x === 'string' ? enc.encode(x) : x; chunks.push(u); pos += u.length; }
+      function obj(i, body) { offs[i] = pos; add(i + ' 0 obj\n'); body.forEach(add); add('\nendobj\n'); }
+      add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      var np = pages.length, kids = [];
+      for (var k = 0; k < np; k++) kids.push((3 + 3 * k) + ' 0 R');
+      obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+      obj(2, ['<< /Type /Pages /Count ' + np + ' /Kids [' + kids.join(' ') + '] >>']);
+      pages.forEach(function (pg, k) {
+        var land = pg.wmm > pg.hmm && pg.wmm > 190;
+        var PW = land ? 841.89 : 595.28, PH = land ? 595.28 : 841.89;
+        var iw = pg.wmm * MM, ih = pg.hmm * MM;
+        if (iw > PW - 40 || ih > PH - 40) { PW = iw + 56.7; PH = ih + 56.7; }
+        var x = (PW - iw) / 2, y = PH - 28.35 - ih;
+        var pid = 3 + 3 * k, cid = pid + 1, iid = pid + 2;
+        var content = 'q ' + iw.toFixed(3) + ' 0 0 ' + ih.toFixed(3) + ' ' + x.toFixed(3) + ' ' + y.toFixed(3) + ' cm /Im' + k + ' Do Q';
+        obj(pid, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW.toFixed(2) + ' ' + PH.toFixed(2) + '] /Resources << /XObject << /Im' + k + ' ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>']);
+        obj(cid, ['<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream']);
+        obj(iid, ['<< /Type /XObject /Subtype /Image /Width ' + pg.W + ' /Height ' + pg.H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.jpg.length + ' >>\nstream\n', pg.jpg, '\nendstream']);
+      });
+      var nobj = 3 + 3 * np, xref = pos;
+      var t = 'xref\n0 ' + nobj + '\n0000000000 65535 f \n';
+      for (var i = 1; i < nobj; i++) t += ('0000000000' + offs[i]).slice(-10) + ' 00000 n \n';
+      t += 'trailer\n<< /Size ' + nobj + ' /Root 1 0 R /Info << /Producer (ProtoLab) >> >>\nstartxref\n' + xref + '\n%%EOF\n';
+      add(t);
+      var out = new Uint8Array(pos), o = 0; chunks.forEach(function (c) { out.set(c, o); o += c.length; });
+      return out;
+    });
+  };
+  function pdfModes() { var single = App.prj.parts.some(function (p) { return p.type === 'pcbboard' && +p.props.layers === 1; }); return single ? ['typon-bottom', 'implant'] : ['typon-bottom', 'typon-top', 'implant']; }
+  IO.pdf = function () {
+    if (!PL.pcbArt(App.prj, 'implant')) { App.ui.toast('Ajoutez d’abord une carte dans la vue Circuit imprimé.', 'warn'); return; }
+    IO.artPDF(pdfModes()).then(function (pdf) { download(base() + ' - Typons et implantation.pdf', new Blob([pdf], { type: 'application/pdf' })); })
+      .catch(function (e) { App.ui.toast('PDF impossible : ' + e.message, 'err'); });
+  };
+  IO.resume = function () {
+    var s = null; try { s = localStorage.getItem('protolab.previous'); } catch (e) {}
+    if (!s) { App.ui.toast('Aucun travail précédent enregistré.', 'warn'); return; }
+    App.demo = false; App.checkpoint(); App.fileHandle = null; App.filePath = null;
+    var prj = JSON.parse(s); prj.parts = prj.parts.filter(function (q) { return PL.LIB[q.type]; });
+    App.setProject(prj); App.ui.title(); App.ui.toast('Dernier travail rechargé : ' + (prj.name || 'sans titre'));
   };
   IO.gerber = function () {
     var f = IO.gerberFiles();
     if (!f) { App.ui.toast('Ajoutez d’abord une carte dans la vue Circuit imprimé.', 'warn'); return; }
     var r = PL.ratsnest(App.prj, 'pcb', App.conn().gc);
     if (r.unrouted) App.ui.toast('Attention : ' + r.unrouted + ' liaison(s) ne sont pas encore routées sur le PCB.', 'warn');
-    download(base() + '_gerber.zip', IO.zip(f));
+    var name = (App.prj.name || 'projet').replace(/[\\/:*?"<>|]+/g, '').trim() || 'projet';
+    IO.artPDF(pdfModes()).then(function (pdf) { f.push({ name: name + ' - Typons et implantation.PDF', data: pdf }); })
+      .catch(function () {}).then(function () { download(base() + '_CADCAM.zip', IO.zip(f)); });
   };
   return IO;
 })();
@@ -279,12 +388,24 @@ window.addEventListener('load', function () {
   App.initCanvas();
   App.initKeys();
   $('fileIn').onchange = function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) { App.io.load(t, f.name); }); this.value = ''; };
-  var prj = null;
-  try { var s = localStorage.getItem('protolab.autosave'); if (s) { prj = JSON.parse(s); if (prj.format !== 'protolab') prj = null; else prj.parts = prj.parts.filter(function (q) { return PL.LIB[q.type]; }); } } catch (e) { prj = null; }
-  if (!prj) prj = PL.EXAMPLES[0].build();
-  App.setProject(prj);
+  // au démarrage : démonstration du NE555 monostable, routée (schéma + circuit imprimé) et simulée ;
+  // le travail précédent reste disponible (Fichier › Reprendre le dernier travail)
+  try { var s = localStorage.getItem('protolab.autosave'); if (s && JSON.parse(s).name !== 'Monostable NE555') localStorage.setItem('protolab.previous', s); } catch (e) {}
+  var ex = PL.EXAMPLES.filter(function (e) { return /Monostable/.test(e.name); })[0] || PL.EXAMPLES[0];
+  App.setProject(ex.build());
   App.ui.title();
   App.setView('bb');
+  App.demo = true;
+  setTimeout(function () {
+    if (!App.demo) return; // un fichier a été ouvert entre-temps
+    App.startSim();
+    setTimeout(function () {
+      if (!App.demo || !App.running) return;
+      var bp = App.prj.parts.filter(function (p) { return p.type === 'button'; })[0], st = bp && App.sim.state[bp.id];
+      if (st) { st.pressed = true; App.requestRender(); setTimeout(function () { st.pressed = false; App.requestRender(); }, 400); }
+      App.ui.toast('Démonstration : NE555 monostable. Le bouton BP1 vient d’être appuyé, la LED reste allumée ≈ 5 s. Cliquez sur BP1 pour redéclencher ; onglets Schéma et Circuit imprimé : déjà routés.');
+    }, 1200);
+  }, 400);
   window.addEventListener('resize', function () { App.requestRender(); });
   window.addEventListener('beforeunload', function () { try { localStorage.setItem('protolab.autosave', JSON.stringify(App.prj)); } catch (e) {} });
 });

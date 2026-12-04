@@ -17,6 +17,7 @@
       <div class="menu"><button>Fichier</button><div class="drop">
         <a data-act="new">Nouveau projet <kbd>Ctrl+N</kbd></a>
         <a data-act="open">Ouvrir… <kbd>Ctrl+O</kbd></a>
+        <a data-act="resume">Reprendre le dernier travail</a>
         <a data-act="save">Enregistrer <kbd>Ctrl+S</kbd></a>
         <a data-act="saveas">Enregistrer sous…</a>
         <hr><a data-act="print">Imprimer la vue…</a>
@@ -45,7 +46,12 @@
         <hr><a data-act="bom">Nomenclature (liste de pièces, CSV)</a>
         <a data-act="netlist">Liste des connexions (texte)</a>
         <a data-act="spice">Netlist SPICE (.cir)</a>
-        <hr><a data-act="gerber">Fichiers de fabrication Gerber + perçage (ZIP)</a>
+        <hr><a data-act="art-typon-bottom">Typon cuivre dessous (SVG, échelle 1:1)</a>
+        <a data-act="art-typon-top">Typon cuivre dessus (SVG, 1:1, miroir)</a>
+        <a data-act="art-implant">Plan d’implantation des composants (SVG)</a>
+        <a data-act="art-pdf">Typons + implantation en PDF (échelle 1:1)</a>
+        <a data-act="art-print">Imprimer le typon ou l’implantation à l’échelle 1:1</a>
+        <hr><a data-act="gerber">Fichiers de fabrication CADCAM (Gerber, perçage, placement, PDF) — format Proteus</a>
       </div></div>
       <div class="menu"><button>Routage</button><div class="drop">
         <a data-act="autoroute">Router automatiquement la vue <kbd>Ctrl+R</kbd></a>
@@ -84,6 +90,8 @@
         <button data-view="pcb">Circuit imprimé</button>
         <span id="routeInfo"></span>
         <span class="tools">
+          <select id="pcbMode" title="Affichage du circuit imprimé"><option value="normal">Vue : édition</option><option value="typon-bottom">Typon cuivre dessous</option><option value="typon-top">Typon cuivre dessus (miroir)</option><option value="implant">Plan d’implantation</option></select>
+          <button id="printBtn" title="Imprimer à l’échelle 1:1">Imprimer 1:1</button>
           <button id="routeBtn" title="Router automatiquement cette vue (Ctrl+R)">Autoroutage</button>
           <button id="rotBtn" title="Pivoter (R)">Pivoter</button>
           <button id="delBtn" title="Supprimer (Suppr)">Supprimer</button>

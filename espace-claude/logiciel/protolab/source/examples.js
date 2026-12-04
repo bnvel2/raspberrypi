@@ -70,6 +70,38 @@ PL.EXAMPLES = (function () {
     return p;
   } });
 
+  ex.push({ name: 'Monostable NE555 + bouton (simulation puis typon)', desc: 'Le NE555 en monostable : un appui sur le bouton BP1 (broche 2 TRIG mise à la masse) allume la LED pendant T = 1,1 × R1 × C1 = 1,1 × 100 kΩ × 47 µF ≈ 5,2 s, puis elle s’éteint seule. 1) Lancez la simulation et cliquez sur le bouton. 2) Onglet Circuit imprimé : la carte est déjà routée, choisissez « Typon cuivre dessous » ou « Plan d’implantation » dans la liste Vue.', build: function () {
+    var p = base('Monostable NE555', 'Monostable NE555 déclenché par bouton-poussoir.\nT = 1,1 × R1 × C1 = 1,1 × 100 kΩ × 47 µF ≈ 5,2 s.\nR2 (10 kΩ) maintient TRIG (broche 2) à +9 V au repos ; l’appui sur BP1 la met à 0 V : la sortie (broche 3) passe à l’état haut et C1 se charge à travers R1. Quand la tension de C1 atteint 2/3 de Vcc (6 V), la sortie retombe et DIS (broche 7) décharge C1.\nOscilloscope : voie 1 = sortie, voie 2 = tension de C1.\nC2 (10 nF) sur CTRL (broche 5) évite les déclenchements parasites.');
+    batt(p);
+    W(p, [3, -3], [3, 13], RED); W(p, [4, -2], [4, 14], BLK);
+    PL.addPart(p, 'ne555', null, [10, 7, 0]);
+    W(p, [10, 0], [10, -3], RED);          // VCC (8)
+    W(p, [10, 11], [10, 14], BLK);         // GND (1)
+    W(p, [13, 11], [13, 13], RED);         // RESET (4) -> +
+    PL.addPart(p, 'resistor', { R: 100000 }, [11, -3, 90]);  // R1 : + -> DIS
+    W(p, [11, 2], [12, 2], YEL);                             // DIS (7) - THR (6)
+    PL.addPart(p, 'ecap', { C: 47e-6, Vmax: 16 }, [15, 2, 0]); // C1
+    W(p, [12, 1], [15, 1], YEL);
+    W(p, [16, 0], [16, -2], BLK);
+    PL.addPart(p, 'cap', { C: 10e-9 }, [13, 0, 0]);          // C2 sur CTRL (5)
+    W(p, [14, 1], [14, -2], BLK);
+    PL.addPart(p, 'button', null, [6, 7, 0]);                // BP1 déclencheur
+    W(p, [6, 11], [5, 14], BLK);
+    W(p, [8, 10], [11, 10], ORA);                            // -> TRIG (2)
+    PL.addPart(p, 'resistor', { R: 10000 }, [11, 13, 270]);  // R2 : rappel de TRIG au +
+    PL.addPart(p, 'resistor', { R: 330 }, [12, 9, 0]);       // R3 : sortie -> LED
+    PL.addPart(p, 'led', { color: 'rouge' }, [16, 10, 0]);
+    W(p, [17, 11], [17, 14], BLK);
+    PL.addPart(p, 'scope', { tdiv: 1, vdiv: 2 }, [22, 24, 0]);
+    W(p, [12, 10], [22, 24], YEL);
+    W(p, [15, 0], [24, 24], BLU);
+    W(p, [20, 14], [26, 24], BLK);
+    p.parts.filter(function (q) { return q.type === 'pcbboard'; })[0].props.layers = 1; // simple face : typon unique à insoler
+    if (PL.Router) { try { PL.Router.place(p, 'pcb'); var o = PL.Router.auto(p, 'pcb'); if (o && o.prj) p = o.prj; } catch (e) {}
+      try { PL.Router.place(p, 'sch'); var o2 = PL.Router.auto(p, 'sch'); if (o2 && o2.prj) p = o2.prj; } catch (e) {} }
+    return p;
+  } });
+
   ex.push({ name: 'Veilleuse automatique (LDR + transistor)', desc: 'Quand la lumière baisse, la résistance de la LDR augmente, la tension de base monte et le transistor BC547 allume la LED. Baissez l’éclairement de la LDR dans l’inspecteur pendant la simulation.', build: function () {
     var p = base('Veilleuse automatique');
     batt(p);

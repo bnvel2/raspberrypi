@@ -1430,7 +1430,8 @@
   PL.def({
     type: 'pcbboard', name: 'Carte de circuit imprimé', cat: 'Circuit imprimé', ref: 'PCB', views: { pcb: true }, noRats: true, passive: true, noBOM: true,
     desc: 'Contour de la carte (FR-4, double face). Placez les empreintes dessus puis tracez les pistes.',
-    props: [{ k: 'w', label: 'Largeur', unit: 'mm', def: 80, kind: 'value' }, { k: 'h', label: 'Hauteur', unit: 'mm', def: 50, kind: 'value' }],
+    props: [{ k: 'w', label: 'Largeur', unit: 'mm', def: 80, kind: 'value' }, { k: 'h', label: 'Hauteur', unit: 'mm', def: 50, kind: 'value' },
+      { k: 'layers', label: 'Faces cuivrées', def: 2, kind: 'select', options: [2, 1], fmt: function (v) { return +v === 1 ? 'simple face (cuivre dessous)' : 'double face'; } }],
     pinNames: function () { return []; },
     pcb: { pins: function () { return []; }, pads: function () { return []; }, bbox: function (p) { return [0, 0, p.w, p.h]; },
       draw: function (p) { return S.rect(0, 0, p.w, p.h, '#1f5f2f', '#c9b458', 0.3, 1) + S.circ(3.5, 3.5, 1.6, '#123', '#c9b458', 0.3) + S.circ(p.w - 3.5, 3.5, 1.6, '#123', '#c9b458', 0.3) + S.circ(3.5, p.h - 3.5, 1.6, '#123', '#c9b458', 0.3) + S.circ(p.w - 3.5, p.h - 3.5, 1.6, '#123', '#c9b458', 0.3); } }
@@ -1441,7 +1442,7 @@
     type: 'via', name: 'Via', cat: '_', ref: 'V', views: { pcb: true }, noRats: true, passive: true, noBOM: true,
     desc: 'Trou métallisé reliant la piste du dessus à celle du dessous (Ø 0,9 mm, perçage 0,4 mm).',
     pinNames: function () { return ['via']; },
-    pcb: { pins: function () { return [[0, 0]]; }, pads: function () { return [{ x: 0, y: 0, shape: 'circle', w: 0.9, h: 0.9, drill: 0.4 }]; }, bbox: function () { return [-0.45, -0.45, 0.45, 0.45]; }, draw: function () { return ''; }, info: function () { return 'Via Ø 0,9 mm, perçage 0,4 mm'; } }
+    pcb: { pins: function () { return [[0, 0]]; }, pads: function (p) { return p && p.strap ? [{ x: 0, y: 0, shape: 'circle', w: 1.8, h: 1.8, drill: 0.8 }] : [{ x: 0, y: 0, shape: 'circle', w: 0.9, h: 0.9, drill: 0.4 }]; }, bbox: function () { return [-0.45, -0.45, 0.45, 0.45]; }, draw: function () { return ''; }, info: function () { return 'Via Ø 0,9 mm, perçage 0,4 mm'; } }
   });
 
   // tri des catégories pour le bac à pièces
