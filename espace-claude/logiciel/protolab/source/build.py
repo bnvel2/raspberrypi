@@ -1,6 +1,6 @@
 import os
 src='src'
-js=''.join(open(os.path.join(src,f+'.js'),encoding='utf-8').read()+'\n' for f in ['core','draw','parts','sim','examples','router','pcbart','app','ui','io'])
+js=''.join(open(os.path.join(src,f+'.js'),encoding='utf-8').read()+'\n' for f in ['core','draw','arduino','arduino_libs','parts','sim','examples','router','pcbart','app','ui','ardui','io'])
 css=open(os.path.join(src,'style.css'),encoding='utf-8').read()
 html=open(os.path.join(src,'shell.html'),encoding='utf-8').read()
 assert '</script' not in js

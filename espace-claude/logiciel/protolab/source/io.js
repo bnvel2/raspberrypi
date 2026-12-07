@@ -385,6 +385,7 @@ App.io = (function () {
 // ------------------------------------------------------------------ Démarrage
 window.addEventListener('load', function () {
   App.ui.init();
+  App.ardui.init(); App.ardui._ready = true;
   App.initCanvas();
   App.initKeys();
   $('fileIn').onchange = function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) { App.io.load(t, f.name); }); this.value = ''; };

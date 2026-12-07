@@ -42,6 +42,7 @@ PL.Sim.prototype.build = function () {
   this.nodeOfKey = {};
   this.simParts = [];
   this.unsim = {};
+  this.devices = [];
   function nodeOf(key) {
     var r = gc.uf.find(key);
     if (rootIdx[r] === undefined) rootIdx[r] = N++;
@@ -60,6 +61,8 @@ PL.Sim.prototype.build = function () {
       node: function () { return N++; },
       ground: function (n, prio) { grounds.push([prio || 1, n]); },
       warn: function (m) { self.warn(part, m); },
+      sim: self,
+      dev: function (d) { d.part = part; d.st = d.st || st; self.devices.push(d); return d; },
       changed: function () { self.dirty = true; }
     };
     try { d.sim(ctx, part.props, nd); self.simParts.push(part); }

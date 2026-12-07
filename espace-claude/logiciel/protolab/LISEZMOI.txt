@@ -1,4 +1,4 @@
-ProtoLab v3 — atelier d'électronique pour Linux (inspiré de Fritzing)
+ProtoLab v4 — atelier d'électronique pour Linux (inspiré de Fritzing)
 ====================================================================
 
 INSTALLATION (une seule fois, sans droits administrateur)
@@ -14,6 +14,31 @@ INSTALLATION (une seule fois, sans droits administrateur)
   (sinon Firefox, sinon le navigateur par défaut). Fonctionne aussi sur
   Raspberry Pi OS. Aucune connexion Internet nécessaire.
   Conseillé :  sudo apt install chromium   (ou chromium-browser sur Ubuntu)
+
+NOUVEAUTÉS v4 : ARDUINO UNO, NANO ET ESP32 PROGRAMMABLES
+  - Cartes Arduino Uno, Arduino Nano et ESP32 DevKit (générique Espressif,
+    30 broches, 3,3 V) avec dessin, symbole et empreinte de circuit imprimé.
+  - Onglet « Programme Arduino » : éditeur avec coloration et exemples.
+    « Vérifier » signale les erreurs en français avec leur ligne (point-
+    virgule oublié, majuscules, accolades, parenthèses, paramètres…) et les
+    pièges (« = » au lieu de « == » dans un if). « Téléverser » (Ctrl+U).
+  - Langage : types AVR (int 16 bits) ou ESP32 (int 32 bits), tableaux,
+    struct, enum, #define avec paramètres, #if/#ifdef, références &,
+    String, sprintf, dtostrf, Serial (et Serial.printf sur ESP32).
+  - Bibliothèques simulées avec leurs composants (constantes reprises des
+    bibliothèques d'origine) : LiquidCrystal, LiquidCrystal_I2C, rgb_lcd
+    (écran LCD 16×2 / 20×4), Adafruit_SSD1306 + Adafruit_GFX (écran OLED),
+    DHT et dht (DHT11 / DHT22), OneWire + DallasTemperature et DS18B20
+    (sonde DS18B20, résistance de tirage vérifiée), AHT10, Servo (SG90),
+    Wire (scanner I2C), WiFi (ESP32, connexion simulée).
+  - ESP32 : ADC 12 bits, ledcAttach/ledcWrite, dacWrite, LED bleue GPIO2,
+    alerte si une broche reçoit plus de 3,3 V.
+  - Onglet « Moniteur série » : affiche les Serial.print, envoie du texte.
+  - Nouveaux montages (menu Exemples) : station météo DHT22 + LCD I2C,
+    servomoteur + potentiomètre, OLED, thermomètre DS18B20, ESP32
+    variateur de LED, ESP32 WiFi, feux tricolores, Blink, potentiomètre.
+  - Non simulés : autres bibliothèques (NeoPixel, RFID, radio, Ethernet…)
+    et interruptions (attachInterrupt) : un message l'indique clairement.
 
 NOUVEAUTÉS v3
   - À l'ouverture : démonstration du NE555 en monostable déclenché par un

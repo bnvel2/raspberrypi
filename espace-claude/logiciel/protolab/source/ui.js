@@ -76,12 +76,21 @@ App.ui = (function () {
   }
   var NANOMODES = [['in', 'Entrée'], ['pullup', 'Entrée pull-up'], ['high', 'Sortie HAUT'], ['low', 'Sortie BAS'], ['blink', 'Clignote'], ['pwm', 'MLI (PWM)']];
   function nanoTable(part) {
+    if (PL.ardIsProg(part.props)) {
+      var r = PL.Arduino.compile(part.props.code || '', part.type), dr = part.props.draft !== undefined && part.props.draft !== part.props.code;
+      var h0 = '<section><h5>Programme</h5><div class="desc">' + (r.ok ? '<span style="color:#1d7a35">Programme correct</span> : fonctions ' + r.prog.funcs.map(function (f) { return f + '()'; }).join(', ') : '<span style="color:#b3261e">Erreur ligne ' + r.line + ' : ' + PL.esc(r.error) + '</span>') + (dr ? '<br><i>Modifications non téléversées dans l’éditeur.</i>' : '') + '</div>';
+      h0 += '<div class="btns" style="margin-top:6px"><button data-a="code" class="pri">Ouvrir le programme</button><button data-a="serial">Moniteur série</button></div></section>';
+      h0 += '<section><h5>État des broches (simulation)</h5><table class="pins nano">';
+      (part.type === 'uno' ? ['D0', 'D1'].concat(PL.UNOIO) : part.type === 'esp32' ? PL.ESPIO : ['D0', 'D1'].concat(PL.NANOIO)).forEach(function (name) { h0 += '<tr><td>' + name + '</td><td class="nread" data-read="' + name + '"></td></tr>'; });
+      return h0 + '</table></section>';
+    }
     var io = part.props.io || {}, h = '<section><h5>Broches de l’Arduino</h5><table class="pins nano">';
-    PL.NANOIO.forEach(function (name) {
+    (part.type === 'uno' ? PL.UNOIO : part.type === 'esp32' ? PL.ESPIO : PL.NANOIO).forEach(function (name) {
       var c = io[name] || { m: 'in' };
-      if (name[0] === 'A' && +name[1] >= 6 && c.m !== 'in') c.m = 'in';
+      if (((name[0] === 'A' && +name[1] >= 6) || /^GPIO(3[4-9])$/.test(name)) && c.m !== 'in') c.m = 'in';
       h += '<tr><td>' + name + '</td><td><select data-nano="' + name + '">';
-      NANOMODES.forEach(function (m) { if (/A[67]/.test(name) && m[0] !== 'in') return; if (m[0] === 'pwm' && ['D3', 'D5', 'D6', 'D9', 'D10', 'D11'].indexOf(name) < 0) return; h += '<option value="' + m[0] + '"' + (c.m === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; });
+      var inOnly = /A[67]/.test(name) || /^GPIO(3[4-9])$/.test(name);
+      NANOMODES.forEach(function (m) { if (inOnly && m[0] !== 'in') return; if (m[0] === 'pwm' && part.type !== 'esp32' && ['D3', 'D5', 'D6', 'D9', 'D10', 'D11'].indexOf(name) < 0) return; h += '<option value="' + m[0] + '"' + (c.m === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; });
       h += '</select></td><td>';
       if (c.m === 'blink') h += '<input type="number" data-nanoms="' + name + '" value="' + (c.ms || 500) + '" min="10" step="10" title="Demi-période en ms"> ms';
       if (c.m === 'pwm') h += '<input type="number" data-nanoduty="' + name + '" value="' + Math.round((c.duty === undefined ? 0.5 : c.duty) * 100) + '" min="0" max="100" title="Rapport cyclique"> %';
@@ -135,7 +144,7 @@ App.ui = (function () {
     h += '<div class="prev"' + (pv === 'pcb' ? ' style="background:#262626"' : (pv === 'sch' ? ' style="background:#fbfbf7"' : '')) + '>' + U.preview(part.type, part.props, pv) + '</div>';
     if (part.type.indexOf('bb-') !== 0 && part.type !== 'pcbboard') h += '<div class="row"><label>Repère</label><input type="text" id="pref" value="' + PL.esc(part.ref) + '"></div>';
     d.props.forEach(function (pr) { h += propRow(part, pr); });
-    if (part.type === 'nano') h += nanoTable(part);
+    if (PL.isBoard(part.type)) h += nanoTable(part);
     h += '<div id="liveMeas"></div>';
     h += '<section class="btns"><button data-a="rot">Pivoter</button><button data-a="dup">Dupliquer</button><button data-a="del">Supprimer</button>' + (App.view === 'pcb' && d.pcb && d.pcb.pads && d.pcb.pads(part.props).length ? '' : '') + '</section>';
     if (d.desc) h += '<section><h5>Description</h5><div class="desc">' + PL.esc(d.desc) + '</div></section>';
@@ -171,6 +180,14 @@ App.ui = (function () {
     el.querySelectorAll('[data-nanoduty]').forEach(function (inp) { inp.onchange = function () { App.checkpoint(); part.props.io[inp.dataset.nanoduty].duty = Math.max(0, Math.min(1, (+inp.value || 0) / 100)); App.autosave(); }; });
     U.liveInspector(true);
   };
+  U.showTab = function (k) {
+    $('bottom').classList.remove('min'); $('bclose').textContent = 'Masquer';
+    document.querySelectorAll('#btabs [data-b]').forEach(function (x) { x.classList.toggle('on', x.dataset.b === k); });
+    var P = { scope: 'bpScope', msg: 'bpMsg', notes: 'bpNotes', code: 'bpCode', serial: 'bpSerial' };
+    Object.keys(P).forEach(function (q) { $(P[q]).hidden = q !== k; });
+    $('bottom').classList.toggle('tall', k === 'code' || k === 'serial');
+    U.curTab = k; U.scope(); if (App.ardui) App.ardui.onTab(k);
+  };
   U.footprintTable = function (part) {
     var d = PL.LIB[part.type]; if (!d.pcb || !d.pcb.pads) return '';
     var pads = d.pcb.pads(part.props); if (!pads.length) return '';
@@ -179,7 +196,7 @@ App.ui = (function () {
     return '<table class="kv"><tr><td>Pastilles</td><td>' + pads.length + '</td></tr><tr><td>Perçages</td><td>' + Object.keys(dr).map(function (k) { return dr[k] + ' × Ø' + String(k).replace('.', ',') + ' mm'; }).join(', ') + '</td></tr><tr><td>Encombrement</td><td>' + (b[2] - b[0]).toFixed(1).replace('.', ',') + ' × ' + (b[3] - b[1]).toFixed(1).replace('.', ',') + ' mm</td></tr></table>';
   };
   function bindBtns(el) {
-    el.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { ({ rot: function () { App.rotateSel(90); }, dup: App.duplicateSel, del: App.deleteSel })[b.dataset.a](); }; });
+    el.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { ({ rot: function () { App.rotateSel(90); }, dup: App.duplicateSel, del: App.deleteSel, code: function () { App.ardui.open(App.sel[0] && App.sel[0].id); }, serial: function () { App.ardui.openSerial(App.sel[0] && App.sel[0].id); } })[b.dataset.a](); }; });
   }
   U.liveInspector = function (force) {
     var now = performance.now();
@@ -195,7 +212,7 @@ App.ui = (function () {
     if (st && (st.burnt || st.smoke)) h += '<div class="toast err" style="animation:none">Ce composant a été endommagé. Arrêtez puis relancez la simulation après correction.</div>';
     box.innerHTML = h;
     document.querySelectorAll('[data-pv]').forEach(function (c) { var V = App.sim.pinV(c.dataset.pv); c.textContent = V === undefined ? '' : PL.fmt(V, 'V'); });
-    if (part.type === 'nano' && st && st.read) document.querySelectorAll('[data-read]').forEach(function (c) { var r = st.read[c.dataset.read]; c.textContent = r === undefined ? '' : r; });
+    if (PL.isBoard(part.type) && st && st.read) document.querySelectorAll('[data-read]').forEach(function (c) { var r = st.read[c.dataset.read]; c.textContent = r === undefined ? '' : r; });
   };
 
   // ---------------------------------------------------------------- oscilloscope
@@ -271,7 +288,7 @@ App.ui = (function () {
       layer: function () { App.pcbLayer = App.pcbLayer === 'top' ? 'bottom' : 'top'; $('layerName').textContent = App.pcbLayer === 'top' ? 'dessus' : 'dessous'; U.toast('Couche active pour les nouvelles pistes : ' + (App.pcbLayer === 'top' ? 'dessus (orange)' : 'dessous (bleu)')); },
       clearwires: function () { if (!confirm('Supprimer tous les fils / pistes de la vue ' + PL.VIEWNAME[App.view] + ' ?')) return; App.checkpoint(); App.prj.wires = App.prj.wires.filter(function (w) { return w.view !== App.view; }); if (App.view === 'pcb') App.prj.parts = App.prj.parts.filter(function (p) { return p.type !== 'via'; }); App.sel = []; App.changed(); },
       help: function () { U.modal('Guide d’utilisation', HELP); },
-      about: function () { U.modal('À propos de ProtoLab', '<p><b>ProtoLab 1.0</b> — atelier d’électronique pour Linux, inspiré de Fritzing.</p><p>Trois vues synchronisées (plaque d’essai, schéma, circuit imprimé), ' + PL.LIBORDER.length + ' composants avec leur empreinte physique réelle, simulateur électrique temporel (analyse nodale, modèles de diodes, transistors bipolaires et MOSFET, AOP, NE555, logique CMOS, CD4017, relais, Arduino Nano…), détection des surcharges, export Gerber pour fabriquer la carte.</p><p>Fichiers de projet : <code>.protolab</code> (JSON lisible).</p>'); }
+      about: function () { U.modal('À propos de ProtoLab', '<p><b>ProtoLab v4</b> — atelier d’électronique inspiré de Fritzing.</p><p>Trois vues synchronisées (plaque d’essai, schéma, circuit imprimé), ' + PL.LIBORDER.length + ' composants avec leur empreinte physique réelle, simulateur électrique temporel (analyse nodale, modèles de diodes, transistors bipolaires et MOSFET, AOP, NE555, logique CMOS, CD4017, relais, Arduino Uno et Nano programmables…), détection des surcharges, export Gerber pour fabriquer la carte.</p><p>Fichiers de projet : <code>.protolab</code> (JSON lisible).</p>'); }
     };
     if (acts[a]) acts[a]();
   };
@@ -279,7 +296,8 @@ App.ui = (function () {
   var HELP = '<h4>Les trois vues</h4><ul><li><b>Plaque d’essai</b> : montage réaliste. Les 5 trous d’une colonne (a-e, f-j) sont reliés ; les rails + et − courent sur toute la longueur. Survolez un trou : tous les points reliés s’allument en vert.</li><li><b>Schéma</b> : symboles normalisés. Tout ce qui est relié dans une autre vue apparaît en pointillés violets (le « chevelu ») : tracez les fils pour faire un schéma propre.</li><li><b>Circuit imprimé</b> : empreintes aux vraies dimensions (mm), pastilles et perçages. Tracez les pistes sur la couche du dessus (orange) ou du dessous (bleu, touche L), puis exportez les fichiers Gerber.</li></ul>' +
     '<h4>Souris</h4><ul><li>Glisser un composant depuis la bibliothèque, ou cliquer dessus pour le placer au centre.</li><li>Glisser depuis une patte, un trou ou une pastille = tirer un fil / une piste.</li><li>Tirer le milieu d’un fil = créer un coude ; double-clic sur un coude = le supprimer.</li><li><b>Alt</b> + glisser depuis un fil = nouveau fil qui part de ce fil.</li><li>Double-clic sur un pointillé du chevelu = créer la liaison directe.</li><li>Glisser le fond, clic droit ou <b>Espace</b> + glisser = déplacer la vue ; molette = zoom ; <b>Maj</b> + glisser = sélection rectangulaire.</li><li>Déplacer une plaque d’essai emporte les composants et fils qui y sont plantés.</li></ul>' +
     '<h4>Clavier</h4><ul><li><code>R</code> pivoter (Maj+R : sens inverse) · <code>Suppr</code> supprimer · <code>Ctrl+D</code> dupliquer · flèches = déplacer</li><li><code>Ctrl+Z</code> / <code>Ctrl+Y</code> annuler / rétablir · <code>Ctrl+S</code> enregistrer · <code>Ctrl+O</code> ouvrir</li><li><code>Ctrl+1/2/3</code> changer de vue · <code>F</code> ajuster · <code>F5</code> simuler · <code>L</code> couche PCB</li></ul>' +
-    '<h4>Simulation</h4><ul><li><b>Lancer la simulation</b> calcule le circuit en continu (temps réel ou ralenti/accéléré). Chaque modification relance le calcul.</li><li>LED et ampoules s’allument selon le courant, le moteur tourne, le buzzer sonne, les afficheurs s’éclairent.</li><li>Pendant la simulation : cliquez sur un bouton-poussoir (Maj+clic : bloqué enfoncé) ou un interrupteur ; molette sur un potentiomètre, une LDR, une CTN ou une alimentation pour la régler.</li><li>Survolez une patte pour lire sa tension. L’inspecteur affiche tensions, courants et puissances du composant sélectionné.</li><li><b>Multimètre</b> : voltmètre en parallèle, ampèremètre en série, ohmmètre hors tension. <b>Oscilloscope</b> : courbes dans le panneau du bas, avec mesure de fréquence.</li><li>Composants maltraités : une résistance trop petite fait griller la LED, une résistance surchargée fume, un condensateur chimique à l’envers explose, un transistor sans diode de roue libre sur un relais claque… Les messages expliquent pourquoi.</li><li>Arduino Nano : le programme n’est pas émulé, mais chaque broche se règle (entrée, sortie, clignotement, MLI) et affiche la valeur lue.</li></ul>' +
+    '<h4>Simulation</h4><ul><li><b>Lancer la simulation</b> calcule le circuit en continu (temps réel ou ralenti/accéléré). Chaque modification relance le calcul.</li><li>LED et ampoules s’allument selon le courant, le moteur tourne, le buzzer sonne, les afficheurs s’éclairent.</li><li>Pendant la simulation : cliquez sur un bouton-poussoir (Maj+clic : bloqué enfoncé) ou un interrupteur ; molette sur un potentiomètre, une LDR, une CTN ou une alimentation pour la régler.</li><li>Survolez une patte pour lire sa tension. L’inspecteur affiche tensions, courants et puissances du composant sélectionné.</li><li><b>Multimètre</b> : voltmètre en parallèle, ampèremètre en série, ohmmètre hors tension. <b>Oscilloscope</b> : courbes dans le panneau du bas, avec mesure de fréquence.</li><li>Composants maltraités : une résistance trop petite fait griller la LED, une résistance surchargée fume, un condensateur chimique à l’envers explose, un transistor sans diode de roue libre sur un relais claque… Les messages expliquent pourquoi.</li></ul>' +
+    '<h4>Arduino Uno, Nano et ESP32</h4><ul><li>Ajoutez une carte (catégorie Microcontrôleurs) et reliez ses broches au montage. Le Nano et l’ESP32 DevKit se piquent sur la plaque d’essai ; l’Uno se relie par des fils. L’ESP32 fonctionne en 3,3 V (int sur 32 bits, ADC 12 bits 0-4095, MLI ledc sur toutes les sorties, CNA sur GPIO25/26, WiFi simulé, Serial.printf).</li><li>Onglet <b>Programme Arduino</b> (en bas) : écrivez le croquis en langage Arduino, avec <code>setup()</code> et <code>loop()</code>. <b>Vérifier</b> signale les erreurs avec leur numéro de ligne ; <b>Téléverser</b> (Ctrl+U) envoie le programme dans la carte, qui redémarre. Des exemples sont proposés dans la liste.</li><li>Fonctions simulées : pinMode, digitalWrite, digitalRead, analogRead (0-1023), analogWrite (MLI sur 3, 5, 6, 9, 10, 11), delay, delayMicroseconds, millis, micros, tone, noTone, pulseIn, map, constrain, min, max, abs, random, fonctions mathématiques, bitRead/bitSet…, Serial (begin, print, println, available, read, parseInt, readString…), String. Types : int (16 bits comme sur l’ATmega328P), long, unsigned long, byte, bool, char, float, tableaux, fonctions, #define, const.</li><li>Onglet <b>Moniteur série</b> : affiche ce que la carte envoie avec Serial.print et permet de lui envoyer du texte.</li><li><b>Bibliothèques simulées</b> (avec leurs composants) : LiquidCrystal et LiquidCrystal_I2C (écran LCD 16×2 / 20×4), rgb_lcd (Grove), Adafruit_SSD1306 + Adafruit_GFX (écran OLED), DHT et dht (DHT11/DHT22), OneWire + DallasTemperature et DS18B20 (sonde DS18B20), AHT10, Servo / ESP32Servo (servomoteur SG90), Wire (I2C, scanner d’adresses), WiFi (ESP32, connexion simulée). Les constantes sont reprises des en-têtes d’origine. Autres bibliothèques et interruptions : non simulées (message clair).</li><li>Préprocesseur : #define (aussi avec paramètres), #if / #ifdef / #else / #endif, #include. Langage : struct, enum, tableaux à plusieurs dimensions, passage par référence (&), valeurs par défaut, sprintf, dtostrf, String…</li><li>Mode « réglage manuel » : chaque broche se règle sans programme.</li></ul>' +
     '<h4>Fabrication</h4><ul><li><b>Exporter › Gerber</b> : cuivre dessus/dessous, sérigraphie, contour et fichier de perçage Excellon, prêts pour un fabricant de PCB.</li><li><b>Typon et implantation</b> : dans la vue Circuit imprimé, le menu « Vue » affiche le typon du cuivre dessous (non inversé), du cuivre dessus (en miroir, pour poser le côté imprimé contre le cuivre) ou le plan d’implantation des composants avec repères et valeurs. « Imprimer 1:1 » imprime à la taille réelle (régler l’échelle de l’imprimante sur 100 %).</li><li><b>Nomenclature</b> (CSV pour un tableur), <b>liste des connexions</b> et <b>netlist SPICE</b>.</li><li><b>Autoroutage</b> (Ctrl+R) : trace automatiquement les fils du schéma (orthogonaux) ou les pistes du circuit imprimé (2 couches, vias, isolement 0,3 mm). Si la disposition ne le permet pas, « Placer et router » réorganise les composants puis route tout.</li><li><b>Routage › Contrôle des règles</b> vérifie les liaisons manquantes, les pistes trop proches et les composants hors de la carte.</li></ul>';
 
   U.init = function () {
@@ -301,7 +319,7 @@ App.ui = (function () {
     $('speed').onchange = function () { App.speed = +this.value; };
     $('dt').onchange = function () { App.dt = +this.value; };
     $('soundBtn').onclick = function () { App.sound = !App.sound; this.textContent = App.sound ? 'Son : activé' : 'Son : coupé'; };
-    document.querySelectorAll('#btabs [data-b]').forEach(function (b) { b.onclick = function () { $('bottom').classList.remove('min'); document.querySelectorAll('#btabs [data-b]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('bpScope').hidden = b.dataset.b !== 'scope'; $('bpMsg').hidden = b.dataset.b !== 'msg'; $('bpNotes').hidden = b.dataset.b !== 'notes'; U.scope(); }; });
+    document.querySelectorAll('#btabs [data-b]').forEach(function (b) { b.onclick = function () { $('bottom').classList.remove('min'); document.querySelectorAll('#btabs [data-b]').forEach(function (x) { x.classList.toggle('on', x === b); }); U.showTab(b.dataset.b); }; });
     $('bclose').onclick = function () { $('bottom').classList.toggle('min'); this.textContent = $('bottom').classList.contains('min') ? 'Afficher' : 'Masquer'; };
     $('msgList').onclick = function (e) { var li = e.target.closest('[data-i]'); if (!li) return; var m = App.sim.messages[+li.dataset.i]; App.select([{ kind: 'part', id: m.part }]); };
     $('notes').onchange = function () { App.prj.notes = this.value; App.autosave(); };

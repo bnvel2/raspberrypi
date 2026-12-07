@@ -50,6 +50,7 @@ PL.esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&
 // ---------------------------------------------------------------- Bibliothèque
 PL.LIB = {};
 PL.LIBORDER = [];
+PL.isBoard = function (t) { return t === 'nano' || t === 'uno' || t === 'esp32'; };
 PL.def = function (d) {
   d.views = d.views || { bb: true, sch: true, pcb: true };
   d.props = d.props || [];

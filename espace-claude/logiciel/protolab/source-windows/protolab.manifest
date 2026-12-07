@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="ProtoLab" version="3.0.0.0" processorArchitecture="amd64"/>
-  <description>ProtoLab v3 - atelier d'électronique</description>
+  <assemblyIdentity type="win32" name="ProtoLab" version="4.0.0.0" processorArchitecture="amd64"/>
+  <description>ProtoLab v4 - atelier d'électronique</description>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
       <!-- Windows 10 et Windows 11 -->

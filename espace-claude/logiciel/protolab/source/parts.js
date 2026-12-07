@@ -529,7 +529,7 @@
     sim: function (ctx, p, nd) {
       var st = ctx.st, prm = ledParams(p.color);
       addDiode(ctx, nd[0], nd[1], prm, st, 0.05, 'La LED ' + ctx.part.ref);
-      ctx.add({ post: function () { st.b = Math.max(0, st.I) / 0.02; } });
+      ctx.add({ post: function (V, t, dt) { var bi = Math.max(0, st.I) / 0.02, k = Math.min(1, (dt || 1e-4) / 0.015); st.b = st.b === undefined ? bi : st.b + (bi - st.b) * k; } }); // persistance rétinienne (MLI)
     },
     meas: function (st) { return [['Courant', PL.fmt(st.I, 'A')], ['Tension (Uf)', PL.fmt(st.V, 'V')], ['Luminosité', Math.round(Math.min(1, st.b || 0) * 100) + ' %']]; }
   });
@@ -1267,15 +1267,138 @@
   });
   PL.LIB.terminal.props = [{ k: 'n', def: 2, kind: 'hidden' }];
 
-  // ================================================================ ARDUINO NANO
+  // ================================================================ ARDUINO (Nano, Uno)
+  // Deux modes : « programme » (croquis Arduino compilé et exécuté par PL.Arduino)
+  // ou « réglage manuel » (chaque broche réglée dans l'inspecteur).
+  function ardIsProg(p) { return p.mode === 'prog' || (p.mode === undefined && p.code !== undefined); }
+  PL.ardIsProg = ardIsProg;
+  var ARD_PROPS = [
+    { k: 'mode', label: 'Fonctionnement', def: 'prog', kind: 'select', options: ['prog', 'manuel'], fmt: function (v) { return v === 'manuel' ? 'broches réglées à la main' : 'programme Arduino (croquis)'; } },
+    { k: 'usb', label: 'Alimentation', def: 1, kind: 'select', options: [1, 0], fmt: function (v) { return v ? 'par USB (5 V)' : 'par la broche VIN (7-12 V)'; } },
+    { k: 'code', label: 'Programme', def: null, kind: 'hidden' },
+    { k: 'io', label: 'Broches', def: { D13: { m: 'blink', ms: 500 } }, kind: 'nanoio' }];
+  function ardProps() { var r = JSON.parse(JSON.stringify(ARD_PROPS.map(function (x) { var y = {}; for (var k in x) if (k !== 'fmt') y[k] = x[k]; return y; }))); r[0].fmt = ARD_PROPS[0].fmt; r[1].fmt = ARD_PROPS[1].fmt; r[2].def = PL.Arduino ? PL.Arduino.DEFAULT : ''; return r; }
+  function pinLabel(i, board) { return board === 'esp32' ? 'GPIO' + i : (i < 14 ? 'D' + i : 'A' + (i - 14)); }
+  PL.ardPinLabel = pinLabel;
+  // M : { gnd, v5, v33, vin, pins: [indice de broche du composant pour chaque numéro de broche Arduino/GPIO, -1 si absente] }
+  function ardSim(ctx, p, nd, M, board) {
+    var st = ctx.st, GND = nd[M.gnd], V5 = nd[M.v5], V33 = nd[M.v33], VIN = nd[M.vin], ref = ctx.part.ref, esp = board === 'esp32';
+    var IO = board === 'uno' ? PL.UNOIO : board === 'esp32' ? PL.ESPIO : PL.NANOIO;
+    var NPIN = M.pins.length;
+    ctx.ground(GND, 4);
+    st.read = {}; st.board = board; st.prog = ardIsProg(p); st.ard = null; st.codeSrc = null; st.t0 = null; st.warnN = 0;
+    var comp = null;
+    function cfgOf(i) { return (p.io || {})[pinLabel(i, board)] || { m: 'in' }; }
+    function manualLevel(i, t) {
+      if (IO.indexOf(pinLabel(i, board)) < 0) return null;
+      var cfg = cfgOf(i), m = cfg.m;
+      if (m === 'high') return 1; if (m === 'low') return 0;
+      if (m === 'blink') return (Math.floor(t * 1000 / (cfg.ms || 500)) % 2) ? 0 : 1;
+      if (m === 'pwm') { var T = esp ? 1 / 1000 : 1 / 490; return ((t % T) / T) < (cfg.duty === undefined ? 0.5 : cfg.duty) ? 1 : 0; }
+      return null;
+    }
+    function pinNode(pn) { var k = pn >= 0 && pn < NPIN ? M.pins[pn] : -1; return k >= 0 ? nd[k] : null; }
+    ctx.add({
+      stamp: function (Sx) {
+        if (p.usb) Sx.vr(esp ? VIN : V5, GND, 5, 0.3);
+        if (esp) {
+          // régulateur 3,3 V (AMS1117) alimenté par VIN (5 V USB) — modèle linéaire suivant la tension d'entrée
+          var vinp = st.v5 || 0; if (vinp > 1.2) Sx.vr(V33, GND, Math.min(3.3, vinp - 1.1), 0.3);
+          Sx.g(VIN, GND, 1 / 5000);
+          Sx.g(V33, GND, 1 / 66); // consommation ~50 mA (WiFi au repos)
+        } else {
+          if (!p.usb) Sx.nl([VIN, GND, V5], function (v) { var vin = v[0] - v[1], vo = v[2] - v[1]; var vt = Math.max(0, smin(5, vin - 1.2, 0.05)); var i = (vo - vt) / 0.1; var iin = softplus(-i, 0.002) + 0.02 * Math.min(1, softplus(vin - 1, 0.1)); return [iin, -(iin + i), i]; });
+          Sx.g(V5, GND, 1 / 250); // consommation de la carte ~20 mA
+        }
+        var vb = st.vio || 0, ard = st.ard, prog = ardIsProg(p);
+        if (!esp && (st.v5 || 0) > 3) Sx.vr(V33, GND, 3.3, 2);
+        for (var i = 0; i < NPIN; i++) {
+          var k = M.pins[i]; if (k < 0) continue;
+          var pin = nd[k], lvl = null, pull = 0;
+          if (vb > (esp ? 2.6 : 3)) {
+            if (prog) { if (ard) { lvl = ard.level(i, Sx.t - st.t0); if (lvl === null) pull = (ard.mode[i] === 2 || (ard.mode[i] === 0 && ard.out[i] === 1 && !esp)) ? 1 : (ard.mode[i] === 3 ? -1 : 0); } }
+            else { lvl = manualLevel(i, Sx.t); if (lvl === null) pull = cfgOf(i).m === 'pullup' ? 1 : 0; }
+          }
+          if (lvl !== null) Sx.vr(pin, GND, lvl * vb, esp ? 30 : 28);
+          else if (pull > 0) Sx.g(pin, esp ? V33 : V5, 1 / (esp ? 45000 : 35000));
+          else if (pull < 0) Sx.g(pin, GND, 1 / 45000);
+          else Sx.g(pin, GND, 1e-9);
+        }
+      },
+      post: function (V, t, dt) {
+        var vg = V(GND); st.v5 = V(esp ? VIN : V5) - vg; st.vio = esp ? V(V33) - vg : st.v5; st.pw = st.vio > (esp ? 2.6 : 3);
+        var prog = st.prog = ardIsProg(p), ard;
+        if (prog) {
+          var src = p.code || '';
+          if (src !== st.codeSrc) { st.codeSrc = src; comp = PL.Arduino.compile(src, board); st.ard = null; st.err = comp.ok ? null : comp; st.errShown = 0; if (!comp.ok) ctx.warn('Carte ' + ref + ' : erreur dans le programme, ligne ' + comp.line + ' : ' + comp.error); }
+          if (!st.pw) { st.ard = null; st.t0 = null; }
+          else if (!st.ard && comp && comp.ok) {
+            st.ard = new PL.Arduino.Runtime(comp.prog, board); st.t0 = t; st.warnN = 0; st.resets = (st.resets || 0) + 1; st.errShown = 0;
+            st.ard.devices = ctx.sim.devices; st.ard.pinNode = pinNode;
+          }
+        } else st.ard = null;
+        ard = st.ard;
+        var vio = st.vio;
+        for (var i = 0; i < NPIN; i++) {
+          var k = M.pins[i]; if (k < 0) continue;
+          var v = V(nd[k]) - vg, name = pinLabel(i, board);
+          if (ard) { ard.v[i] = v; if (v > 0.6 * vio) ard.dig[i] = 1; else if (v < 0.3 * vio) ard.dig[i] = 0; }
+          var outLvl = prog ? (ard ? ard.level(i, t - st.t0) : null) : (st.pw ? manualLevel(i, t) : null);
+          if (outLvl === null) {
+            if (prog && !ard) { st.read[name] = ''; continue; }
+            if (!prog && IO.indexOf(name) < 0) continue;
+            var ana = Math.max(0, Math.min(esp ? 4095 : 1023, Math.round(v / Math.max(0.1, esp ? 3.3 : vio) * (esp ? 4095 : 1023))));
+            if (prog) st.read[name] = 'entrée ' + (v > 0.6 * vio ? 'HIGH' : v < 0.3 * vio ? 'LOW' : '?') + (PL.Arduino.BOARDS[board].analog.indexOf(i) >= 0 ? ' · ' + ana : '');
+            else st.read[name] = (!esp && name[0] === 'A') || (esp && PL.Arduino.BOARDS[board].analog.indexOf(i) >= 0 && cfgOf(i).m === 'in') ? ana + '' : (v > 0.6 * vio ? 'HIGH' : (v < 0.3 * vio ? 'LOW' : '?'));
+          } else {
+            var target = outLvl * vio, I = Math.abs(v - target) / (esp ? 30 : 28);
+            var steady = prog ? (ard.pwm[i] === null && !ard.tone[i] && !ard.servo[i] && ard.dac[i] === null) : (cfgOf(i).m === 'high' || cfgOf(i).m === 'low');
+            if (steady && I > 0.04) ctx.warn('Carte ' + ref + ' : la broche ' + name + ' fournit ' + PL.fmt(I, 'A') + ' (> 40 mA max) — elle risque d’être détruite. Utilisez un transistor.');
+            if (prog) st.read[name] = 'sortie ' + (ard.dac[i] !== null ? 'CNA ' + PL.fmt(ard.dac[i] * vio, 'V') : ard.servo[i] ? 'servo ' + ard.servo[i].us + ' µs' : ard.tone[i] ? 'tone ' + Math.round(ard.tone[i].f) + ' Hz' : ard.pwm[i] !== null ? 'MLI ' + Math.round(ard.pwm[i] * 100) + ' %' : (ard.out[i] ? 'HIGH' : 'LOW'));
+            else st.read[name] = cfgOf(i).m === 'pwm' ? 'MLI ' + Math.round((cfgOf(i).duty === undefined ? 0.5 : cfgOf(i).duty) * 100) + ' %' : (v > vio / 2 ? 'HIGH' : 'LOW');
+          }
+        }
+        if (ard) {
+          ard.v5 = vio; ard.dt = dt;
+          ard.run(t - st.t0);
+          if (ard.warnings && ard.warnings.length > st.warnN) { for (var w = st.warnN; w < ard.warnings.length; w++) ctx.warn('Carte ' + ref + ' : ' + ard.warnings[w]); st.warnN = ard.warnings.length; }
+          if (ard.err && !st.errShown) { st.errShown = 1; ctx.warn('Carte ' + ref + ' : ' + ard.err); }
+          st.tx = ard.txT >= 0 && (t - st.t0) - ard.txT < 0.04;
+        } else st.tx = false;
+        var ledPin = PL.Arduino.BOARDS[board].led;
+        var lL = M.pins[ledPin] >= 0 || esp ? (prog ? (ard ? ard.level(ledPin, t - (st.t0 || 0)) : null) : manualLevel(ledPin, t)) : null;
+        st.L = st.pw && lL === 1;
+        st.Lpwm = st.pw && prog && ard && ard.pwm[ledPin] !== null ? ard.pwm[ledPin] : null;
+        if (!p.usb && V(VIN) - vg > (esp ? 12 : 20)) ctx.warn('Carte ' + ref + ' : VIN > ' + (esp ? 12 : 20) + ' V, le régulateur va griller.');
+        if (esp) { for (var j = 0; j < NPIN; j++) { var kk = M.pins[j]; if (kk >= 0 && V(nd[kk]) - vg > 3.6) { ctx.warn('ESP32 ' + ref + ' : ' + pinLabel(j, board) + ' reçoit ' + PL.fmt(V(nd[kk]) - vg, 'V') + ' : les broches de l’ESP32 supportent 3,3 V maximum (pont diviseur nécessaire)'); break; } } }
+      }
+    });
+  }
+  function ardLeds(st, x, y, vertical) { // LED ON, L, TX
+    var pw = st && st.pw, L = st && (st.L || st.Lpwm), tx = st && st.tx, s = '';
+    var items = [['ON', pw, '#3f3'], ['L', L, '#ffb020'], ['TX', tx, '#ffb020']];
+    items.forEach(function (it, k) {
+      var xx = vertical ? x : x + k * 1.0, yy = vertical ? y + k * 0.8 : y;
+      s += S.rect(xx, yy, 0.45, 0.3, it[1] ? it[2] : '#455', null, 0) + S.text(xx + 0.22, yy + 0.62, it[0], 0.26, '#fff');
+      if (it[1]) s += S.glow(xx + 0.22, yy + 0.15, 0.22, it[2], 0.85);
+    });
+    return s;
+  }
+  function ardMeas(st) {
+    var r = st.board === 'esp32' ? [['VIN', PL.fmt(st.v5, 'V')], ['3,3 V', PL.fmt(st.vio, 'V')]] : [['5 V', PL.fmt(st.v5, 'V')]];
+    if (st.prog) r.push(['Programme', st.err ? 'erreur ligne ' + st.err.line : (st.ard ? (st.ard.halted ? 'arrêté' : 'en marche · ' + (st.ard.t).toFixed(1) + ' s') : 'carte non alimentée')]);
+    return r;
+  }
+
+  // ---------------------------------------------------------------- Nano
   var NANO = ['D1/TX', 'D0/RX', 'RST', 'GND', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', '3V3', 'AREF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RST', 'GND', 'VIN'];
   PL.NANO = NANO;
   PL.NANOIO = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'];
+  var NANO_MAP = { gnd: 3, v5: 26, v33: 16, vin: 29, pins: [1, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 25] };
   PL.def({
     type: 'nano', name: 'Arduino Nano', cat: 'Microcontrôleurs', ref: 'A', pkg: 'Module DIP-30 (rangées 15,24 mm), 18 × 43 mm',
-    desc: 'Carte Arduino Nano (ATmega328P). Le programme n’est pas émulé : chaque broche se règle à la main dans l’inspecteur (entrée, sortie haute/basse, clignotement façon « Blink », MLI/PWM). Les entrées affichent la valeur lue (digitalRead / analogRead).',
-    props: [{ k: 'usb', label: 'Alimentation', def: 1, kind: 'select', options: [1, 0], fmt: function (v) { return v ? 'par USB (5 V)' : 'par la broche VIN (7-12 V)'; } },
-      { k: 'io', label: 'Broches', def: { D13: { m: 'blink', ms: 500 } }, kind: 'nanoio' }],
+    desc: 'Carte Arduino Nano (ATmega328P, 16 MHz). Se pique sur la plaque d’essai. Écrivez son programme (croquis) dans l’onglet « Programme Arduino » en bas : il est exécuté pendant la simulation (pinMode, digitalWrite, digitalRead, analogRead, analogWrite, delay, millis, Serial…). Mode « réglage manuel » : chaque broche se règle à la main dans l’inspecteur.',
+    props: ardProps(),
     pinNames: function () { return NANO; },
     buses: function () { return [[3, 28], [2, 27]]; },
     bb: {
@@ -1285,57 +1408,376 @@
         var s = S.rect(-1.55, -6.65, 16.1, 7.3, '#0b6aa8', '#074a76', 0.06, 0.25) + S.rect(-1.9, -4.4, 2.2, 2.8, '#c9ccd0', '#888', 0.05) + S.text(-0.8, -3, 'USB', 0.5, '#555', 'middle', 0, ' transform="rotate(-90 -0.8 -3)"');
         s += S.rect(4.2, -4.4, 3.4, 3.4, '#1a1a1a', null, 0, 0, ' transform="rotate(45 5.9 -2.7)"') + S.text(5.9, -2.7, 'ATMEGA', 0.38, '#bbb');
         for (var i = 0; i < 15; i++) { s += S.circ(i, 0, 0.3, '#e3c25a', '#a8862a', 0.04) + S.circ(i, -6, 0.3, '#e3c25a', '#a8862a', 0.04); s += S.text(i, -0.75, NANO[i].replace('D1/', '').replace('D0/', ''), 0.3, '#fff', 'middle', 0, ' transform="rotate(-90 ' + i + ' -0.75)"') + S.text(i, -5.25, NANO[29 - i], 0.3, '#fff', 'middle', 0, ' transform="rotate(-90 ' + i + ' -5.25)"'); }
-        s += S.text(10.5, -3, 'Arduino NANO', 0.6, '#fff', 'middle', 0, ' font-weight="bold"');
-        var pw = st && st.pw, L = st && st.L;
-        s += S.rect(8.2, -2.2, 0.45, 0.3, pw ? '#3f3' : '#163', null, 0) + S.text(8.45, -1.7, 'ON', 0.28, '#fff') + S.rect(9.2, -2.2, 0.45, 0.3, L ? '#ff4' : '#553', null, 0) + S.text(9.45, -1.7, 'L', 0.28, '#fff');
-        if (pw) s += S.glow(8.42, -2.05, 0.2, '#3f3', 0.8);
-        if (L) s += S.glow(9.42, -2.05, 0.2, '#ff4', 0.9);
+        s += S.text(10.5, -3.3, 'Arduino NANO', 0.6, '#fff', 'middle', 0, ' font-weight="bold"');
+        s += ardLeds(st, 8.2, -2.3, false);
+        if (st && st.prog && st.err) s += S.text(10.5, -2.4, 'erreur programme', 0.38, '#ffd0d0');
         return s;
       }
     },
     sch: schBox({ l: [26, 16, 29, 17, 2, 18, 19, 20, 21, 22, 23, 24, 25], r: [1, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], b: [3, 28], t: [27] }, 'Arduino Nano', 10),
     pcb: FP(function () { var f = fp.dip(30, 15.24, 'Arduino Nano (DIP-30, 0,6")', 17); f.silk = sr(-3.2, -16.8, 43.2, 18.4); f.bbox = [-3.5, -17.1, 40.3, 1.9]; return f; }),
+    sim: function (ctx, p, nd) { ardSim(ctx, p, nd, NANO_MAP, 'nano'); },
+    meas: ardMeas
+  });
+
+  // ---------------------------------------------------------------- Uno
+  var UNO = ['D0/RX', 'D1/TX', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'GND', 'AREF', 'SDA', 'SCL', 'IOREF', 'RESET', '3V3', '5V', 'GND', 'GND', 'VIN', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+  PL.UNO = UNO;
+  PL.UNOIO = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+  var UNO_MAP = { gnd: 14, v5: 21, v33: 20, vin: 24, pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 26, 27, 28, 29, 30, -1, -1] };
+  var UNOPOS = (function () {
+    var p = [];
+    for (var d = 0; d <= 7; d++) p[d] = [26 - d, 0];        // D0…D7 (connecteur de droite)
+    for (var e = 8; e <= 13; e++) p[e] = [25 - e, 0];       // D8…D13
+    p[14] = [11, 0]; p[15] = [10, 0]; p[16] = [9, 0]; p[17] = [8, 0];  // GND AREF SDA SCL
+    p[18] = [10, 19]; p[19] = [11, 19]; p[20] = [12, 19]; p[21] = [13, 19]; p[22] = [14, 19]; p[23] = [15, 19]; p[24] = [16, 19];
+    for (var a = 0; a < 6; a++) p[25 + a] = [18 + a, 19];
+    return p;
+  })();
+  PL.def({
+    type: 'uno', name: 'Arduino Uno', cat: 'Microcontrôleurs', ref: 'A', pkg: 'Carte 68,6 × 53,3 mm, connecteurs femelles (shield)',
+    desc: 'Carte Arduino Uno R3 (ATmega328P, 16 MHz). Reliez ses connecteurs à la plaque d’essai par des fils. Écrivez son programme (croquis) dans l’onglet « Programme Arduino » en bas : il est exécuté pendant la simulation. Broches MLI (~) : 3, 5, 6, 9, 10, 11. A4 = SDA et A5 = SCL.',
+    props: ardProps(),
+    pinNames: function () { return UNO; },
+    buses: function () { return [[14, 22, 23], [16, 29], [17, 30], [18, 21]]; },
+    bb: {
+      pins: function () { return UNOPOS; },
+      bbox: function () { return [-1.7, -1.1, 27.1, 20.1]; },
+      draw: function (p, st) {
+        var s = S.rect(-0.6, -1, 27.6, 21, '#0e7c86', '#0a5c63', 0.07, 0.6);
+        [[1.2, 0.2], [25.4, 1.2], [1.2, 18.6], [25.4, 17.6]].forEach(function (h) { s += S.circ(h[0], h[1], 0.55, '#f4f6f7', '#0a5c63', 0.05); });
+        s += S.rect(-1.7, 2.4, 4.6, 4.4, '#c9ccd0', '#7d8287', 0.06, 0.15) + S.rect(-1.3, 3.2, 2.2, 2.8, '#9aa0a6', null, 0) + S.text(1.6, 7.5, 'USB', 0.45, '#e6f2f3');
+        s += S.rect(-1.2, 13.2, 4.2, 3.8, '#1c1c1c', '#000', 0.05, 0.2) + S.circ(0.9, 15.1, 0.9, '#333', '#000', 0.05) + S.text(1.0, 17.7, '7-12 V', 0.4, '#e6f2f3');
+        s += S.rect(13.2, 12.2, 11.2, 2.6, '#1a1a1a', '#000', 0.04, 0.15) + S.text(18.8, 13.6, 'ATMEGA328P', 0.62, '#c8c8c8');
+        for (var k = 0; k < 14; k++) s += S.rect(13.5 + k * 0.78, 11.75, 0.32, 0.45, '#c9ccd0', null, 0) + S.rect(13.5 + k * 0.78, 14.8, 0.32, 0.45, '#c9ccd0', null, 0);
+        s += S.rect(5.6, 9.2, 2.2, 1.0, '#d7d9db', '#999', 0.04, 0.1) + S.text(6.7, 9.75, '16 MHz', 0.36, '#333');
+        s += S.rect(3.4, 0.9, 1.4, 1.4, '#ddd', '#888', 0.05, 0.1) + S.circ(4.1, 1.6, 0.42, '#b33', null, 0) + S.text(4.1, 2.9, 'RESET', 0.32, '#e6f2f3');
+        s += S.text(19.5, 7.0, 'UNO', 2.1, '#ffffff', 'middle', 0, ' font-weight="bold" font-style="italic"') + S.text(19.5, 9.0, 'ARDUINO', 0.8, '#e6f2f3', 'middle', 0, ' letter-spacing="0.15"');
+        function header(x0, n, y) { return S.rect(x0 - 0.5, y - 0.5, n, 1, '#1c1c1c', '#000', 0.04, 0.05); }
+        s += header(8, 10, 0) + header(19, 8, 0) + header(9, 8, 19) + header(18, 6, 19);
+        s += S.rect(8.82, 18.82, 0.36, 0.36, '#555', null, 0);
+        UNOPOS.forEach(function (q, i) {
+          s += S.rect(q[0] - 0.2, q[1] - 0.2, 0.4, 0.4, '#3b3b3b', '#777', 0.03);
+          var lab = UNO[i].replace('D0/RX', 'RX←0').replace('D1/TX', 'TX→1').replace(/^D(\d+)$/, function (m, d) { return ({ 3: 1, 5: 1, 6: 1, 9: 1, 10: 1, 11: 1 }[d] ? '~' : '') + d; });
+          var ty = q[1] === 0 ? 1.0 : 17.9, anchor = q[1] === 0 ? 'end' : 'start';
+          s += S.text(q[0], ty, lab, 0.36, '#ffffff', anchor, 0, ' transform="rotate(-90 ' + q[0] + ' ' + ty + ')"');
+        });
+        s += S.text(21.5, 2.7, 'DIGITAL (PWM ~)', 0.42, '#e6f2f3') + S.text(13, 16.5, 'POWER', 0.42, '#e6f2f3') + S.text(20.5, 16.5, 'ANALOG IN', 0.42, '#e6f2f3');
+        s += ardLeds(st, 12.0, 3.6, true);
+        if (st && st.prog && st.err) s += S.text(19.5, 11.0, 'erreur dans le programme', 0.5, '#ffd0d0');
+        return s;
+      }
+    },
+    sch: schBox({ l: [24, 21, 20, 15, 18, 19, 25, 26, 27, 28, 29, 30, 16, 17], r: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], b: [14, 22, 23] }, 'Arduino Uno', 12),
+    pcb: FP(function () {
+      var pads = UNOPOS.map(function (q, i) { return pad(q[0] * 2.54, q[1] * 2.54, 1.7, 1.0, i === 0); });
+      var x0 = -0.6 * 2.54, y0 = -1 * 2.54;
+      return { name: 'Shield Arduino Uno (connecteurs mâles au pas 2,54 mm)', pads: pads,
+        silk: S.rect(x0, y0, 68.6, 53.3, 'none', SILK, 0.15, 1.5) + sr(8 * 2.54 - 1.27, -1.27, 25.4, 2.54) + sr(19 * 2.54 - 1.27, -1.27, 20.32, 2.54) + sr(10 * 2.54 - 1.27, 19 * 2.54 - 1.27, 17.78, 2.54) + sr(18 * 2.54 - 1.27, 19 * 2.54 - 1.27, 15.24, 2.54),
+        bbox: [x0 - 0.3, y0 - 0.3, x0 + 68.9, y0 + 53.6] };
+    }),
+    sim: function (ctx, p, nd) { ardSim(ctx, p, nd, UNO_MAP, 'uno'); },
+    meas: ardMeas
+  });
+
+
+  // ---------------------------------------------------------------- ESP32 DevKit (générique, 30 broches)
+  var ESPN = ['VIN', 'GND', 'D13', 'D12', 'D14', 'D27', 'D26', 'D25', 'D33', 'D32', 'D35', 'D34', 'VN', 'VP', 'EN', '3V3', 'GND', 'D15', 'D2', 'D4', 'RX2', 'TX2', 'D5', 'D18', 'D19', 'D21', 'RX0', 'TX0', 'D22', 'D23'];
+  var ESPGPIO = [-1, -1, 13, 12, 14, 27, 26, 25, 33, 32, 35, 34, 39, 36, -1, -1, -1, 15, 2, 4, 16, 17, 5, 18, 19, 21, 3, 1, 22, 23];
+  PL.ESP = ESPN;
+  PL.ESPIO = [2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35, 36, 39].map(function (g) { return 'GPIO' + g; });
+  var ESP_MAP = (function () { var pins = []; for (var g = 0; g < 40; g++) pins[g] = ESPGPIO.indexOf(g); return { gnd: 1, v5: 0, v33: 15, vin: 0, pins: pins }; })();
+  PL.def({
+    type: 'esp32', name: 'ESP32 DevKit (30 broches)', cat: 'Microcontrôleurs', ref: 'U', pkg: 'Module ESP-WROOM-32, carte 51 × 28 mm, 2 × 15 broches (rangées 22,86 mm)',
+    desc: 'Carte ESP32 « DevKit V1 » générique (Espressif ESP32-WROOM-32, double cœur 240 MHz, WiFi + Bluetooth). Logique en 3,3 V : ne jamais appliquer 5 V sur une broche. ADC 12 bits (0-4095), MLI sur toutes les sorties (analogWrite ou ledc), CNA sur GPIO25/26, LED bleue sur GPIO2. GPIO34 à 39 : entrées seulement. Le WiFi est simulé (connexion fictive). Programmez-la dans l’onglet « Programme Arduino ».',
+    props: ardProps().map(function (x) { if (x.k === 'code') { var y = {}; for (var q in x) y[q] = x[q]; y.def = PL.Arduino ? PL.Arduino.SKETCH_ESP : ''; return y; } if (x.k === 'io') return { k: 'io', label: 'Broches', def: { GPIO2: { m: 'blink', ms: 500 } }, kind: 'nanoio' }; return x; }),
+    pinNames: function () { return ESPN.map(function (n, i) { var g = ESPGPIO[i]; return g >= 0 && !/^D\d+$/.test(n) ? n + ' (GPIO' + g + ')' : (g >= 0 ? 'GPIO' + g : n); }); },
+    buses: function () { return [[1, 16]]; },
+    bb: {
+      pins: function () { var r = []; for (var i = 0; i < 30; i++) r.push(i < 15 ? [i, 0] : [i - 15, -9]); return r; },
+      bbox: function () { return [-4.2, -9.8, 18.6, 0.8]; },
+      draw: function (p, st) {
+        var s = S.rect(-3.2, -9.7, 21.6, 10.4, '#1d1f24', '#0b0c0e', 0.06, 0.3);
+        s += S.rect(-4.2, -6.1, 2.6, 3.2, '#c9ccd0', '#888', 0.05, 0.15) + S.text(-2.9, -4.5, 'USB', 0.42, '#555', 'middle', 0, ' transform="rotate(-90 -2.9 -4.5)"');
+        s += S.rect(9.6, -8.3, 8.6, 7.6, '#b8bcc2', '#7a7e84', 0.06, 0.1) + S.rect(9.9, -8.0, 7.0, 7.0, '#c9cdd2', '#9aa0a6', 0.04, 0.05);
+        s += S.text(13.4, -5.4, 'ESP-WROOM-32', 0.5, '#2a2d31', 'middle', 0, ' font-weight="bold"') + S.text(13.4, -4.5, 'ESPRESSIF', 0.42, '#2a2d31') + S.text(13.4, -3.6, 'Wi-Fi  BT', 0.38, '#2a2d31');
+        s += S.path('M17.2 -8.1 h0.8 v1.2 h-0.6 v1.2 h0.6 v1.2 h-0.6 v1.2 h0.6 v1.2 h-0.6 v1.2', 'none', '#c8a24a', 0.12);
+        s += S.rect(-0.8, -7.6, 1.4, 1.0, '#ddd', '#888', 0.04, 0.1) + S.text(-0.1, -6.2, 'EN', 0.3, '#ccc') + S.rect(-0.8, -3.0, 1.4, 1.0, '#ddd', '#888', 0.04, 0.1) + S.text(-0.1, -1.6, 'BOOT', 0.3, '#ccc');
+        s += S.rect(2.4, -6.4, 2.6, 2.0, '#111', null, 0, 0.1) + S.text(3.7, -5.3, 'CP2102', 0.3, '#999');
+        for (var i = 0; i < 15; i++) {
+          s += S.circ(i, 0, 0.3, '#e3c25a', '#a8862a', 0.04) + S.circ(i, -9, 0.3, '#e3c25a', '#a8862a', 0.04);
+          s += S.text(i, -0.95, ESPN[i], 0.28, '#fff', 'middle', 0, ' transform="rotate(-90 ' + i + ' -0.95)"') + S.text(i, -8.05, ESPN[i + 15], 0.28, '#fff', 'middle', 0, ' transform="rotate(-90 ' + i + ' -8.05)"');
+        }
+        var pw = st && st.pw, L = st && (st.L || st.Lpwm), tx = st && st.tx;
+        s += S.rect(6.0, -6.0, 0.5, 0.35, pw ? '#ff3030' : '#522', null, 0) + S.text(6.25, -5.25, 'PWR', 0.26, '#ccc');
+        s += S.rect(7.2, -6.0, 0.5, 0.35, L ? '#3a8bff' : '#223', null, 0) + S.text(7.45, -5.25, 'IO2', 0.26, '#ccc');
+        if (pw) s += S.glow(6.25, -5.82, 0.25, '#ff3030', 0.8);
+        if (L) s += S.glow(7.45, -5.82, 0.3, '#3a8bff', 0.95);
+        if (tx) s += S.rect(2.6, -4.2, 0.3, 0.25, '#ffb020', null, 0);
+        s += S.text(5.6, -2.8, 'ESP32 DEVKIT V1', 0.45, '#ddd', 'middle', 0, ' font-weight="bold"');
+        if (st && st.prog && st.err) s += S.text(5.6, -2.0, 'erreur programme', 0.36, '#ffb0b0');
+        return s;
+      }
+    },
+    sch: schBox({ l: [0, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], r: [29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17], b: [1, 16] }, 'ESP32 DevKit', 12),
+    pcb: FP(function () { var f = fp.dip(30, 22.86, 'ESP32 DevKit V1 (2 × 15, rangées 22,86 mm)', 25); f.silk = sr(-9.5, -24.8, 54.5, 26.8); f.bbox = [-9.8, -25.1, 45.3, 2.1]; return f; }),
+    sim: function (ctx, p, nd) { ardSim(ctx, p, nd, ESP_MAP, 'esp32'); },
+    meas: ardMeas
+  });
+
+  // ================================================================ MODULES POUR MICROCONTRÔLEURS
+  function regDev(ctx, nd, kind, roles, extra) {
+    var st = ctx.st, d = { kind: kind, node: function (r) { return roles[r] === undefined ? undefined : nd[roles[r]]; }, powered: function () { return !!st.pw; } };
+    Object.keys(extra || {}).forEach(function (k) { d[k] = extra[k]; });
+    return ctx.dev(d);
+  }
+  // matrice de points (police 5×7 d'Adafruit-GFX) → chemin SVG
+  function glyphPath(code, x, y, dot, pitch) {
+    var F = PL.Arduino && PL.Arduino.FONT, d = '';
+    if (!F) return '';
+    for (var i = 0; i < 5; i++) { var col = F[(code & 255) * 5 + i]; for (var j = 0; j < 8; j++) if (col & (1 << j)) d += 'M' + n(x + i * pitch) + ' ' + n(y + j * pitch) + 'h' + n(dot) + 'v' + n(dot) + 'h' + n(-dot) + 'z'; }
+    return d;
+  }
+  function cgPath(rows, x, y, dot, pitch) { var d = ''; for (var j = 0; j < 8; j++) for (var i = 0; i < 5; i++) if ((rows[j] || 0) & (16 >> i)) d += 'M' + n(x + i * pitch) + ' ' + n(y + j * pitch) + 'h' + n(dot) + 'v' + n(dot) + 'h' + n(-dot) + 'z'; return d; }
+
+  // ---------------------------------------------------------------- écran LCD 16×2 / 20×4
+  var LCDPAR = ['VSS', 'VDD', 'V0', 'RS', 'RW', 'E', 'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'A', 'K'];
+  var LCDBL = { vert: ['#9fce3a', '#5f8a14', '#1b2a05'], bleu: ['#2f63ff', '#1a3fb0', '#e8f0ff'], blanc: ['#e8ecef', '#9aa3ab', '#1a1d20'] };
+  function lcdDims(p) { var big = p.size === '20x4'; return { cols: big ? 20 : 16, rows: big ? 4 : 2, W: big ? 38.6 : 31.5, H: big ? 23.6 : 14.2 }; }
+  PL.def({
+    type: 'lcd', name: 'Écran LCD 16×2 / 20×4', cat: 'Afficheurs', ref: 'LCD', pkg: 'Module HD44780 80 × 36 mm (16×2) ou 98 × 60 mm (20×4)',
+    desc: 'Afficheur à cristaux liquides (contrôleur HD44780). Version parallèle (16 broches, bibliothèque LiquidCrystal : RS, E, D4-D7 ; V0 règle le contraste : potentiomètre 10 kΩ ou V0 à la masse ; A/K = rétroéclairage), version I2C avec module PCF8574 (4 broches, bibliothèque LiquidCrystal_I2C, adresse 0x27 ou 0x3F) ou Grove LCD RGB (bibliothèque rgb_lcd).',
+    props: [{ k: 'iface', label: 'Liaison', def: 'i2c', kind: 'select', options: ['i2c', 'parallel', 'grove'], fmt: function (v) { return v === 'i2c' ? 'I2C (module PCF8574, 4 broches)' : v === 'grove' ? 'Grove LCD RGB (I2C)' : 'parallèle (16 broches)'; } },
+      { k: 'addr', label: 'Adresse I2C', def: 0x27, kind: 'select', options: [0x27, 0x3F], fmt: function (v) { return '0x' + v.toString(16).toUpperCase(); } },
+      { k: 'size', label: 'Format', def: '16x2', kind: 'select', options: ['16x2', '20x4'], fmt: function (v) { return v === '16x2' ? '16 caractères × 2 lignes' : '20 caractères × 4 lignes'; } },
+      { k: 'color', label: 'Rétroéclairage', def: 'bleu', kind: 'select', options: ['bleu', 'vert', 'blanc'] }],
+    pinNames: function (p) { return p.iface === 'parallel' ? LCDPAR : ['GND', 'VCC', 'SDA', 'SCL']; },
+    bb: {
+      pins: function (p) { var r = []; if (p.iface === 'parallel') { for (var i = 0; i < 16; i++) r.push([i, 0]); } else { for (var j = 0; j < 4; j++) r.push([j, 0]); } return r; },
+      bbox: function (p) { var D = lcdDims(p); return [-1, -D.H - 0.5, D.W - 1, 0.6]; },
+      draw: function (p, st) {
+        var D = lcdDims(p), L = st && st.lcd, pw = st && st.pw, x0 = -1, y0 = -D.H - 0.5, s = '';
+        s += S.rect(x0, y0, D.W, D.H, '#2a7a3a', '#1c5a29', 0.06, 0.2);
+        [[x0 + 1, y0 + 1], [x0 + D.W - 1, y0 + 1], [x0 + 1, y0 + D.H - 1], [x0 + D.W - 1, y0 + D.H - 1]].forEach(function (h) { s += S.circ(h[0], h[1], 0.55, '#e8e8e8', '#155', 0.05); });
+        var bx = x0 + 2.3, by = y0 + 2.2, bw = D.W - 4.6, bh = D.H - 5.0;
+        s += S.rect(bx, by, bw, bh, '#111', '#000', 0.05, 0.15);
+        var C = LCDBL[p.color] || LCDBL.bleu, bl = pw && (p.iface === 'parallel' ? st.blOn : (!L || L.bl));
+        var bgc = bl ? C[0] : '#3a4a2a';
+        if (L && L.rgb && p.iface === 'grove' && pw) bgc = 'rgb(' + Math.round(40 + L.rgb[0] * 0.84) + ',' + Math.round(40 + L.rgb[1] * 0.84) + ',' + Math.round(40 + L.rgb[2] * 0.84) + ')';
+        var sx = bx + 0.6, sy = by + 0.6, sw = bw - 1.2, sh = bh - 1.2;
+        s += S.rect(sx, sy, sw, sh, bgc, null, 0, 0.05);
+        var cw = sw / D.cols, ch = sh / D.rows, dot = Math.min(cw / 6.2, ch / 9.2) * 0.86, pitch = dot / 0.86;
+        var ink = p.color === 'bleu' ? (bl ? '#eef4ff' : '#9fb0d8') : '#10200a', faint = p.color === 'bleu' ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)';
+        var contrast = st && st.contrast !== undefined ? st.contrast : 1;
+        var dpath = '', fpath = '';
+        for (var r = 0; r < D.rows; r++) for (var c = 0; c < D.cols; c++) {
+          var cx = sx + c * cw + (cw - 5 * pitch) / 2, cy = sy + r * ch + (ch - 8 * pitch) / 2;
+          fpath += 'M' + n(cx) + ' ' + n(cy) + 'h' + n(5 * pitch - (pitch - dot)) + 'v' + n(8 * pitch - (pitch - dot)) + 'h' + n(-(5 * pitch - (pitch - dot))) + 'z';
+          if (!pw) continue;
+          if (!L) { if (r === 0 && contrast > 0.2) dpath += cgPath([31, 31, 31, 31, 31, 31, 31, 31], cx, cy, dot, pitch); continue; } // écran non initialisé : pavés sur la 1re ligne
+          if (!L.disp) continue;
+          var code = (L.buf[r] || [])[((c + L.shift) % 40 + 40) % 40] || 32;
+          if (code < 8 || (code >= 8 && code < 16)) dpath += cgPath(L.cg[code & 7] || [], cx, cy, dot, pitch);
+          else if (code === 13 || code === 10) dpath += cgPath([31, 17, 21, 17, 21, 17, 31, 0], cx, cy, dot, pitch);
+          else if (code !== 32) dpath += glyphPath(code === 0xDF ? 248 : code, cx, cy, dot, pitch);
+          if (L.cur && L.cx === c + L.shift && L.cy === r) dpath += 'M' + n(cx) + ' ' + n(cy + 7 * pitch) + 'h' + n(5 * pitch) + 'v' + n(dot) + 'h' + n(-5 * pitch) + 'z';
+          if (L.blink && L.cx === c + L.shift && L.cy === r && (Math.floor((typeof performance !== 'undefined' ? performance.now() : 0) / 500) % 2)) dpath += cgPath([31, 31, 31, 31, 31, 31, 31, 31], cx, cy, dot, pitch);
+        }
+        s += S.path(fpath, faint, null, 0);
+        if (dpath) s += S.path(dpath, ink, null, 0, contrast < 1 ? ' opacity="' + Math.max(0.05, contrast).toFixed(2) + '"' : '');
+        if (p.iface === 'parallel') {
+          for (var i = 0; i < 16; i++) { s += S.rect(i - 0.35, -0.75, 0.7, 0.6, '#d4b25a', null, 0) + S.text(i, -1.3, LCDPAR[i], 0.32, '#fff', 'middle', 0, ' transform="rotate(-90 ' + i + ' -1.3)"'); }
+        } else {
+          s += S.rect(-0.6, -2.2, 4.2, 2.0, p.iface === 'grove' ? '#e8e8e8' : '#1d3a8a', '#000', 0.04, 0.1) + S.text(1.5, -1.5, p.iface === 'grove' ? 'Grove' : 'PCF8574', 0.36, p.iface === 'grove' ? '#333' : '#fff');
+          ['GND', 'VCC', 'SDA', 'SCL'].forEach(function (nm, j) { s += S.rect(j - 0.3, -0.5, 0.6, 0.5, '#222', null, 0) + S.text(j, -0.9, nm, 0.28, p.iface === 'grove' ? '#333' : '#fff'); });
+          s += S.text(x0 + D.W - 3, y0 + D.H - 0.8, '0x' + (p.iface === 'grove' ? '3E' : (+p.addr).toString(16).toUpperCase()), 0.5, '#d8f0d8');
+        }
+        return s;
+      }
+    },
+    sch: { pins: function (p) { var nn = p.iface === 'parallel' ? 16 : 4, r = []; for (var i = 0; i < nn; i++) r.push([i * 2, 6]); return r; },
+      bbox: function (p) { var nn = p.iface === 'parallel' ? 16 : 4; return [-1.5, -1, Math.max(12, nn * 2), 6]; },
+      draw: function (p, st, part) {
+        var nn = p.iface === 'parallel' ? 16 : 4, W = Math.max(12, nn * 2 + 0.5), s = S.rect(-1.5, -1, W, 5, '#fffdf2', INK, 0.12) + S.rect(-0.5, -0.2, W - 2, 2.2, '#dfe9c8', INK, 0.08);
+        s += S.text(W / 2 - 1.5, 0.9, 'LCD ' + (p.size || '16x2') + (p.iface !== 'parallel' ? ' I2C' : ''), 0.7, '#333');
+        var names = PL.LIB.lcd.pinNames(p);
+        for (var i = 0; i < nn; i++) s += S.line(i * 2, 4, i * 2, 6, INK, 0.1) + S.text(i * 2, 3.3, names[i], 0.5, '#333', 'middle');
+        return s + S.text(-1.5, -1.6, part.ref, 0.85, '#1a4f9c', 'start', 0, ' font-weight="600"');
+      } },
+    pcb: FP(function (p) { if (p.iface === 'parallel') { var f = fp.inline(16, 2.54, 'Afficheur LCD 16 broches (pas 2,54 mm)'); var big = p.size === '20x4'; f.silk += sr(-6, -34, big ? 98 : 80, big ? 60 : 36); f.bbox = [-6.3, -34.3, (big ? 92 : 74) + 0.3, 2]; return f; } var g = fp.inline(4, 2.54, 'Module LCD I2C (4 broches)'); g.silk += sr(-4, -34, 80, 36); g.bbox = [-4.3, -34.3, 76.3, 2]; return g; }),
     sim: function (ctx, p, nd) {
-      var st = ctx.st, GND = nd[3], V5 = nd[26], V33 = nd[16], VIN = nd[29];
-      ctx.ground(GND, 4);
-      st.read = {}; st.pinI = {};
-      function io() { return p.io || {}; }
-      ctx.add({
-        stamp: function (Sx) {
-          if (p.usb) Sx.vr(V5, GND, 5, 0.3);
-          else Sx.nl([VIN, GND, V5], function (v) { var vin = v[0] - v[1], vo = v[2] - v[1]; var vt = Math.max(0, smin(5, vin - 1.2, 0.05)); var i = (vo - vt) / 0.1; var iin = softplus(-i, 0.002) + 0.02 * Math.min(1, softplus(vin - 1, 0.1)); return [iin, -(iin + i), i]; });
-          Sx.g(V5, GND, 1 / 250); // consommation de la carte ~20 mA
-          var vb = st.v5 || 0;
-          if (vb > 3) Sx.vr(V33, GND, 3.3, 2);
-          PL.NANOIO.forEach(function (name) {
-            var cfg = io()[name] || { m: 'in' }, k = NANO.indexOf(name), pin = nd[k];
-            var m = cfg.m, hi = null;
-            if (m === 'high') hi = 1; else if (m === 'low') hi = 0;
-            else if (m === 'blink') hi = (Math.floor(Sx.t * 1000 / (cfg.ms || 500)) % 2) ? 0 : 1;
-            else if (m === 'pwm') { var T = 1 / 490; hi = ((Sx.t % T) / T) < (cfg.duty === undefined ? 0.5 : cfg.duty) ? 1 : 0; }
-            if (hi !== null) { if (vb < 3) return; Sx.vr(pin, GND, hi ? vb : 0, 28); }
-            else if (m === 'pullup' && vb > 3) Sx.g(pin, V5, 1 / 35000);
-            else Sx.g(pin, GND, 1e-9);
-          });
-        },
-        post: function (V, t) {
-          var vg = V(GND); st.v5 = V(V5) - vg; st.pw = st.v5 > 3;
-          var c13 = io().D13 || { m: 'in' }, k13 = NANO.indexOf('D13');
-          st.L = st.pw && (V(nd[k13]) - vg) > 2.5 && c13.m !== 'in' && c13.m !== 'pullup';
-          PL.NANOIO.forEach(function (name) {
-            var cfg = io()[name] || { m: 'in' }, k = NANO.indexOf(name), v = V(nd[k]) - vg;
-            if (cfg.m === 'in' || cfg.m === 'pullup') st.read[name] = name[0] === 'A' ? Math.max(0, Math.min(1023, Math.round(v / Math.max(0.1, st.v5) * 1023))) : (v > 0.6 * st.v5 ? 'HIGH' : (v < 0.3 * st.v5 ? 'LOW' : 'indéterminé'));
-            else {
-              var target = cfg.m === 'low' ? 0 : st.v5, I = Math.abs(v - target) / 28;
-              if ((cfg.m === 'high' || cfg.m === 'low') && I > 0.04) ctx.warn('Arduino ' + ctx.part.ref + ' : la broche ' + name + ' fournit ' + PL.fmt(I, 'A') + ' (> 40 mA max) — elle risque d’être détruite. Utilisez un transistor.');
-              st.read[name] = cfg.m === 'pwm' ? 'MLI ' + Math.round((cfg.duty === undefined ? 0.5 : cfg.duty) * 100) + ' %' : (v > 2.5 ? 'HIGH' : 'LOW');
+      var st = ctx.st, par = p.iface === 'parallel';
+      var G = nd[0], VCC = nd[1];
+      if (par) {
+        var A = nd[14], K = nd[15];
+        ctx.add({ stamp: function (Sx) { Sx.g(VCC, G, 1 / 3300); Sx.nl([A, K], function (v) { var u = v[0] - v[1], i = softplus(u - 2.9, 0.05) / 15; return [i, -i]; }); Sx.g(nd[2], G, 1e-9); },
+          post: function (V) { var vdd = V(VCC) - V(G); st.pw = vdd > 4; if (!st.pw) st.lcd = null; var u = V(A) - V(K); st.blOn = u > 3.1; st.blI = softplus(u - 2.9, 0.05) / 15; var v0 = V(nd[2]) - V(G); st.contrast = Math.max(0, Math.min(1, (vdd - 0.6 - v0) / (vdd - 1.6))); if (st.blI > 0.08 && !st.blWarn) { st.blWarn = 1; ctx.warn('LCD ' + ctx.part.ref + ' : le rétroéclairage consomme ' + PL.fmt(st.blI, 'A') + ' : ajoutez une résistance de 220 Ω en série avec A'); } } });
+        regDev(ctx, nd, 'lcd', { rs: 3, e: 5, d4: 10, d5: 11, d6: 12, d7: 13, vcc: 1, gnd: 0 }, { i2c: false, iface: function () { return 'parallel'; }, size: function () { var D = lcdDims(p); return [D.cols, D.rows]; } });
+      } else {
+        var SDA = nd[2], SCL = nd[3];
+        ctx.add({ stamp: function (Sx) { Sx.g(VCC, G, st.lcd && st.lcd.bl ? 1 / 200 : 1 / 2500); Sx.g(SDA, VCC, 1 / 4700); Sx.g(SCL, VCC, 1 / 4700); },
+          post: function (V) { st.pw = V(VCC) - V(G) > 2.7; st.contrast = 1; if (!st.pw) st.lcd = null; } });
+        regDev(ctx, nd, 'lcd', { gnd: 0, vcc: 1, sda: 2, scl: 3 }, { i2c: true, addr: function () { return p.iface === 'grove' ? 0x3E : +p.addr; }, iface: function () { return p.iface; }, size: function () { var D = lcdDims(p); return [D.cols, D.rows]; } });
+      }
+      if (!st.pw) st.lcd = null;
+    }
+  });
+
+  // ---------------------------------------------------------------- écran OLED SSD1306 128×64 I2C
+  PL.def({
+    type: 'oled', name: 'Écran OLED 0,96" SSD1306 (I2C)', cat: 'Afficheurs', ref: 'OLED', pkg: 'Module 27 × 27 mm, 128 × 64 pixels, 4 broches pas 2,54 mm',
+    desc: 'Petit écran OLED monochrome 128 × 64 pixels piloté par le contrôleur SSD1306 en I2C (adresse 0x3C, parfois 0x3D). Bibliothèques Adafruit_SSD1306 + Adafruit_GFX : display.begin(SSD1306_SWITCHCAPVCC, 0x3C), clearDisplay(), setTextSize(), setCursor(), print(), drawLine()… puis display() pour afficher.',
+    props: [{ k: 'addr', label: 'Adresse I2C', def: 0x3C, kind: 'select', options: [0x3C, 0x3D], fmt: function (v) { return '0x' + v.toString(16).toUpperCase(); } },
+      { k: 'color', label: 'Couleur', def: 'blanc', kind: 'select', options: ['blanc', 'bleu', 'jaune/bleu'] }],
+    pinNames: function () { return ['GND', 'VCC', 'SCL', 'SDA']; },
+    bb: {
+      pins: function () { return [[0, 0], [1, 0], [2, 0], [3, 0]]; },
+      bbox: function () { return [-3.8, -11.2, 7.2, 0.6]; },
+      draw: function (p, st) {
+        var s = S.rect(-3.8, -11.2, 11, 11, '#1f4f9a', '#143a74', 0.06, 0.3);
+        [[-3.1, -10.5], [6.5, -10.5], [-3.1, -0.9], [6.5, -0.9]].forEach(function (h) { s += S.circ(h[0], h[1], 0.4, '#e8e8e8', '#123', 0.04); });
+        var x0 = -3.3, y0 = -8.8, w = 10, h = 5.4;
+        s += S.rect(x0 - 0.2, y0 - 0.6, w + 0.4, h + 1.4, '#0c0c0c', '#333', 0.05, 0.1);
+        var fb = st && st.pw && st.fb, fw = (st && st.fw) || 128, fh = (st && st.fh) || 64, px = w / fw, pyy = h / (fh === 32 ? 64 : fh) * (fh === 32 ? 2 : 1);
+        if (fb) {
+          var off = st.scroll ? Math.floor((typeof performance !== 'undefined' ? performance.now() : 0) / 40) * st.scroll : 0, d1 = '', d2 = '';
+          for (var y = 0; y < fh; y++) {
+            var run = -1;
+            for (var x = 0; x <= fw; x++) {
+              var on = x < fw && (fb[y * fw + (((x - off) % fw) + fw) % fw] ? 1 : 0) ^ (st.inv ? 1 : 0);
+              if (on && run < 0) run = x;
+              if (!on && run >= 0) { var seg = 'M' + n(x0 + run * px) + ' ' + n(y0 + y * pyy) + 'h' + n((x - run) * px) + 'v' + n(pyy * 0.92) + 'h' + n(-(x - run) * px) + 'z'; if (p.color === 'jaune/bleu' && y < 16) d1 += seg; else d2 += seg; run = -1; }
             }
-          });
-          if (!p.usb && V(VIN) - vg > 20) ctx.warn('Arduino ' + ctx.part.ref + ' : VIN > 20 V, le régulateur va griller.');
+          }
+          var col = p.color === 'bleu' ? '#6fc8ff' : (p.color === 'jaune/bleu' ? '#5fc0ff' : '#f2f6ff');
+          if (d1) s += S.path(d1, '#ffd84a', null, 0);
+          if (d2) s += S.path(d2, col, null, 0, st.dim ? ' opacity="0.6"' : '');
+        }
+        ['GND', 'VCC', 'SCL', 'SDA'].forEach(function (nm, j) { s += S.circ(j, 0, 0.3, '#e3c25a', '#a8862a', 0.04) + S.text(j, -0.75, nm, 0.32, '#fff'); });
+        s += S.text(1.5, -9.9, 'OLED 0x' + (+p.addr).toString(16).toUpperCase(), 0.42, '#cfe0ff');
+        return s;
+      }
+    },
+    sch: schBox({ l: [1, 0], r: [3, 2] }, 'OLED SSD1306', 8),
+    pcb: FP(function () { var f = fp.inline(4, 2.54, 'Module OLED 0,96" I2C (4 broches)'); f.silk += sr(-9.6, -26, 27, 27.5); f.bbox = [-9.9, -26.3, 17.7, 1.8]; return f; }),
+    sim: function (ctx, p, nd) {
+      var st = ctx.st, G = nd[0], VCC = nd[1];
+      ctx.add({ stamp: function (Sx) { Sx.g(VCC, G, 1 / 250); Sx.g(nd[2], VCC, 1 / 10000); Sx.g(nd[3], VCC, 1 / 10000); }, post: function (V) { st.pw = V(VCC) - V(G) > 2.8; if (!st.pw) st.fb = null; if (V(VCC) - V(G) > 6) ctx.warn('OLED ' + ctx.part.ref + ' : plus de 6 V sur VCC, l’écran va griller (3,3 ou 5 V)'); } });
+      regDev(ctx, nd, 'oled', { gnd: 0, vcc: 1, scl: 2, sda: 3 }, { i2c: true, addr: function () { return +p.addr; } });
+    }
+  });
+
+  // ---------------------------------------------------------------- capteur DHT11 / DHT22
+  PL.def({
+    type: 'dht', name: 'Capteur DHT11 / DHT22 (température, humidité)', cat: 'Capteurs', ref: 'U', pkg: 'Boîtier 4 broches pas 2,54 mm (15,5 × 12 mm)',
+    desc: 'Capteur numérique de température et d’humidité à 1 fil. DHT11 (bleu) : 0-50 °C ±2 °C, 20-90 % ; DHT22 / AM2302 (blanc) : −40 à 80 °C ±0,5 °C. Broches : VCC, DATA, NC, GND. Bibliothèque DHT : DHT dht(broche, DHT22); dht.begin(); dht.readTemperature(). Réglez la température et l’humidité dans l’inspecteur pendant la simulation.',
+    props: [{ k: 'type', label: 'Modèle', def: 22, kind: 'select', options: [11, 22], fmt: function (v) { return v === 11 ? 'DHT11 (bleu)' : 'DHT22 / AM2302 (blanc)'; } },
+      { k: 'T', label: 'Température', def: 22, kind: 'slider', min: -20, max: 60, step: 0.1, live: true, fmt: function (v) { return (+v).toFixed(1) + ' °C'; } },
+      { k: 'H', label: 'Humidité', def: 45, kind: 'slider', min: 0, max: 100, step: 1, live: true, fmt: function (v) { return v + ' %'; } }],
+    pinNames: function () { return ['VCC', 'DATA', 'NC', 'GND']; },
+    bb: {
+      pins: function () { return [[0, 0], [1, 0], [2, 0], [3, 0]]; },
+      bbox: function () { return [-0.9, -6.6, 3.9, 0.3]; },
+      draw: function (p) {
+        var c = p.type === 11 ? '#3b8fd9' : '#f1f1f1', e = p.type === 11 ? '#2a6aa5' : '#bbb', s = '';
+        for (var i = 0; i < 4; i++) s += S.lead(i, 0, i, -1.2);
+        s += S.rect(-0.9, -6.6, 4.8, 5.5, c, e, 0.06, 0.25);
+        for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) s += S.rect(-0.45 + x * 1.0, -6.1 + y * 0.9, 0.7, 0.55, p.type === 11 ? '#2563a0' : '#d4d4d4', null, 0, 0.1);
+        s += S.text(1.5, -1.6, p.type === 11 ? 'DHT11' : 'DHT22', 0.48, p.type === 11 ? '#fff' : '#333', 'middle', 0, ' font-weight="bold"');
+        return s + S.text(1.5, 0.6, (+p.T).toFixed(1) + '°C ' + p.H + '%', 0.42, '#555');
+      }
+    },
+    sch: schBox({ l: [0, 3], r: [1, 2] }, 'DHT', 6),
+    pcb: FP(function () { var f = fp.inline(4, 2.54, 'DHT11/DHT22 (4 broches pas 2,54 mm)'); f.silk += sr(-2.3, -14, 12.4, 15.5); f.bbox = [-2.6, -14.3, 10.4, 1.8]; return f; }),
+    sim: function (ctx, p, nd) {
+      var st = ctx.st;
+      ctx.add({ stamp: function (Sx) { Sx.g(nd[0], nd[3], 1 / 5000); Sx.g(nd[1], nd[3], 1e-9); }, post: function (V) { var u = V(nd[0]) - V(nd[3]); st.pw = u > 3; if (u > 6) ctx.warn('DHT ' + ctx.part.ref + ' : plus de 6 V, le capteur va griller'); } });
+      regDev(ctx, nd, 'dht', { vcc: 0, data: 1, gnd: 3 }, { type: function () { return +p.type; }, temp: function () { var T = +p.T; return +p.type === 11 ? Math.max(0, Math.min(50, T)) : T; }, hum: function () { var H = +p.H; return +p.type === 11 ? Math.max(20, Math.min(90, H)) : H; } });
+    },
+    meas: function (st, p) { return [['Température', (+p.T).toFixed(1) + ' °C'], ['Humidité', p.H + ' %']]; }
+  });
+
+  // ---------------------------------------------------------------- sonde DS18B20 (1-Wire)
+  PL.def({
+    type: 'ds18b20', name: 'Sonde de température DS18B20 (1-Wire)', cat: 'Capteurs', ref: 'U', pkg: 'TO-92 (pas 2,54 mm)',
+    desc: 'Thermomètre numérique 1-Wire (−55 à +125 °C, ±0,5 °C, 9 à 12 bits). Broches : GND, DQ (données), VDD. Une résistance de tirage de 4,7 kΩ entre DQ et VDD est obligatoire. Plusieurs sondes peuvent partager la même broche. Bibliothèques OneWire + DallasTemperature (ou DS18B20).',
+    props: [{ k: 'T', label: 'Température', def: 21.5, kind: 'slider', min: -55, max: 125, step: 0.5, live: true, fmt: function (v) { return (+v).toFixed(1) + ' °C'; } }],
+    pinNames: function () { return ['GND', 'DQ', 'VDD']; },
+    bb: {
+      pins: function () { return [[0, 0], [1, 0], [2, 0]]; }, bbox: function () { return [-0.7, -3.2, 2.7, 0.3]; },
+      draw: function (p) { return S.lead(0, 0, 0, -1) + S.lead(1, 0, 1, -1) + S.lead(2, 0, 2, -1) + S.path('M-0.7 -1 L2.7 -1 L2.7 -2.1 A1.7 1.4 0 0 0 -0.7 -2.1 Z', '#222', '#000', 0.05) + S.text(1, -1.75, 'DS18B20', 0.34, '#ddd') + S.text(1, 0.75, (+p.T).toFixed(1) + ' °C', 0.4, '#555'); } },
+    sch: schBox({ l: [2, 0], r: [1] }, 'DS18B20', 6),
+    pcb: FP(function () { var f = fp.to92(); f.name = 'TO-92 (DS18B20)'; return f; }),
+    sim: function (ctx, p, nd) {
+      var st = ctx.st;
+      ctx.add({ stamp: function (Sx) { Sx.g(nd[2], nd[0], 1 / 50000); Sx.g(nd[1], nd[0], 1e-9); }, post: function (V) { var u = V(nd[2]) - V(nd[0]); st.pw = u > 2.8; if (u > 6) ctx.warn('DS18B20 ' + ctx.part.ref + ' : plus de 6 V, la sonde va griller'); } });
+      regDev(ctx, nd, 'ds18b20', { gnd: 0, dq: 1, vdd: 2 }, { temp: function () { return +p.T; } });
+    },
+    meas: function (st, p) { return [['Température', (+p.T).toFixed(1) + ' °C']]; }
+  });
+
+  // ---------------------------------------------------------------- capteur AHT10 (I2C)
+  PL.def({
+    type: 'aht10', name: 'Capteur AHT10 (température, humidité, I2C)', cat: 'Capteurs', ref: 'U', pkg: 'Module 16 × 11 mm, 4 broches pas 2,54 mm',
+    desc: 'Capteur de température et d’humidité ASAIR AHT10 en I2C (adresse 0x38). Broches VIN, GND, SCL, SDA. Bibliothèque AHT10 : AHT10 capteur(AHT10_ADDRESS_0X38); capteur.begin(); capteur.readTemperature().',
+    props: [{ k: 'addr', label: 'Adresse I2C', def: 0x38, kind: 'select', options: [0x38, 0x39], fmt: function (v) { return '0x' + v.toString(16).toUpperCase(); } },
+      { k: 'T', label: 'Température', def: 23, kind: 'slider', min: -40, max: 85, step: 0.1, live: true, fmt: function (v) { return (+v).toFixed(1) + ' °C'; } },
+      { k: 'H', label: 'Humidité', def: 50, kind: 'slider', min: 0, max: 100, step: 1, live: true, fmt: function (v) { return v + ' %'; } }],
+    pinNames: function () { return ['VIN', 'GND', 'SCL', 'SDA']; },
+    bb: { pins: function () { return [[0, 0], [1, 0], [2, 0], [3, 0]]; }, bbox: function () { return [-1, -5, 4, 0.6]; },
+      draw: function (p) { var s = S.rect(-1, -5, 5, 4.6, '#6a2a8a', '#4a1a66', 0.06, 0.2) + S.rect(0.6, -3.9, 1.8, 1.4, '#ddd', '#888', 0.04, 0.05) + S.text(1.5, -4.4, 'AHT10', 0.42, '#fff'); ['VIN', 'GND', 'SCL', 'SDA'].forEach(function (nm, j) { s += S.circ(j, 0, 0.3, '#e3c25a', '#a8862a', 0.04) + S.text(j, -0.75, nm, 0.28, '#fff'); }); return s + S.text(1.5, 1.2, (+p.T).toFixed(1) + '°C ' + p.H + '%', 0.42, '#555'); } },
+    sch: schBox({ l: [0, 1], r: [3, 2] }, 'AHT10', 6),
+    pcb: FP(function () { var f = fp.inline(4, 2.54, 'Module AHT10 (4 broches)'); f.silk += sr(-2.5, -11, 12.6, 12.5); f.bbox = [-2.8, -11.3, 10.4, 1.8]; return f; }),
+    sim: function (ctx, p, nd) {
+      var st = ctx.st;
+      ctx.add({ stamp: function (Sx) { Sx.g(nd[0], nd[1], 1 / 20000); Sx.g(nd[2], nd[0], 1 / 10000); Sx.g(nd[3], nd[0], 1 / 10000); }, post: function (V) { st.pw = V(nd[0]) - V(nd[1]) > 1.8; } });
+      regDev(ctx, nd, 'aht10', { vcc: 0, gnd: 1, scl: 2, sda: 3 }, { i2c: true, addr: function () { return +p.addr; }, temp: function () { return +p.T; }, hum: function () { return +p.H; } });
+    },
+    meas: function (st, p) { return [['Température', (+p.T).toFixed(1) + ' °C'], ['Humidité', p.H + ' %']]; }
+  });
+
+  // ---------------------------------------------------------------- servomoteur SG90
+  PL.def({
+    type: 'servo', name: 'Servomoteur SG90', cat: 'Actionneurs', ref: 'M', pkg: 'Servo 9 g, connecteur femelle 3 points pas 2,54 mm',
+    desc: 'Petit servomoteur (0 à 180°) commandé par une impulsion toutes les 20 ms : 0,5 ms → 0°, 1,5 ms → 90°, 2,4 ms → 180°. Fils : marron = GND, rouge = +5 V, orange = commande. Bibliothèque Servo : monServo.attach(9); monServo.write(90);. Alimentez-le en 5 V (il consomme jusqu’à 500 mA en mouvement).',
+    props: [],
+    pinNames: function () { return ['GND (marron)', '+5 V (rouge)', 'Commande (orange)']; },
+    bb: {
+      pins: function () { return [[0, 0], [1, 0], [2, 0]]; },
+      bbox: function () { return [-3.5, -11.5, 7.5, 0.6]; },
+      draw: function (p, st) {
+        var s = S.path('M0 0 C0 -2 0.2 -3 0.4 -4', 'none', '#6b3a1a', 0.18) + S.path('M1 0 C1 -2 0.8 -3 0.8 -4', 'none', '#d22', 0.18) + S.path('M2 0 C2 -2 1.6 -3 1.2 -4', 'none', '#f08c00', 0.18);
+        s += S.rect(-0.5, -0.6, 3, 0.9, '#111', null, 0, 0.1);
+        s += S.rect(-2.2, -9.6, 5.8, 5.8, '#2b6fd6', '#1c4e9c', 0.06, 0.2) + S.rect(-3.4, -8.8, 8.2, 0.7, '#2b6fd6', '#1c4e9c', 0.05, 0.1);
+        s += S.text(0.7, -5, 'SG90', 0.5, '#fff', 'middle', 0, ' font-weight="bold"');
+        var a = st && st.ang !== undefined ? st.ang : 90, rad = (a - 90) * Math.PI / 180, cx = -0.3, cy = -8.0, L = 3.2;
+        s += S.circ(cx, cy, 1.0, '#eee', '#aaa', 0.06);
+        var ex = cx + L * Math.sin(rad), ey = cy - L * Math.cos(rad);
+        s += S.line(cx, cy, ex, ey, '#f4f4f4', 0.9) + S.line(cx, cy, ex, ey, '#cfcfcf', 0.05) + S.circ(ex, ey, 0.45, '#f4f4f4', '#bbb', 0.05) + S.circ(cx, cy, 0.3, '#888', null, 0);
+        return s + S.text(3.4, -10.4, Math.round(a) + '°', 0.55, '#1c4e9c');
+      }
+    },
+    sch: { pins: function () { return [[-2, 2], [-2, 0], [-2, -2]]; }, bbox: function () { return [-2, -3, 4, 3]; },
+      draw: function (p, st, part) { return S.circ(1, 0, 2, '#fffdf2', INK, 0.12) + S.text(1, 0, 'M', 1.1, '#333') + S.line(-2, -2, -0.6, -1.2, INK, 0.1) + S.line(-2, 0, -1, 0, INK, 0.1) + S.line(-2, 2, -0.6, 1.2, INK, 0.1) + S.text(1, -2.6, part.ref + ' servo', 0.8, '#1a4f9c', 'middle', 0, ' font-weight="600"'); } },
+    pcb: FP(function () { var f = fp.inline(3, 2.54, 'Connecteur servo 3 points (pas 2,54 mm)'); return f; }),
+    sim: function (ctx, p, nd) {
+      var st = ctx.st;
+      if (st.ang === undefined) st.ang = 90;
+      ctx.add({
+        stamp: function (Sx) { Sx.g(nd[1], nd[0], st.moving ? 1 / 25 : 1 / 500); Sx.g(nd[2], nd[0], 1 / 1e5); },
+        post: function (V, t, dt) {
+          var u = V(nd[1]) - V(nd[0]); st.pw = u > 4;
+          if (u > 7) ctx.warn('Servo ' + ctx.part.ref + ' : plus de 7 V, le servomoteur va griller');
+          if (st.pw && st.cmdUs) {
+            var tgt = Math.max(0, Math.min(180, (st.cmdUs - 544) * 180 / (2400 - 544))), step = 600 * dt; // 0,1 s / 60°
+            st.moving = Math.abs(tgt - st.ang) > 0.5;
+            st.ang += Math.max(-step, Math.min(step, tgt - st.ang));
+          } else st.moving = false;
         }
       });
+      regDev(ctx, nd, 'servo', { gnd: 0, vcc: 1, sig: 2 }, {});
     },
-    meas: function (st) { var r = [['5 V', PL.fmt(st.v5, 'V')]]; return r; }
+    meas: function (st) { return [['Angle', Math.round(st.ang || 0) + '°'], ['État', st.pw ? (st.moving ? 'en mouvement' : 'à l’arrêt') : 'non alimenté']]; }
   });
 
   // ================================================================ INSTRUMENTS
@@ -1446,5 +1888,5 @@
   });
 
   // tri des catégories pour le bac à pièces
-  PL.CATS = ['Plaques d’essai', 'Passifs', 'Semi-conducteurs', 'Optoélectronique', 'Transistors', 'Circuits intégrés', 'Logique', 'Alimentation', 'Interrupteurs', 'Actionneurs', 'Capteurs', 'Microcontrôleurs', 'Connectique', 'Instruments', 'Circuit imprimé'];
+  PL.CATS = ['Plaques d’essai', 'Passifs', 'Semi-conducteurs', 'Optoélectronique', 'Transistors', 'Circuits intégrés', 'Logique', 'Alimentation', 'Interrupteurs', 'Actionneurs', 'Capteurs', 'Afficheurs', 'Microcontrôleurs', 'Connectique', 'Instruments', 'Circuit imprimé'];
 })();

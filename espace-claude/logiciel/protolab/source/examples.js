@@ -137,17 +137,111 @@ PL.EXAMPLES = (function () {
     return p;
   } });
 
-  ex.push({ name: 'Arduino Nano « Blink »', desc: 'La broche D13 du Nano clignote (mode « clignotement » réglable dans l’inspecteur) et allume une LED externe à travers 220 Ω. Changez le mode des broches pendant la simulation.', build: function () {
-    var p = base('Arduino Blink');
-    PL.addPart(p, 'nano', null, [2, 9, 0]);
+  function SK(i) { return PL.Arduino.SKETCHES[i].code; }
+  ex.push({ name: 'Arduino Nano « Blink » (programme)', desc: 'Le Nano exécute le programme Blink : la broche D13 (et la LED « L » de la carte) clignote et allume une LED externe à travers 220 Ω. Onglet « Programme Arduino » en bas : modifiez les delay() puis cliquez sur « Téléverser ».', build: function () {
+    var p = base('Arduino Blink', 'Programme : onglet « Programme Arduino » en bas de l’écran.\nModifiez par exemple delay(1000) en delay(200), puis cliquez sur « Téléverser ».');
+    PL.addPart(p, 'nano', { mode: 'prog', code: SK(0) }, [2, 9, 0]);
     PL.addPart(p, 'resistor', { R: 220 }, [16, 1, 0]);
     PL.addPart(p, 'led', { color: 'rouge' }, [20, 2, 0]);
     W(p, [21, 0], [21, -2], BLK);
     W(p, [3, 0], [2, -2], BLK);
     return p;
   } });
-
-
+  ex.push({ name: 'Arduino Uno : LED clignotante', desc: 'Une carte Arduino Uno reliée à la plaque d’essai : D13 → 220 Ω → LED → GND. Le programme Blink est déjà téléversé ; ouvrez l’onglet « Programme Arduino » pour le modifier.', build: function () {
+    var p = base('Arduino Uno Blink', 'D13 → résistance 220 Ω → LED → GND.\nProgramme : onglet « Programme Arduino » en bas.');
+    PL.addPart(p, 'uno', { mode: 'prog', code: SK(0) }, [0, 18, 0]);
+    PL.addPart(p, 'resistor', { R: 220 }, [15, 9, 0]);
+    PL.addPart(p, 'led', { color: 'rouge' }, [19, 10, 0]);
+    W(p, [20, 11], [20, 14], BLK);
+    W(p, [12, 18], [15, 11], YEL);   // D13
+    W(p, [11, 18], [11, 14], BLK);   // GND
+    return p;
+  } });
+  ex.push({ name: 'Arduino Uno : feux tricolores', desc: 'Trois LED (rouge D4, orange D3, verte D2) avec leurs résistances de 220 Ω. Le programme utilise une fonction feu() et affiche la couleur dans le moniteur série.', build: function () {
+    var p = base('Feux tricolores Arduino', 'Rouge : D4 · Orange : D3 · Vert : D2, chacune avec une résistance de 220 Ω vers GND.\nOuvrez le « Moniteur série » pendant la simulation.');
+    PL.addPart(p, 'uno', { mode: 'prog', code: SK(3) }, [0, 18, 0]);
+    [[19, 'rouge', 22], [22, 'orange', 23], [25, 'vert', 24]].forEach(function (q) {
+      PL.addPart(p, 'led', { color: q[1] }, [q[0], 8, 0]);
+      PL.addPart(p, 'resistor', { R: 220 }, [q[0] + 1, 14, 270]);
+      W(p, [q[2], 18], [q[0], 11], q[1] === 'rouge' ? RED : q[1] === 'orange' ? ORA : GRN);
+    });
+    W(p, [11, 18], [11, 14], BLK);
+    return p;
+  } });
+  ex.push({ name: 'Arduino Nano : potentiomètre → LED (MLI) + moniteur série', desc: 'Le potentiomètre (curseur sur A0) règle la luminosité de la LED sur D9 par analogWrite (MLI). La valeur lue et la tension sont affichées dans le moniteur série. Tournez le potentiomètre (molette ou inspecteur) pendant la simulation.', build: function () {
+    var p = base('Potentiomètre et MLI', 'A0 = curseur du potentiomètre (0 … 5 V) → analogRead 0 … 1023.\nD9 (MLI) → 220 Ω → LED.\nOuvrez le « Moniteur série » pendant la simulation.');
+    PL.addPart(p, 'nano', { mode: 'prog', code: SK(2) }, [2, 9, 0]);
+    PL.addPart(p, 'pot', { R: 10000, pos: 0.5 }, [20, 1, 0]);
+    W(p, [5, 0], [5, -3], RED);     // 5V → rail +
+    W(p, [3, 0], [3, -2], BLK);     // GND → rail −
+    W(p, [20, 0], [20, -3], RED);
+    W(p, [22, 0], [22, -2], BLK);
+    W(p, [21, 2], [13, 1], YEL);    // curseur → A0
+    PL.addPart(p, 'resistor', { R: 220 }, [13, 11, 0]);
+    PL.addPart(p, 'led', { color: 'vert' }, [17, 10, 0]);
+    W(p, [18, 11], [19, 14], BLK);
+    W(p, [1, -2], [1, 14], BLK);
+    return p;
+  } });
+  function SKN(re) { return PL.Arduino.SKETCHES.filter(function (k) { return re.test(k.name); })[0].code; }
+  ex.push({ name: 'Arduino Uno : station météo (DHT22 + écran LCD I2C)', desc: 'Le capteur DHT22 (broche D2) mesure la température et l’humidité, affichées sur l’écran LCD 16×2 I2C (SDA → A4, SCL → A5) et dans le moniteur série. Pendant la simulation, réglez la température et l’humidité du DHT22 dans l’inspecteur.', build: function () {
+    var p = base('Station météo', 'DHT22 : VCC → +5 V, DATA → D2, GND → GND.\nLCD I2C (0x27) : GND, VCC → 5 V, SDA → A4, SCL → A5.\nBibliothèques : DHT.h et LiquidCrystal_I2C.h.');
+    PL.addPart(p, 'uno', { mode: 'prog', code: SKN(/^DHT22/) }, [0, 18, 0]);
+    PL.addPart(p, 'dht', { type: 22, T: 21.5, H: 48 }, [10, 7, 0]);
+    PL.addPart(p, 'lcd', { iface: 'i2c', addr: 0x27, size: '16x2', color: 'bleu' }, [33, 12, 0]);
+    W(p, [13, 37], [13, 13], RED); W(p, [14, 37], [14, 14], BLK);          // 5 V et GND de l'Uno → rails du bas
+    W(p, [10, 11], [10, 13], RED); W(p, [13, 11], [11, 14], BLK);          // alimentation du DHT22
+    W(p, [11, 10], [24, 18], YEL);                                          // DATA → D2
+    W(p, [34, 12], [29, 13], RED); W(p, [33, 12], [28, 14], BLK);          // alimentation du LCD
+    W(p, [35, 12], [22, 37], BLU); W(p, [36, 12], [23, 37], GRN);          // SDA → A4, SCL → A5
+    return p;
+  } });
+  ex.push({ name: 'Arduino Uno : servomoteur commandé par un potentiomètre', desc: 'Le potentiomètre (curseur sur A0) règle l’angle du servomoteur SG90 (commande sur D9) de 0 à 180°. Tournez le potentiomètre pendant la simulation (molette ou inspecteur) ; le servo suit à sa vitesse réelle (0,1 s pour 60°).', build: function () {
+    var p = base('Servo et potentiomètre', 'Servo SG90 : marron → GND, rouge → +5 V, orange → D9.\nPotentiomètre : extrémités sur +5 V et GND, curseur sur A0.\nBibliothèque : Servo.h');
+    PL.addPart(p, 'uno', { mode: 'prog', code: SKN(/potentiom.*Servo|Servomoteur command/) }, [0, 18, 0]);
+    PL.addPart(p, 'servo', null, [20, 8, 0]);
+    PL.addPart(p, 'pot', { R: 10000, pos: 0.3 }, [5, 8, 0]);
+    W(p, [13, 37], [13, 13], RED); W(p, [14, 37], [14, 14], BLK);
+    W(p, [20, 11], [20, 14], BLK); W(p, [21, 11], [21, 13], RED); W(p, [22, 10], [16, 18], ORA);  // servo : GND, +5 V, D9
+    W(p, [5, 10], [5, 13], RED); W(p, [7, 10], [7, 14], BLK); W(p, [6, 10], [18, 37], YEL);       // potentiomètre → A0
+    return p;
+  } });
+  ex.push({ name: 'Arduino Nano : écran OLED SSD1306 (I2C)', desc: 'Le Nano affiche un texte, un compteur et une barre de progression sur l’écran OLED 128 × 64 (bibliothèques Adafruit_SSD1306 et Adafruit_GFX). SDA → A4, SCL → A5, adresse 0x3C.', build: function () {
+    var p = base('Écran OLED', 'OLED SSD1306 I2C : GND, VCC → 5 V, SCL → A5, SDA → A4 (adresse 0x3C).');
+    PL.addPart(p, 'nano', { mode: 'prog', code: SKN(/^OLED/) }, [2, 9, 0]);
+    PL.addPart(p, 'oled', { addr: 0x3C, color: 'bleu' }, [20, 1, 0]);
+    W(p, [5, 0], [5, -3], RED); W(p, [3, 0], [3, -2], BLK);
+    W(p, [20, 0], [20, -2], BLK); W(p, [21, 0], [21, -3], RED);
+    W(p, [22, 2], [8, 2], GRN); W(p, [23, 3], [9, 1], BLU);   // SCL → A5, SDA → A4
+    return p;
+  } });
+  ex.push({ name: 'Arduino Uno : thermomètre DS18B20 (1-Wire)', desc: 'La sonde DS18B20 (DQ sur D4, résistance de tirage 4,7 kΩ vers +5 V) est lue avec les bibliothèques OneWire et DallasTemperature ; la température s’affiche dans le moniteur série. Supprimez la résistance de 4,7 kΩ pour voir l’erreur « −127 °C ».', build: function () {
+    var p = base('Thermomètre DS18B20', 'DS18B20 (face plate vers soi) : GND, DQ, VDD.\nDQ → D4 et 4,7 kΩ entre DQ et +5 V.');
+    PL.addPart(p, 'uno', { mode: 'prog', code: SKN(/^DS18B20/) }, [0, 18, 0]);
+    PL.addPart(p, 'ds18b20', { T: 23.5 }, [14, 8, 0]);
+    PL.addPart(p, 'resistor', { R: 4700 }, [15, 13, 270]);
+    W(p, [13, 37], [13, 13], RED); W(p, [14, 37], [14, 14], BLK);
+    W(p, [14, 10], [13, 14], BLK); W(p, [16, 10], [16, 13], RED); W(p, [15, 11], [22, 18], YEL);
+    return p;
+  } });
+  ex.push({ name: 'ESP32 : potentiomètre (ADC) et variateur de LED (MLI ledc)', desc: 'Carte ESP32 DevKit : le potentiomètre sur GPIO34 est lu en 12 bits (0-4095) et règle la luminosité de la LED sur GPIO18 par MLI (ledcWrite). Valeurs affichées dans le moniteur série (115200 bauds, Serial.printf). Attention : l’ESP32 fonctionne en 3,3 V.', build: function () {
+    var p = base('ESP32 variateur', 'Potentiomètre : 3,3 V, GND, curseur → GPIO34 (entrée analogique).\nGPIO18 → 220 Ω → LED → GND.\nRails : 3,3 V de l’ESP32 (pas 5 V !).');
+    PL.addPart(p, 'esp32', { mode: 'prog', code: SKN(/^ESP32 : potentiom/) }, [2, 9, 0]);
+    W(p, [2, 2], [2, -3], RED); W(p, [3, 2], [3, -2], BLK);          // 3V3 et GND → rails du haut
+    W(p, [1, -3], [1, 13], RED); W(p, [26, -2], [26, 14], BLK);      // rails du bas
+    W(p, [10, 3], [20, 3], YEL);                                      // GPIO18
+    PL.addPart(p, 'resistor', { R: 220 }, [20, 1, 0]);
+    PL.addPart(p, 'led', { color: 'vert' }, [24, 2, 0]);
+    W(p, [25, 0], [25, -2], BLK);
+    PL.addPart(p, 'pot', { R: 10000, pos: 0.6 }, [20, 8, 0]);
+    W(p, [20, 10], [20, 13], RED); W(p, [22, 10], [22, 14], BLK); W(p, [21, 11], [13, 10], BLU);  // curseur → GPIO34
+    return p;
+  } });
+  ex.push({ name: 'ESP32 : connexion WiFi (simulée)', desc: 'L’ESP32 se « connecte » au réseau WiFi (connexion simulée, sans accès réseau réel), affiche son adresse IP dans le moniteur série puis allume sa LED bleue (GPIO2).', build: function () {
+    var p = base('ESP32 WiFi', 'Le WiFi est simulé : WiFi.begin(), WiFi.status(), WiFi.localIP(), WiFi.RSSI()…');
+    PL.addPart(p, 'esp32', { mode: 'prog', code: SKN(/^ESP32 : connexion WiFi/) }, [2, 9, 0]);
+    return p;
+  } });
   ex.push({ name: 'Chenillard NE555 + CD4017', desc: 'Le NE555 produit une horloge (≈ 7 Hz) ; à chaque front, le compteur CD4017 allume la LED suivante. Une seule LED est allumée à la fois : une seule résistance de 470 Ω suffit, sur le rail du bas qui sert de cathode commune.', build: function () {
     var p = PL.newProject(); p.name = 'Chenillard 10 LED';
     PL.addPart(p, 'bb-full', null, [0, 0, 0]);

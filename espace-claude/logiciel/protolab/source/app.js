@@ -14,6 +14,7 @@ App.setProject = function (prj, keepCam) {
   if (!keepCam) setTimeout(function () { PL.VIEWS.forEach(function (v) { App.fit(v); }); App.render(); }, 0);
   $('notes').value = prj.notes || '';
   if (App.ui) App.ui.title();
+  if (App.ardui && App.ardui._ready) App.ardui.projectChanged();
   App.changed(true);
 };
 App.checkpoint = function () { App.hist.push(); };
@@ -677,6 +678,7 @@ App.loop = function () {
   App.render();
   App.ui.liveInspector();
   App.ui.scope();
+  if (App.ardui) App.ardui.tick();
   App._raf = requestAnimationFrame(App.loop);
 };
 App.audio = function (on) {

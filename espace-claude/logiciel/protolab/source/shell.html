@@ -107,10 +107,18 @@
         <div id="hint"></div>
       </div>
       <div id="bottom">
-        <nav id="btabs"><button data-b="scope" class="on">Oscilloscope</button><button data-b="msg">Messages <span id="msgCount"></span></button><button data-b="notes">Notes du projet</button><span class="sp"></span><button id="bclose" title="Masquer le panneau">Masquer</button></nav>
+        <nav id="btabs"><button data-b="scope" class="on">Oscilloscope</button><button data-b="msg">Messages <span id="msgCount"></span></button><button data-b="notes">Notes du projet</button><button data-b="code">Programme Arduino</button><button data-b="serial">Moniteur série <span id="serCount"></span></button><span class="sp"></span><button id="bclose" title="Masquer le panneau">Masquer</button></nav>
         <div id="bpScope" class="bp"><canvas id="scopeCanvas"></canvas><div id="scopeInfo"></div></div>
         <div id="bpMsg" class="bp" hidden><ul id="msgList"></ul></div>
         <div id="bpNotes" class="bp" hidden><textarea id="notes" placeholder="Notes, consignes, calculs…"></textarea></div>
+        <div id="bpCode" class="bp" hidden>
+          <div class="codeBar"><label>Carte <select id="codeBoard"></select></label><select id="codeEx"></select><button id="codeCheck" title="Vérifier le programme (Ctrl+Maj+V)">Vérifier</button><button id="codeUpload" class="pri" title="Téléverser dans la carte et lancer (Ctrl+U)">Téléverser</button><span id="codeStatus"></span></div>
+          <div class="codeEd"><div id="codeGut"></div><div class="codeWrap"><pre id="codeHl" aria-hidden="true"></pre><textarea id="codeTa" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea></div></div>
+        </div>
+        <div id="bpSerial" class="bp" hidden>
+          <div class="codeBar"><label>Carte <select id="serBoard"></select></label><span id="serInfo"></span><label class="chk"><input type="checkbox" id="serAuto" checked> défilement automatique</label><button id="serClear">Effacer</button><span class="sp"></span><input type="text" id="serIn" placeholder="Texte à envoyer à la carte (Entrée)"><select id="serEol"><option value="\n">nouvelle ligne (\n)</option><option value="">pas de fin de ligne</option><option value="\r\n">CR + LF</option></select><button id="serSend">Envoyer</button></div>
+          <pre id="serOut"></pre>
+        </div>
       </div>
     </section>
     <aside id="insp"></aside>
