@@ -14,8 +14,8 @@ pub fn analyser_mac(texte: &str) -> Result<Mac, String> {
     }
     let mut mac = [0u8; 6];
     for (i, m) in morceaux.iter().enumerate() {
-        mac[i] = u8::from_str_radix(m, 16)
-            .map_err(|_| format!("adresse MAC invalide : « {texte} »"))?;
+        mac[i] =
+            u8::from_str_radix(m, 16).map_err(|_| format!("adresse MAC invalide : « {texte} »"))?;
     }
     Ok(mac)
 }
@@ -41,8 +41,14 @@ mod tests {
 
     #[test]
     fn mac_deux_notations() {
-        assert_eq!(analyser_mac("aa:bb:cc:dd:ee:ff").unwrap(), [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF]);
-        assert_eq!(analyser_mac("AA-BB-CC-DD-EE-FF").unwrap(), [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF]);
+        assert_eq!(
+            analyser_mac("aa:bb:cc:dd:ee:ff").unwrap(),
+            [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF]
+        );
+        assert_eq!(
+            analyser_mac("AA-BB-CC-DD-EE-FF").unwrap(),
+            [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF]
+        );
         assert!(analyser_mac("AA:BB:CC").is_err());
         assert!(analyser_mac("ZZ:BB:CC:DD:EE:FF").is_err());
     }

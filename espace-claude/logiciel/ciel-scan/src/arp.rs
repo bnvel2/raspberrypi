@@ -88,7 +88,8 @@ fn analyser_mac(texte: &str) -> Option<Mac> {
 mod tests {
     use super::*;
 
-    const EXEMPLE: &str = "IP address       HW type     Flags       HW address            Mask     Device\n\
+    const EXEMPLE: &str =
+        "IP address       HW type     Flags       HW address            Mask     Device\n\
 192.168.1.1      0x1         0x2         aa:bb:cc:dd:ee:01     *        eth0\n\
 192.168.1.7      0x1         0x0         00:00:00:00:00:00     *        eth0\n";
 

@@ -59,6 +59,11 @@ cargo build --release --target x86_64-pc-windows-gnu
 
 ## Utiliser
 
+**Par double-clic :** le programme pose trois questions (réseau à analyser, ports, export CSV),
+lance l'analyse, puis attend Entrée avant de fermer la fenêtre.
+
+**En ligne de commande** (PowerShell ouvert dans le dossier du programme) :
+
 ```powershell
 # Tout un réseau /24 avec les ports par défaut
 .\ciel-scanv2.exe scan 192.168.1.0/24

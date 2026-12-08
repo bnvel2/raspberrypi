@@ -139,7 +139,10 @@ mod tests {
 
     #[test]
     fn plage_complete_et_courte() {
-        assert_eq!(analyser_cibles("192.168.1.10-192.168.1.20").unwrap().len(), 11);
+        assert_eq!(
+            analyser_cibles("192.168.1.10-192.168.1.20").unwrap().len(),
+            11
+        );
         assert_eq!(analyser_cibles("192.168.1.10-20").unwrap().len(), 11);
     }
 

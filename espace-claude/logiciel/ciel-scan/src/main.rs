@@ -131,7 +131,11 @@ fn sonder(ip: Ipv4Addr, cfg: &Reglages) -> Hote {
     h.mac = arp::mac_de(ip);
     h.fabricant = h.mac.as_ref().and_then(|m| cfg.oui.fabricant(m));
     if let Some(communaute) = &cfg.snmp {
-        h.snmp = snmp::interroger(ip, communaute, Duration::from_millis(cfg.delai_ms.max(1000)));
+        h.snmp = snmp::interroger(
+            ip,
+            communaute,
+            Duration::from_millis(cfg.delai_ms.max(1000)),
+        );
     }
     if cfg.partages && h.ports.contains(&445) {
         h.partages = Some(shares::lister(ip));
@@ -197,7 +201,11 @@ fn puces(elements: &[&str], largeur: usize) -> Vec<String> {
     let mut sortie = Vec::new();
     for e in elements {
         for (i, l) in couper(e, largeur.saturating_sub(2)).into_iter().enumerate() {
-            sortie.push(if i == 0 { format!("- {l}") } else { format!("  {l}") });
+            sortie.push(if i == 0 {
+                format!("- {l}")
+            } else {
+                format!("  {l}")
+            });
         }
     }
     sortie
@@ -226,7 +234,10 @@ fn afficher_vulns(ports_ouverts: &[u16]) {
             None => (
                 ports::nom_service(p),
                 "?".to_string(),
-                puces(&["Pas de fiche : identifier le service à la main"], LARG_VULN),
+                puces(
+                    &["Pas de fiche : identifier le service à la main"],
+                    LARG_VULN,
+                ),
                 puces(&["Fermer le port s'il ne sert pas"], LARG_SOL),
             ),
         };
@@ -312,9 +323,14 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
         let n = base
             .charger_fichier(chemin)
             .map_err(|e| format!("lecture de {} impossible : {e}", chemin.display()))?;
-        eprintln!("Base des fabricants : {n} entrées chargées depuis {}", chemin.display());
+        eprintln!(
+            "Base des fabricants : {n} entrées chargées depuis {}",
+            chemin.display()
+        );
     } else {
-        eprintln!("Base des fabricants : liste d'exemples seulement (voir --oui pour la base complète).");
+        eprintln!(
+            "Base des fabricants : liste d'exemples seulement (voir --oui pour la base complète)."
+        );
     }
 
     let cfg = Reglages {
@@ -356,12 +372,19 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
         "ADRESSE IP", "NOM", "MAC", "FABRICANT"
     );
     for h in &affiches {
-        let etat = if h.en_ligne() { "" } else { "(pas de réponse)" };
+        let etat = if h.en_ligne() {
+            ""
+        } else {
+            "(pas de réponse)"
+        };
         println!(
             "{:<16} {:<26} {:<17} {:<26} {}{}",
             h.ip,
             tronquer(h.nom.as_deref().unwrap_or("-"), 26),
-            h.mac.as_ref().map(arp::formater).unwrap_or_else(|| "-".into()),
+            h.mac
+                .as_ref()
+                .map(arp::formater)
+                .unwrap_or_else(|| "-".into()),
             tronquer(h.fabricant.as_deref().unwrap_or("-"), 26),
             ports_en_texte(&h.ports),
             etat
@@ -374,7 +397,9 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
             );
         }
         match &h.partages {
-            Some(Ok(v)) if !v.is_empty() => println!("    Partages : {}", partages_en_texte(&h.partages)),
+            Some(Ok(v)) if !v.is_empty() => {
+                println!("    Partages : {}", partages_en_texte(&h.partages))
+            }
             Some(Ok(_)) => println!("    Partages : aucun"),
             Some(Err(e)) => println!("    Partages : {e}"),
             None => {}
@@ -384,7 +409,11 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
         }
     }
     let en_ligne = hotes.iter().filter(|h| h.en_ligne()).count();
-    println!("\n{} machine(s) détectée(s) sur {} adresse(s) analysée(s).", en_ligne, ips.len());
+    println!(
+        "\n{} machine(s) détectée(s) sur {} adresse(s) analysée(s).",
+        en_ligne,
+        ips.len()
+    );
     if !a.sans_vulns && affiches.iter().any(|h| !h.ports.is_empty()) {
         println!(
             "Vulnérabilités déduites du seul numéro de port : elles sont possibles, pas confirmées.\n\
@@ -418,9 +447,15 @@ mod tests {
 
     #[test]
     fn coupe_sans_depasser() {
-        let l = couper("EternalBlue / WannaCry sur SMBv1 (MS17-010, CVE-2017-0144) et autres", 20);
+        let l = couper(
+            "EternalBlue / WannaCry sur SMBv1 (MS17-010, CVE-2017-0144) et autres",
+            20,
+        );
         assert!(l.iter().all(|x| x.chars().count() <= 20), "{l:?}");
-        assert_eq!(l.join(" "), "EternalBlue / WannaCry sur SMBv1 (MS17-010, CVE-2017-0144) et autres");
+        assert_eq!(
+            l.join(" "),
+            "EternalBlue / WannaCry sur SMBv1 (MS17-010, CVE-2017-0144) et autres"
+        );
         let p = puces(&["un deux trois quatre cinq six"], 12);
         assert!(p[0].starts_with("- ") && p[1].starts_with("  "));
     }
@@ -437,8 +472,79 @@ fn preparer_console() {
 #[cfg(not(windows))]
 fn preparer_console() {}
 
+/// Pose une question dans la console ; Entrée seule renvoie la valeur proposée.
+fn demander(question: &str, defaut: &str) -> String {
+    use std::io::Write;
+    if defaut.is_empty() {
+        print!("{question} : ");
+    } else {
+        print!("{question} [{defaut}] : ");
+    }
+    let _ = std::io::stdout().flush();
+    let mut ligne = String::new();
+    if std::io::stdin().read_line(&mut ligne).unwrap_or(0) == 0 {
+        return defaut.to_string();
+    }
+    let ligne = ligne.trim();
+    if ligne.is_empty() {
+        defaut.to_string()
+    } else {
+        ligne.to_string()
+    }
+}
+
+fn attendre_entree() {
+    let _ = demander("\nAppuyez sur Entrée pour fermer la fenêtre", "");
+}
+
+/// Mode « double-clic » : aucun argument, on pose les questions puis on garde la fenêtre ouverte.
+fn mode_interactif() -> Result<(), String> {
+    println!(
+        "=== ciel-scan v{} : scanner réseau pédagogique (bac pro CIEL) ===",
+        env!("CARGO_PKG_VERSION")
+    );
+    println!("N'analysez que des réseaux dont vous avez l'autorisation.");
+    println!("Appuyez sur Entrée pour garder la valeur proposée entre crochets.\n");
+    let cible = demander(
+        "Réseau ou adresse à analyser (ex. 192.168.1.0/24, 192.168.1.10-50)",
+        "192.168.1.0/24",
+    );
+    let ports = demander(
+        "Ports : defaut, etendu (tous les ports connus) ou liste 22,80,443",
+        "defaut",
+    );
+    let csv = demander("Enregistrer le résultat dans resultat.csv ? (o/n)", "n");
+    let csv = if csv.to_lowercase().starts_with('o') {
+        Some(PathBuf::from("resultat.csv"))
+    } else {
+        None
+    };
+    println!();
+    commande_scan(ArgsScan {
+        cible,
+        ports,
+        delai_ms: 400,
+        threads: 64,
+        oui: None,
+        snmp: None,
+        partages: false,
+        csv,
+        tout: false,
+        sans_vulns: false,
+        autoriser_public: false,
+    })
+}
+
 fn main() {
     preparer_console();
+    if std::env::args_os().len() <= 1 {
+        let resultat = mode_interactif();
+        if let Err(e) = resultat {
+            eprintln!("Erreur : {e}");
+        }
+        attendre_entree();
+        return;
+    }
     let cli = Cli::parse();
     let resultat = match cli.commande {
         Commande::Scan(a) => commande_scan(a),

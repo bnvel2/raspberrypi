@@ -64,7 +64,8 @@ pub fn lister(ip: Ipv4Addr) -> Result<Vec<Partage>, String> {
 
     let mut resultat = Vec::new();
     if !tampon.is_null() {
-        let elements = unsafe { std::slice::from_raw_parts(tampon as *const SHARE_INFO_1, lus as usize) };
+        let elements =
+            unsafe { std::slice::from_raw_parts(tampon as *const SHARE_INFO_1, lus as usize) };
         for e in elements {
             resultat.push(Partage {
                 nom: unsafe { texte_large(e.shi1_netname) },

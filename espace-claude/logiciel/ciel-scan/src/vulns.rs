@@ -476,7 +476,10 @@ pub fn solutions_en_texte(port: u16) -> String {
 
 /// Risque le plus élevé parmi des ports ouverts.
 pub fn risque_max(ports: &[u16]) -> Option<Risque> {
-    ports.iter().filter_map(|p| fiche(*p).map(|f| f.risque)).max()
+    ports
+        .iter()
+        .filter_map(|p| fiche(*p).map(|f| f.risque))
+        .max()
 }
 
 #[cfg(test)]
@@ -486,10 +489,18 @@ mod tests {
     #[test]
     fn base_triee_sans_doublon_et_complete() {
         for w in FICHES.windows(2) {
-            assert!(w[0].port < w[1].port, "base mal triée autour du port {}", w[1].port);
+            assert!(
+                w[0].port < w[1].port,
+                "base mal triée autour du port {}",
+                w[1].port
+            );
         }
         for f in FICHES {
-            assert!(!f.vulnerabilites.is_empty(), "port {} sans vulnérabilité", f.port);
+            assert!(
+                !f.vulnerabilites.is_empty(),
+                "port {} sans vulnérabilité",
+                f.port
+            );
             assert!(!f.solutions.is_empty(), "port {} sans solution", f.port);
         }
     }

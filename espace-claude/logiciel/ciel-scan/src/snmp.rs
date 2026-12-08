@@ -165,7 +165,11 @@ pub fn interroger(ip: Ipv4Addr, communaute: &str, delai: Duration) -> Option<Inf
     socket.set_read_timeout(Some(delai)).ok()?;
     socket.connect((ip, 161)).ok()?;
 
-    let id = (SystemTime::now().duration_since(UNIX_EPOCH).ok()?.subsec_nanos() & 0x7FFF_FFFF) as i32;
+    let id = (SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()?
+        .subsec_nanos()
+        & 0x7FFF_FFFF) as i32;
     let requete = construire_get(communaute, id, &[&OID_SYS_DESCR, &OID_SYS_NAME]);
     socket.send(&requete).ok()?;
 

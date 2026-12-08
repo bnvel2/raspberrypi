@@ -22,7 +22,9 @@ pub fn repond_au_ping(ip: Ipv4Addr, delai_ms: u64) -> bool {
         cmd.args(["-c", "1", "-W", &secondes.to_string(), &ip_texte]);
     }
 
-    cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
     match cmd.output() {
         Ok(sortie) => contient_reponse(&String::from_utf8_lossy(&sortie.stdout)),
         Err(_) => false,
@@ -46,13 +48,17 @@ mod tests {
 
     #[test]
     fn reconnait_une_reponse_linux() {
-        assert!(contient_reponse("64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.3 ms"));
+        assert!(contient_reponse(
+            "64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.3 ms"
+        ));
     }
 
     #[test]
     fn rejette_hote_inaccessible() {
         // Windows renvoie code 0 même pour cette ligne : seul « TTL= » fait foi.
-        assert!(!contient_reponse("Réponse de 192.168.1.5 : Impossible de joindre l'hôte de destination."));
+        assert!(!contient_reponse(
+            "Réponse de 192.168.1.5 : Impossible de joindre l'hôte de destination."
+        ));
         assert!(!contient_reponse("Request timed out."));
     }
 }

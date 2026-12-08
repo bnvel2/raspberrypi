@@ -21,8 +21,14 @@ pub fn analyser_ports(spec: &str) -> Result<Vec<u16>, String> {
     let mut sortie: Vec<u16> = Vec::new();
     for morceau in spec.split(',').map(str::trim).filter(|m| !m.is_empty()) {
         if let Some((a, b)) = morceau.split_once('-') {
-            let a: u16 = a.trim().parse().map_err(|_| format!("port invalide : « {morceau} »"))?;
-            let b: u16 = b.trim().parse().map_err(|_| format!("port invalide : « {morceau} »"))?;
+            let a: u16 = a
+                .trim()
+                .parse()
+                .map_err(|_| format!("port invalide : « {morceau} »"))?;
+            let b: u16 = b
+                .trim()
+                .parse()
+                .map_err(|_| format!("port invalide : « {morceau} »"))?;
             if a == 0 || b < a {
                 return Err(format!("plage de ports invalide : « {morceau} »"));
             }
@@ -83,10 +89,17 @@ mod tests {
 
     #[test]
     fn analyse_liste_et_plage() {
-        assert_eq!(analyser_ports("80, 22,8000-8002").unwrap(), vec![22, 80, 8000, 8001, 8002]);
+        assert_eq!(
+            analyser_ports("80, 22,8000-8002").unwrap(),
+            vec![22, 80, 8000, 8001, 8002]
+        );
         assert_eq!(analyser_ports("defaut").unwrap(), PORTS_PAR_DEFAUT.to_vec());
         let etendu = analyser_ports("etendu").unwrap();
-        assert!(etendu.contains(&3306) && etendu.contains(&8123) && etendu.len() > PORTS_PAR_DEFAUT.len());
+        assert!(
+            etendu.contains(&3306)
+                && etendu.contains(&8123)
+                && etendu.len() > PORTS_PAR_DEFAUT.len()
+        );
     }
 
     #[test]
