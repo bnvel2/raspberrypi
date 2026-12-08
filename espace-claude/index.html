@@ -74,7 +74,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/sd-rescue.zip" download><b>SD Rescue — effacement, test et formatage de cartes SD (Windows)</b><span>sd-rescue.zip · 0,02 Mo · Windows 10/11 · PowerShell intégré · lanceur Lancer-SDRescue.bat · droits administrateur</span></a>
     <a class="card dl" href="logiciel/protolabv4.zip" download><b>ProtoLab v4 — électronique + Arduino Uno / Nano / ESP32 (Windows)</b><span>protolabv4.zip · 2,7 Mo · Windows 10 / 11 · protolabv4.exe autonome, sans installation</span></a>
     <a class="card dl" href="logiciel/protolabv4-linux.zip" download><b>ProtoLab v4 — électronique + Arduino Uno / Nano / ESP32 (Linux)</b><span>protolabv4-linux.zip · 0,16 Mo · Linux / Raspberry Pi OS · lanceur installer.sh</span></a>
-    <a class="card dl" href="logiciel/ciel-scan.exe" download><b>ciel-scan — scanner réseau pédagogique (Windows)</b><span>ciel-scan.exe · 0,7 Mo · Windows 64 bits · ligne de commande · sans installation</span></a>
+    <a class="card dl" href="logiciel/ciel-scanv2.exe" download><b>ciel-scan v2 — scanner réseau + vulnérabilités des ports ouverts (Windows)</b><span>ciel-scanv2.exe · 0,7 Mo · Windows 64 bits · ligne de commande · sans installation</span></a>
+    <a class="card dl" href="logiciel/ciel-scan.exe" download><b>ciel-scan — scanner réseau pédagogique (Windows)</b><span>ciel-scan.exe · 0,7 Mo · Windows 64 bits · ligne de commande · sans installation · version précédente</span></a>
     <a class="card dl" href="logiciel/wordcraft-0.8.0-windows-x64.msi" download><b>WordCraft — traitement de texte libre, équivalent de Word (Windows)</b><span>wordcraft-0.8.0-windows-x64.msi · 81 Mo · Windows 64 bits · installeur · logiciel tiers open source (ArtCraft), jeune version 0.8</span></a>
     <a class="card dl" href="logiciel/gridcraft-0.11.1-windows-x64.msi" download><b>GridCraft — tableur libre, équivalent d’Excel (Windows)</b><span>gridcraft-0.11.1-windows-x64.msi · 15 Mo · Windows 64 bits · installeur · logiciel tiers open source (ArtCraft)</span></a>
     <a class="card dl" href="logiciel/deckcraft-0.5.0-windows-x64.msi" download><b>DeckCraft — présentations libres, équivalent de PowerPoint (Windows)</b><span>deckcraft-0.5.0-windows-x64.msi · 59 Mo · Windows 64 bits · installeur · logiciel tiers open source (ArtCraft), jeune version 0.5</span></a>
@@ -114,19 +115,19 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <li>Choisir un exemple (menu Exemples), cliquer sur « Lancer la simulation », puis dans les vues Schéma et Circuit imprimé sur « Autoroutage ».</li>
   </ol>
   <p class="note">Essai direct dans le navigateur (une fois GitHub Pages activé) : <a href="logiciel/protolab/protolab.html">ouvrir ProtoLab</a>. Le programme des cartes Arduino et ESP32 s’écrit dans l’onglet « Programme Arduino » et s’exécute pendant la simulation.</p>
-  <h2>ciel-scan</h2>
+  <h2>ciel-scan v2</h2>
   <p>Scanner réseau écrit en Rust pour le bac pro CIEL, sur le modèle des scanners d’administration : balayage d’une plage d’adresses (ping), ports TCP ouverts avec un tableau des vulnérabilités connues (risque, CVE) et des solutions pour chaque port, nom DNS, adresse MAC et fabricant, SNMP v2c, dossiers partagés Windows, réveil à distance (Wake-on-LAN) et export CSV. Le code est écrit de zéro à partir des protocoles publics et se lit en classe : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/ciel-scan">code source et README</a>.</p>
   <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation. Par défaut, le programme refuse les adresses publiques.</p>
   <ol class="steps">
-    <li>Cliquer sur la carte « ciel-scan » ci-dessus pour télécharger <code>ciel-scan.exe</code>.</li>
+    <li>Cliquer sur la carte « ciel-scan v2 » ci-dessus pour télécharger <code>ciel-scanv2.exe</code>.</li>
     <li>C’est un programme en ligne de commande : un double-clic ouvre puis ferme aussitôt la fenêtre. Ouvrir PowerShell dans le dossier du téléchargement (Maj + clic droit › « Ouvrir dans le terminal »).</li>
     <li>Lancer une commande, en adaptant l’adresse du réseau :</li>
   </ol>
-  <pre>.\ciel-scan.exe scan 192.168.1.0/24
-.\ciel-scan.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --csv resultat.csv
-.\ciel-scan.exe scan 192.168.1.0/24 --ports etendu
-.\ciel-scan.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
-.\ciel-scan.exe --help</pre>
+  <pre>.\ciel-scanv2.exe scan 192.168.1.0/24
+.\ciel-scanv2.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --csv resultat.csv
+.\ciel-scanv2.exe scan 192.168.1.0/24 --ports etendu
+.\ciel-scanv2.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
+.\ciel-scanv2.exe --help</pre>
   <p>Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé). Pour afficher le fabricant de toutes les cartes réseau, ajouter <code>--oui oui.csv</code> avec la base publique de l’IEEE.</p>
 </section>
 <section id="p-ha" hidden>

@@ -1,4 +1,7 @@
-# ciel-scan : scanner réseau pédagogique en Rust
+# ciel-scan v2 : scanner réseau pédagogique en Rust
+
+La version 2 (`ciel-scanv2.exe`) ajoute le tableau des vulnérabilités et des solutions
+pour chaque port ouvert. L'ancienne version reste disponible sous le nom `ciel-scan.exe`.
 
 Petit scanner réseau écrit **de zéro** pour le bac pro CIEL, à partir des protocoles publics
 (ICMP, ARP, TCP, DNS, SNMP, SMB, Wake-on-LAN). Il ne reprend aucun code ni aucun fichier
@@ -43,7 +46,7 @@ Le programme est produit dans `target\release\ciel-scan.exe`. Un seul fichier, s
 
 Le fichier `.github/workflows/windows.yml` fait compiler et tester le programme sur une machine
 Windows de GitHub. Placez le projet dans un dépôt GitHub, ouvrez l'onglet **Actions**, lancez
-« Construire ciel-scan.exe (Windows) », puis téléchargez l'artefact `ciel-scan-windows`
+« Construire ciel-scanv2.exe (Windows) », puis téléchargez l'artefact `ciel-scanv2-windows`
 (il contient `ciel-scan.exe`). Les 33 tests sont exécutés sous Windows au passage.
 
 ### Depuis Linux vers Windows (non testé ici)
@@ -58,16 +61,16 @@ cargo build --release --target x86_64-pc-windows-gnu
 
 ```powershell
 # Tout un réseau /24 avec les ports par défaut
-.\ciel-scan.exe scan 192.168.1.0/24
+.\ciel-scanv2.exe scan 192.168.1.0/24
 
 # Une plage, des ports choisis, SNMP, partages, export, base complète des fabricants
-.\ciel-scan.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --snmp --partages --csv resultat.csv --oui oui.csv
+.\ciel-scanv2.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --snmp --partages --csv resultat.csv --oui oui.csv
 
 # Tous les ports de la base des vulnérabilités (bases de données, MQTT, RTSP, Modbus, VNC…)
-.\ciel-scan.exe scan 192.168.1.0/24 --ports etendu
+.\ciel-scanv2.exe scan 192.168.1.0/24 --ports etendu
 
 # Réveiller une machine (adresse de diffusion du réseau en option)
-.\ciel-scan.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
+.\ciel-scanv2.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
 ```
 
 Formes de cible acceptées : `192.168.1.10`, `192.168.1.0/24`, `192.168.1.10-50`,

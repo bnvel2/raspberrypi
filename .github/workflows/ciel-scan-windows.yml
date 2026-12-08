@@ -1,6 +1,6 @@
-name: Construire ciel-scan.exe (Windows)
+name: Construire ciel-scanv2.exe (Windows)
 
-# Se lance à la demande : onglet « Actions », « Construire ciel-scan.exe (Windows) », « Run workflow ».
+# Se lance à la demande : onglet « Actions », « Construire ciel-scanv2.exe (Windows) », « Run workflow ».
 on:
   workflow_dispatch:
 
@@ -25,7 +25,7 @@ jobs:
       - name: Publier l'exécutable
         uses: actions/upload-artifact@v4
         with:
-          name: ciel-scan-windows
+          name: ciel-scanv2-windows
           path: espace-claude/logiciel/ciel-scan/target/release/ciel-scan.exe
 
       # Range aussi l'exécutable dans l'onglet « logiciel » du dépôt, à côté des autres programmes.
@@ -33,9 +33,9 @@ jobs:
         shell: bash
         working-directory: .
         run: |
-          cp espace-claude/logiciel/ciel-scan/target/release/ciel-scan.exe espace-claude/logiciel/ciel-scan.exe
+          cp espace-claude/logiciel/ciel-scan/target/release/ciel-scan.exe espace-claude/logiciel/ciel-scanv2.exe
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add espace-claude/logiciel/ciel-scan.exe
-          git commit -m "ciel-scan.exe compilé sous Windows" || exit 0
+          git add espace-claude/logiciel/ciel-scanv2.exe
+          git commit -m "ciel-scanv2.exe compilé sous Windows" || exit 0
           git push
