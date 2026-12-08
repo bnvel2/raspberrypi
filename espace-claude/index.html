@@ -115,7 +115,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
   </ol>
   <p class="note">Essai direct dans le navigateur (une fois GitHub Pages activé) : <a href="logiciel/protolab/protolab.html">ouvrir ProtoLab</a>. Le programme des cartes Arduino et ESP32 s’écrit dans l’onglet « Programme Arduino » et s’exécute pendant la simulation.</p>
   <h2>ciel-scan</h2>
-  <p>Scanner réseau écrit en Rust pour le bac pro CIEL, sur le modèle des scanners d’administration : balayage d’une plage d’adresses (ping), ports TCP ouverts, nom DNS, adresse MAC et fabricant, SNMP v2c, dossiers partagés Windows, réveil à distance (Wake-on-LAN) et export CSV. Le code est écrit de zéro à partir des protocoles publics et se lit en classe : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/ciel-scan">code source et README</a>.</p>
+  <p>Scanner réseau écrit en Rust pour le bac pro CIEL, sur le modèle des scanners d’administration : balayage d’une plage d’adresses (ping), ports TCP ouverts avec un tableau des vulnérabilités connues (risque, CVE) et des solutions pour chaque port, nom DNS, adresse MAC et fabricant, SNMP v2c, dossiers partagés Windows, réveil à distance (Wake-on-LAN) et export CSV. Le code est écrit de zéro à partir des protocoles publics et se lit en classe : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/ciel-scan">code source et README</a>.</p>
   <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation. Par défaut, le programme refuse les adresses publiques.</p>
   <ol class="steps">
     <li>Cliquer sur la carte « ciel-scan » ci-dessus pour télécharger <code>ciel-scan.exe</code>.</li>
@@ -124,6 +124,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
   </ol>
   <pre>.\ciel-scan.exe scan 192.168.1.0/24
 .\ciel-scan.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --csv resultat.csv
+.\ciel-scan.exe scan 192.168.1.0/24 --ports etendu
 .\ciel-scan.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
 .\ciel-scan.exe --help</pre>
   <p>Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé). Pour afficher le fabricant de toutes les cartes réseau, ajouter <code>--oui oui.csv</code> avec la base publique de l’IEEE.</p>

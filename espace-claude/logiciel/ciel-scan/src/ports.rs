@@ -8,11 +8,15 @@ pub const PORTS_PAR_DEFAUT: &[u16] = &[
     21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 445, 3389, 8080,
 ];
 
-/// Accepte « defaut », ou une liste du type « 22,80,8000-8010 ».
+/// Accepte « defaut », « etendu » (tous les ports de la base des vulnérabilités),
+/// ou une liste du type « 22,80,8000-8010 ».
 pub fn analyser_ports(spec: &str) -> Result<Vec<u16>, String> {
     let spec = spec.trim();
     if spec.eq_ignore_ascii_case("defaut") || spec.eq_ignore_ascii_case("défaut") {
         return Ok(PORTS_PAR_DEFAUT.to_vec());
+    }
+    if spec.eq_ignore_ascii_case("etendu") || spec.eq_ignore_ascii_case("étendu") {
+        return Ok(crate::vulns::ports_connus());
     }
     let mut sortie: Vec<u16> = Vec::new();
     for morceau in spec.split(',').map(str::trim).filter(|m| !m.is_empty()) {
@@ -68,7 +72,7 @@ pub fn nom_service(port: u16) -> &'static str {
         445 => "smb",
         3389 => "rdp",
         8080 => "http-alt",
-        _ => "?",
+        _ => crate::vulns::fiche(port).map(|f| f.service).unwrap_or("?"),
     }
 }
 
@@ -81,6 +85,8 @@ mod tests {
     fn analyse_liste_et_plage() {
         assert_eq!(analyser_ports("80, 22,8000-8002").unwrap(), vec![22, 80, 8000, 8001, 8002]);
         assert_eq!(analyser_ports("defaut").unwrap(), PORTS_PAR_DEFAUT.to_vec());
+        let etendu = analyser_ports("etendu").unwrap();
+        assert!(etendu.contains(&3306) && etendu.contains(&8123) && etendu.len() > PORTS_PAR_DEFAUT.len());
     }
 
     #[test]

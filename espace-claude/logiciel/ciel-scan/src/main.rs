@@ -11,6 +11,7 @@ mod ping;
 mod ports;
 mod shares;
 mod snmp;
+mod vulns;
 mod wol;
 
 use clap::{Args, Parser, Subcommand};
@@ -43,7 +44,7 @@ enum Commande {
 struct ArgsScan {
     /// Cible : 192.168.1.10, 192.168.1.0/24, 192.168.1.10-50, ou une liste séparée par des virgules
     cible: String,
-    /// Ports TCP à tester : « defaut », ou une liste comme 22,80,8000-8010
+    /// Ports TCP à tester : « defaut », « etendu » (tous les ports de la base des vulnérabilités), ou une liste comme 22,80,8000-8010
     #[arg(long, default_value = "defaut")]
     ports: String,
     /// Délai d'attente par test, en millisecondes
@@ -67,6 +68,9 @@ struct ArgsScan {
     /// Affiche aussi les adresses qui ne répondent pas
     #[arg(long)]
     tout: bool,
+    /// Masque le tableau des vulnérabilités et solutions des ports ouverts
+    #[arg(long)]
+    sans_vulns: bool,
     /// Autorise l'analyse d'adresses publiques (uniquement avec l'accord écrit du propriétaire)
     #[arg(long)]
     autoriser_public: bool,
@@ -168,6 +172,83 @@ fn partages_en_texte(p: &Option<Result<Vec<shares::Partage>, String>>) -> String
     }
 }
 
+/// Coupe un texte en lignes d'au plus `largeur` caractères (sans couper les mots).
+fn couper(texte: &str, largeur: usize) -> Vec<String> {
+    let mut lignes = Vec::new();
+    let mut ligne = String::new();
+    for mot in texte.split_whitespace() {
+        let n = ligne.chars().count();
+        if n > 0 && n + 1 + mot.chars().count() > largeur {
+            lignes.push(std::mem::take(&mut ligne));
+        }
+        if !ligne.is_empty() {
+            ligne.push(' ');
+        }
+        ligne.push_str(mot);
+    }
+    if !ligne.is_empty() {
+        lignes.push(ligne);
+    }
+    lignes
+}
+
+/// Transforme une liste en puces « - … » coupées à la largeur de la colonne.
+fn puces(elements: &[&str], largeur: usize) -> Vec<String> {
+    let mut sortie = Vec::new();
+    for e in elements {
+        for (i, l) in couper(e, largeur.saturating_sub(2)).into_iter().enumerate() {
+            sortie.push(if i == 0 { format!("- {l}") } else { format!("  {l}") });
+        }
+    }
+    sortie
+}
+
+const LARG_VULN: usize = 42;
+const LARG_SOL: usize = 40;
+
+/// Tableau « Ports ouverts » d'une machine : port, risque, vulnérabilités connues, solutions.
+fn afficher_vulns(ports_ouverts: &[u16]) {
+    if ports_ouverts.is_empty() {
+        return;
+    }
+    println!(
+        "    {:<16} {:<9} {:<LARG_VULN$}  {}",
+        "PORT OUVERT", "RISQUE", "VULNÉRABILITÉS CONNUES (possibles)", "SOLUTIONS"
+    );
+    for &p in ports_ouverts {
+        let (service, risque, vulns, sols) = match vulns::fiche(p) {
+            Some(f) => (
+                f.service,
+                f.risque.libelle().to_uppercase(),
+                puces(f.vulnerabilites, LARG_VULN),
+                puces(f.solutions, LARG_SOL),
+            ),
+            None => (
+                ports::nom_service(p),
+                "?".to_string(),
+                puces(&["Pas de fiche : identifier le service à la main"], LARG_VULN),
+                puces(&["Fermer le port s'il ne sert pas"], LARG_SOL),
+            ),
+        };
+        let etiquette = tronquer(&format!("{p}/{service}"), 16);
+        for i in 0..vulns.len().max(sols.len()) {
+            let (col1, col2) = if i == 0 {
+                (etiquette.as_str(), risque.as_str())
+            } else {
+                ("", "")
+            };
+            println!(
+                "    {:<16} {:<9} {:<LARG_VULN$}  {}",
+                col1,
+                col2,
+                vulns.get(i).map(String::as_str).unwrap_or(""),
+                sols.get(i).map(String::as_str).unwrap_or("")
+            );
+        }
+    }
+    println!();
+}
+
 /// Protège contre l'« injection de formule » : un texte venant du réseau qui commence par
 /// = + - @ serait interprété comme une formule par Excel.
 fn champ_csv(s: &str) -> String {
@@ -180,7 +261,9 @@ fn champ_csv(s: &str) -> String {
 
 fn ecrire_csv(chemin: &PathBuf, hotes: &[&Hote]) -> std::io::Result<()> {
     // Le BOM UTF-8 permet à Excel de lire correctement les accents.
-    let mut sortie = String::from("\u{FEFF}IP;Nom;MAC;Fabricant;Ports;SNMP nom;SNMP description;Partages\r\n");
+    let mut sortie = String::from(
+        "\u{FEFF}IP;Nom;MAC;Fabricant;Ports;Risque max;Vulnérabilités connues (ports ouverts);Solutions;SNMP nom;SNMP description;Partages\r\n",
+    );
     for h in hotes {
         let (snmp_nom, snmp_desc) = match &h.snmp {
             Some(i) => (
@@ -195,6 +278,19 @@ fn ecrire_csv(chemin: &PathBuf, hotes: &[&Hote]) -> std::io::Result<()> {
             h.mac.as_ref().map(arp::formater).unwrap_or_default(),
             h.fabricant.clone().unwrap_or_default(),
             ports_en_texte(&h.ports),
+            vulns::risque_max(&h.ports)
+                .map(|r| r.libelle().to_string())
+                .unwrap_or_default(),
+            h.ports
+                .iter()
+                .map(|p| vulns::vulnerabilites_en_texte(*p))
+                .collect::<Vec<_>>()
+                .join(" | "),
+            h.ports
+                .iter()
+                .map(|p| vulns::solutions_en_texte(*p))
+                .collect::<Vec<_>>()
+                .join(" | "),
             snmp_nom,
             snmp_desc,
             partages_en_texte(&h.partages),
@@ -283,9 +379,18 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
             Some(Err(e)) => println!("    Partages : {e}"),
             None => {}
         }
+        if !a.sans_vulns {
+            afficher_vulns(&h.ports);
+        }
     }
     let en_ligne = hotes.iter().filter(|h| h.en_ligne()).count();
     println!("\n{} machine(s) détectée(s) sur {} adresse(s) analysée(s).", en_ligne, ips.len());
+    if !a.sans_vulns && affiches.iter().any(|h| !h.ports.is_empty()) {
+        println!(
+            "Vulnérabilités déduites du seul numéro de port : elles sont possibles, pas confirmées.\n\
+             Vérifiez la version installée et ses mises à jour (références sur https://www.cve.org)."
+        );
+    }
 
     if let Some(chemin) = &a.csv {
         let a_ecrire: Vec<&Hote> = hotes.iter().filter(|h| a.tout || h.en_ligne()).collect();
@@ -305,6 +410,20 @@ fn commande_wol(a: ArgsWol) -> Result<(), String> {
         a.diffusion
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn coupe_sans_depasser() {
+        let l = couper("EternalBlue / WannaCry sur SMBv1 (MS17-010, CVE-2017-0144) et autres", 20);
+        assert!(l.iter().all(|x| x.chars().count() <= 20), "{l:?}");
+        assert_eq!(l.join(" "), "EternalBlue / WannaCry sur SMBv1 (MS17-010, CVE-2017-0144) et autres");
+        let p = puces(&["un deux trois quatre cinq six"], 12);
+        assert!(p[0].starts_with("- ") && p[1].starts_with("  "));
+    }
 }
 
 #[cfg(windows)]

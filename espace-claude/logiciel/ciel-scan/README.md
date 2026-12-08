@@ -14,6 +14,7 @@ de données d'Advanced IP Scanner ou d'un autre logiciel : il reproduit seulemen
 | --- | --- | --- |
 | Détecter les machines | `scan <cible>` | `ping` du système + tentative de connexion TCP |
 | Ports ouverts | `--ports` | connexion TCP complète, port par port |
+| Vulnérabilités et solutions | automatique (`--sans-vulns` pour masquer) | tableau par port ouvert : risque, failles connues (CVE), solutions |
 | Nom de la machine | automatique | DNS inverse |
 | Adresse MAC | automatique | ARP (Windows : `SendARP` ; Linux : cache ARP du noyau) |
 | Fabricant | `--oui` | 3 premiers octets de la MAC (OUI) |
@@ -43,7 +44,7 @@ Le programme est produit dans `target\release\ciel-scan.exe`. Un seul fichier, s
 Le fichier `.github/workflows/windows.yml` fait compiler et tester le programme sur une machine
 Windows de GitHub. Placez le projet dans un dépôt GitHub, ouvrez l'onglet **Actions**, lancez
 « Construire ciel-scan.exe (Windows) », puis téléchargez l'artefact `ciel-scan-windows`
-(il contient `ciel-scan.exe`). Les 29 tests sont exécutés sous Windows au passage.
+(il contient `ciel-scan.exe`). Les 33 tests sont exécutés sous Windows au passage.
 
 ### Depuis Linux vers Windows (non testé ici)
 
@@ -62,12 +63,31 @@ cargo build --release --target x86_64-pc-windows-gnu
 # Une plage, des ports choisis, SNMP, partages, export, base complète des fabricants
 .\ciel-scan.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --snmp --partages --csv resultat.csv --oui oui.csv
 
+# Tous les ports de la base des vulnérabilités (bases de données, MQTT, RTSP, Modbus, VNC…)
+.\ciel-scan.exe scan 192.168.1.0/24 --ports etendu
+
 # Réveiller une machine (adresse de diffusion du réseau en option)
 .\ciel-scan.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
 ```
 
 Formes de cible acceptées : `192.168.1.10`, `192.168.1.0/24`, `192.168.1.10-50`,
 `192.168.1.10-192.168.1.20`, ou une liste séparée par des virgules. Maximum : 65 536 adresses.
+
+### Tableau des vulnérabilités des ports ouverts
+
+Sous chaque machine, un tableau reprend chaque port ouvert avec quatre colonnes :
+**port/service**, **risque** (faible, moyen, élevé, critique), **vulnérabilités connues**
+(avec leurs références CVE quand elles existent) et **solutions** pour sécuriser ou fermer
+le port. Dans le CSV, les colonnes « Risque max », « Vulnérabilités connues (ports ouverts) »
+et « Solutions » sont ajoutées.
+
+La base (`src/vulns.rs`) couvre 29 services : FTP, SSH, Telnet, SMTP, DNS, HTTP/HTTPS, POP3,
+IMAP, RPC, NetBIOS, SMB, LDAP, RDP, MySQL, PostgreSQL, SQL Server, Redis, MongoDB,
+Elasticsearch, VNC, MQTT, RTSP (caméras), Modbus (automates), impression 9100, Home Assistant…
+
+**Important :** le scanner ne connaît que le numéro du port, pas la version du logiciel.
+Une vulnérabilité affichée est donc *possible*, pas *confirmée* : il faut vérifier la version
+installée et ses mises à jour sur <https://www.cve.org>.
 
 ### Base des fabricants
 
@@ -100,6 +120,7 @@ fichier `manuf` de Wireshark, puis passez-le avec `--oui`.
 | `src/cible.rs` | lecture des cibles, garde-fou | adressage IPv4, CIDR, adresses privées |
 | `src/ping.rs` | test de présence | ICMP, réponse reconnue par `TTL=` |
 | `src/ports.rs` | scan de ports | connexion TCP, ports bien connus |
+| `src/vulns.rs` | vulnérabilités et solutions | risque, CVE, durcissement des services |
 | `src/arp.rs` | adresse MAC | ARP, couche 2 |
 | `src/oui.rs` | fabricant | OUI, adresse administrée localement |
 | `src/snmp.rs` | SNMP v2c | codage BER, OID, MIB-II |
@@ -107,7 +128,8 @@ fichier `manuf` de Wireshark, puis passez-le avec `--oui`.
 | `src/wol.rs` | réveil réseau | diffusion UDP, paquet magique de 102 octets |
 | `src/main.rs` | ligne de commande, parallélisme | threads, export CSV |
 
-Exercices possibles : ajouter un port au tableau des noms de services, ajouter l'OID `sysUpTime`
+Exercices possibles : ajouter une fiche (port, vulnérabilités, solutions) dans `src/vulns.rs`,
+ajouter un port au tableau des noms de services, ajouter l'OID `sysUpTime`
 au SNMP, écrire un test pour une nouvelle forme de cible.
 
 ## Tests
@@ -116,7 +138,7 @@ au SNMP, écrire un test pour une nouvelle forme de cible.
 cargo test
 ```
 
-29 tests unitaires couvrent l'analyse des cibles et des ports, le codage SNMP (une requête
+33 tests unitaires couvrent l'analyse des cibles et des ports, le codage SNMP (une requête
 construite à la main octet par octet sert de référence), la lecture des bases de fabricants,
 le paquet Wake-on-LAN et le cache ARP.
 
@@ -131,7 +153,7 @@ sudo python3 -I outils/faux_equipement_snmp.py &     # écoute sur 127.0.0.1:161
 
 ## État de la validation
 
-- Testé sous Linux : compilation, 29 tests, scan de la boucle locale (port TCP, SNMP, CSV),
+- Testé sous Linux : compilation, 33 tests, scan de la boucle locale (port TCP, SNMP, CSV),
   refus des adresses publiques, envoi Wake-on-LAN vérifié par un récepteur.
 - Code spécifique à Windows (`SendARP`, `NetShareEnum`, affichage UTF-8 de la console) :
   la vérification de types par le compilateur passe, mais il n'a **pas été exécuté** sur Windows.
