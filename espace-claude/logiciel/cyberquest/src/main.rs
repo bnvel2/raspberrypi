@@ -18,10 +18,14 @@ const ERREURS_MAX: u8 = 3;
 // Données persistantes
 // ---------------------------------------------------------------------------
 #[derive(Serialize, Deserialize, Clone, Default)]
+#[serde(default)]
 struct Profil {
-    nom: String,
-    prenom: String,
+    pseudo: String,
+    /// Empreinte SHA-256 du mot de passe (salée avec le pseudo) : le mot de passe n'est jamais stocké en clair.
+    mdp: String,
     classe: u8,
+    /// Note en quarts de point (0..=80) : +1 par bonne réponse, −1 par erreur, en parcours évalué.
+    note_quarts: u32,
     /// Bonnes réponses capitalisées par compétence (0..=10) : 2 par niveau.
     acquis: [u8; NB_DOMAINES],
     sombre: bool,
@@ -32,7 +36,7 @@ struct Profil {
 
 impl Profil {
     fn cle(&self) -> String {
-        format!("{}|{}", self.nom.trim().to_lowercase(), self.prenom.trim().to_lowercase())
+        self.pseudo.trim().to_lowercase()
     }
     fn niveau(&self, d: usize) -> usize {
         (self.acquis[d] / 2) as usize
@@ -43,22 +47,25 @@ impl Profil {
 }
 
 #[derive(Serialize, Deserialize, Clone)]
+#[serde(default)]
 struct Config {
-    /// Pourcentage du maximum de pix qui donne 20/20.
-    seuil: u32,
     code: String,
     aide_pendant_parcours: bool,
 }
 impl Default for Config {
     fn default() -> Self {
-        Config { seuil: 70, code: "CIEL".into(), aide_pendant_parcours: true }
+        Config { code: "CIEL".into(), aide_pendant_parcours: true }
     }
 }
 
-fn note_sur_20(p: &Profil, cfg: &Config) -> f32 {
-    let max = pix_max(p.classe) as f32 * cfg.seuil.clamp(30, 100) as f32 / 100.0;
-    let n = (p.pix() as f32 * 20.0 / max).min(20.0);
-    (n * 2.0).round() / 2.0
+fn note_sur_20(p: &Profil) -> f32 {
+    p.note_quarts.min(80) as f32 / 4.0
+}
+
+fn empreinte(pseudo: &str, mdp: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let h = Sha256::digest(format!("cyberquest:{}:{}", pseudo.trim().to_lowercase(), mdp).as_bytes());
+    h.iter().map(|b| format!("{:02x}", b)).collect()
 }
 
 fn dossier() -> std::path::PathBuf {
@@ -149,6 +156,7 @@ struct Run {
     deja: Vec<String>,
     dernier_dom: usize,
     pix_debut: u32,
+    note_debut: u32,
     fini: bool,
     nb: u32,
     nb_bonnes: u32,
@@ -174,8 +182,10 @@ struct App {
     rng: Rng,
     cfg: Config,
     // formulaire
-    f_nom: String,
-    f_prenom: String,
+    f_pseudo: String,
+    f_mdp: String,
+    f_mdp2: String,
+    c_mdp: String,
     f_classe: u8,
     recherche: String,
     // cours
@@ -214,8 +224,10 @@ impl App {
             run: None,
             rng: Rng::new(),
             cfg: lire_config(),
-            f_nom: String::new(),
-            f_prenom: String::new(),
+            f_pseudo: String::new(),
+            f_mdp: String::new(),
+            f_mdp2: String::new(),
+            c_mdp: String::new(),
             f_classe: 0,
             recherche: String::new(),
             chap: 0,
@@ -264,6 +276,7 @@ impl App {
             deja: vec![],
             dernier_dom: usize::MAX,
             pix_debut: e.pix(),
+            note_debut: e.note_quarts,
             fini: false,
             nb: 0,
             nb_bonnes: 0,
@@ -327,6 +340,11 @@ impl App {
             }
             e.derniere = date_du_jour();
             if run.mode == Mode::Parcours {
+                if juste {
+                    e.note_quarts = (e.note_quarts + 1).min(80);
+                } else {
+                    e.note_quarts = e.note_quarts.saturating_sub(1);
+                }
                 let et = &mut run.etats[d];
                 if juste {
                     et.bons += 1;
@@ -334,22 +352,22 @@ impl App {
                     let gain = capital.saturating_sub(e.acquis[d]) as u32 * PIX_PAR_BONNE;
                     e.acquis[d] = e.acquis[d].max(capital);
                     if et.bons >= 2 {
-                        run.message = format!("🎉 Niveau « {} » validé en {} ! +{} pix", NIVEAUX[et.niv - 1], DOMAINES_COURT[d], gain);
+                        run.message = format!("+0,25 point • 🎉 Niveau « {} » validé en {} ! +{} pix", NIVEAUX[et.niv - 1], DOMAINES_COURT[d], gain);
                         et.niv += 1;
                         et.bons = 0;
                         et.erreurs = 0;
                     } else if gain > 0 {
-                        run.message = format!("+{} pix — encore une bonne réponse pour valider ce niveau", gain);
+                        run.message = format!("+0,25 point • +{} pix — encore une bonne réponse pour valider ce niveau", gain);
                     } else {
-                        run.message = "Bonne réponse !".into();
+                        run.message = "+0,25 point".into();
                     }
                 } else {
                     et.erreurs += 1;
                     if et.erreurs >= ERREURS_MAX {
                         et.bloque = true;
-                        run.message = format!("Palier atteint en {} pour cette session. Relis l'{} puis réessaie lors d'une prochaine session.", DOMAINES_COURT[d], cours::reference(run.aide.0, run.aide.1));
+                        run.message = format!("−0,25 point • Palier atteint en {} pour cette session. Relis l'{} puis réessaie lors d'une prochaine session.", DOMAINES_COURT[d], cours::reference(run.aide.0, run.aide.1));
                     } else {
-                        run.message = format!("Pas de panique : {} erreur(s) sur {} autorisées à ce niveau.", et.erreurs, ERREURS_MAX);
+                        run.message = format!("−0,25 point • {} erreur(s) sur {} autorisées à ce niveau.", et.erreurs, ERREURS_MAX);
                     }
                 }
             }
@@ -375,16 +393,18 @@ impl App {
                         }
                         self.sauver();
                     }
-                    if self.eleve.is_some() && ui.button("⏏ Changer d'élève").clicked() {
+                    if self.eleve.is_some() && ui.button("⏏ Se déconnecter").clicked() {
                         self.eleve = None;
                         self.run = None;
+                        self.recherche.clear();
+                        self.c_mdp.clear();
                         self.profils = lire_profils();
                         self.ecran = Ecran::Accueil;
                     }
                     if let Some(e) = &self.eleve {
-                        let note = note_sur_20(e, &self.cfg);
+                        let note = note_sur_20(e);
                         ui.label(RichText::new(format!("{} pix • {}/20", e.pix(), note_txt(note))).strong().size(18.0));
-                        ui.label(format!("{} {} ({})", e.prenom, e.nom, CLASSES_COURT[e.classe as usize]));
+                        ui.label(format!("👤 {} ({})", e.pseudo, CLASSES_COURT[e.classe as usize]));
                     }
                 });
             });
@@ -395,36 +415,52 @@ impl App {
     fn accueil(&mut self, ui: &mut egui::Ui) {
         ui.columns(2, |cols| {
             let ui = &mut cols[0];
-            ui.heading("Je reprends ma partie");
-            ui.horizontal(|ui| {
-                ui.label("🔍");
+            ui.heading("🔑 Connexion");
+            ui.label("Je reprends ma partie avec mon pseudo et mon mot de passe.");
+            let mut valider = false;
+            egui::Grid::new("connexion").num_columns(2).spacing([10.0, 10.0]).show(ui, |ui| {
+                ui.label("Pseudo :");
                 ui.text_edit_singleline(&mut self.recherche);
+                ui.end_row();
+                ui.label("Mot de passe :");
+                let r = ui.add(egui::TextEdit::singleline(&mut self.c_mdp).password(true));
+                if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    valider = true;
+                }
+                ui.end_row();
             });
-            let r = self.recherche.to_lowercase();
-            let mut choisi = None;
-            egui::ScrollArea::vertical().id_salt("liste").max_height(460.0).show(ui, |ui| {
-                let mut v: Vec<&Profil> = self.profils.iter().filter(|p| format!("{} {}", p.nom, p.prenom).to_lowercase().contains(&r)).collect();
-                v.sort_by(|a, b| (a.classe, a.nom.to_lowercase()).cmp(&(b.classe, b.nom.to_lowercase())));
-                for p in v {
-                    let t = format!("{} {} — {} — {} pix", p.nom.to_uppercase(), p.prenom, CLASSES_COURT[p.classe as usize], p.pix());
-                    if ui.add_sized([ui.available_width(), 30.0], egui::Button::new(t)).clicked() {
-                        choisi = Some(p.clone());
+            ui.add_space(6.0);
+            if ui.button(RichText::new("➡ Se connecter").size(18.0)).clicked() {
+                valider = true;
+            }
+            if valider {
+                self.profils = lire_profils();
+                let cle = self.recherche.trim().to_lowercase();
+                match self.profils.iter().find(|p| p.cle() == cle) {
+                    Some(p) if p.mdp == empreinte(&p.pseudo, &self.c_mdp) => {
+                        self.eleve = Some(p.clone());
+                        self.c_mdp.clear();
+                        self.info.clear();
+                        self.ecran = Ecran::Menu;
+                    }
+                    _ => {
+                        self.c_mdp.clear();
+                        self.info = "Pseudo ou mot de passe incorrect. Mot de passe oublié ? Demande au professeur de le réinitialiser.".into();
                     }
                 }
-            });
-            if let Some(p) = choisi {
-                self.eleve = Some(p);
-                self.ecran = Ecran::Menu;
             }
 
             let ui = &mut cols[1];
-            ui.heading("Nouvel élève");
+            ui.heading("✚ Première connexion : je crée mon compte");
             egui::Grid::new("nouveau").num_columns(2).spacing([10.0, 10.0]).show(ui, |ui| {
-                ui.label("Nom :");
-                ui.text_edit_singleline(&mut self.f_nom);
+                ui.label("Pseudo :");
+                ui.text_edit_singleline(&mut self.f_pseudo);
                 ui.end_row();
-                ui.label("Prénom :");
-                ui.text_edit_singleline(&mut self.f_prenom);
+                ui.label("Mot de passe :");
+                ui.add(egui::TextEdit::singleline(&mut self.f_mdp).password(true));
+                ui.end_row();
+                ui.label("Confirmation :");
+                ui.add(egui::TextEdit::singleline(&mut self.f_mdp2).password(true));
                 ui.end_row();
                 ui.label("Classe :");
                 ui.horizontal(|ui| {
@@ -434,24 +470,33 @@ impl App {
                 });
                 ui.end_row();
             });
+            ui.label(RichText::new("Mot de passe : au moins 6 caractères. Ne le donne à personne !").small().italics());
             ui.add_space(8.0);
-            let ok = !self.f_nom.trim().is_empty() && !self.f_prenom.trim().is_empty();
-            if ui.add_enabled(ok, egui::Button::new(RichText::new("✚ Créer mon profil").size(18.0))).clicked() {
-                let p = Profil {
-                    nom: self.f_nom.trim().to_string(),
-                    prenom: self.f_prenom.trim().to_string(),
-                    classe: self.f_classe,
-                    derniere: date_du_jour(),
-                    ..Default::default()
-                };
-                if self.profils.iter().any(|x| x.cle() == p.cle()) {
-                    self.info = "Ce profil existe déjà : choisis-le dans la liste.".into();
+            let pseudo = self.f_pseudo.trim().to_string();
+            let ok = pseudo.chars().count() >= 3 && !self.f_mdp.is_empty();
+            if ui.add_enabled(ok, egui::Button::new(RichText::new("✚ Créer mon compte").size(18.0))).clicked() {
+                self.profils = lire_profils();
+                if self.f_mdp.chars().count() < 6 {
+                    self.info = "Le mot de passe doit contenir au moins 6 caractères.".into();
+                } else if self.f_mdp != self.f_mdp2 {
+                    self.info = "Les deux mots de passe ne sont pas identiques.".into();
+                } else if self.profils.iter().any(|x| x.cle() == pseudo.to_lowercase()) {
+                    self.info = "Ce pseudo est déjà pris : choisis-en un autre (ou connecte-toi à gauche).".into();
                 } else {
+                    let p = Profil {
+                        mdp: empreinte(&pseudo, &self.f_mdp),
+                        pseudo,
+                        classe: self.f_classe,
+                        derniere: date_du_jour(),
+                        ..Default::default()
+                    };
                     self.eleve = Some(p);
                     self.sauver();
                     self.profils = lire_profils();
-                    self.f_nom.clear();
-                    self.f_prenom.clear();
+                    self.f_pseudo.clear();
+                    self.f_mdp.clear();
+                    self.f_mdp2.clear();
+                    self.info.clear();
                     self.ecran = Ecran::Menu;
                 }
             }
@@ -474,10 +519,10 @@ impl App {
     fn menu(&mut self, ui: &mut egui::Ui) {
         let e = self.eleve.clone().unwrap();
         ui.add_space(10.0);
-        ui.heading(format!("Bonjour {} !", e.prenom));
+        ui.heading(format!("Bonjour {} !", e.pseudo));
         ui.label(format!(
-            "Classe de {} : {} compétences. Chaque bonne réponse rapporte {} pix (2 bonnes réponses = un niveau validé). Tu as 20/20 dès {} pix.",
-            CLASSES[e.classe as usize], domaines_de(e.classe).len(), PIX_PAR_BONNE, pix_max(e.classe) * self.cfg.seuil / 100
+            "Classe de {} : {} compétences. Dans le parcours évalué, chaque bonne réponse rapporte +0,25 point sur 20, chaque erreur retire 0,25 point. 2 bonnes réponses valident un niveau (+{} pix).",
+            CLASSES[e.classe as usize], domaines_de(e.classe).len(), PIX_PAR_NIVEAU
         ));
         ui.label("Bloqué sur une question ? Le bouton 📖 « Aide x.y » au-dessus de chaque question ouvre directement la bonne page du cours.");
         ui.add_space(14.0);
@@ -540,11 +585,11 @@ impl App {
         if ui.button("⬅ Retour").clicked() {
             self.ecran = Ecran::Menu;
         }
-        ui.heading(format!("Profil de {} {}", e.prenom, e.nom));
+        ui.heading(format!("Profil de {}", e.pseudo));
         ui.label(format!(
-            "{} pix sur {} • Note : {}/20 (20/20 dès {} pix) • {} réponses justes sur {} • dernière activité : {}",
-            e.pix(), pix_max(e.classe), note_txt(note_sur_20(&e, &self.cfg)),
-            (pix_max(e.classe) * self.cfg.seuil / 100), e.bonnes, e.questions, e.derniere
+            "{} pix sur {} • Note : {}/20 • {} réponses justes sur {} • dernière activité : {}",
+            e.pix(), pix_max(e.classe), note_txt(note_sur_20(&e)),
+            e.bonnes, e.questions, e.derniere
         ));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -618,7 +663,9 @@ impl App {
             ui.label(format!("Questions : {}  •  Bonnes réponses : {}", run.nb, run.nb_bonnes));
             if run.mode == Mode::Parcours {
                 if let Some(e) = &self.eleve {
-                    ui.label(RichText::new(format!("Pix gagnés dans cette session : +{}", e.pix().saturating_sub(run.pix_debut))).strong().color(Color32::from_rgb(46, 160, 67)));
+                    let ecart = e.note_quarts as i64 - run.note_debut as i64;
+                    let signe = if ecart >= 0 { "+" } else { "−" };
+                    ui.label(RichText::new(format!("Session : {}{} point(s) sur 20 • +{} pix", signe, note_txt(ecart.unsigned_abs() as f32 / 4.0), e.pix().saturating_sub(run.pix_debut))).strong().color(if ecart >= 0 { Color32::from_rgb(46, 160, 67) } else { Color32::from_rgb(210, 50, 50) }));
                 }
             }
         });
@@ -627,7 +674,7 @@ impl App {
         if run.fini {
             let e = self.eleve.clone().unwrap();
             ui.heading("🏁 Session terminée !");
-            ui.label(format!("Tu as gagné {} pix. Total : {} pix — note {}/20.", e.pix().saturating_sub(run.pix_debut), e.pix(), note_txt(note_sur_20(&e, &self.cfg))));
+            ui.label(format!("Pix gagnés : {}. Total : {} pix — note {}/20.", e.pix().saturating_sub(run.pix_debut), e.pix(), note_txt(note_sur_20(&e))));
             ui.label("Relis le cours des compétences bloquées, puis relance un parcours : tu repartiras de ton niveau actuel.");
             self.rosace(ui, &e, 300.0);
             if ui.button("Retour au menu").clicked() {
@@ -859,20 +906,11 @@ impl App {
                 self.profils = lire_profils();
             }
             if ui.button("💾 Exporter en CSV (Excel / LibreOffice)").clicked() {
-                self.info = exporter_csv(&self.profils, &self.cfg);
+                self.info = exporter_csv(&self.profils);
             }
         });
         ui.separator();
-        ui.horizontal(|ui| {
-            ui.label("Pix nécessaires pour 20/20 :");
-            let mut s = self.cfg.seuil;
-            ui.add(egui::Slider::new(&mut s, 40..=100).suffix(" % du maximum"));
-            if s != self.cfg.seuil {
-                self.cfg.seuil = s;
-                ecrire_config(&self.cfg);
-            }
-            ui.label(format!("(2nde : {} pix • 1re : {} pix • Tle : {} pix)", pix_max(0) * s / 100, pix_max(1) * s / 100, pix_max(2) * s / 100));
-        });
+        ui.label("Note sur 20 : +0,25 par bonne réponse et −0,25 par erreur dans le parcours évalué (entre 0 et 20). L'entraînement libre ne compte pas.");
         ui.horizontal(|ui| {
             let mut a = self.cfg.aide_pendant_parcours;
             if ui.checkbox(&mut a, "Afficher le lien vers l'aide avant de répondre, pendant le parcours évalué").changed() {
@@ -884,10 +922,10 @@ impl App {
         ui.separator();
         let mut modifie = false;
         let mut supprimer = None;
+        let mut nouveau_mdp: Option<String> = None;
         egui::ScrollArea::both().show(ui, |ui| {
             egui::Grid::new("prof").striped(true).spacing([12.0, 6.0]).show(ui, |ui| {
-                ui.strong("Nom");
-                ui.strong("Prénom");
+                ui.strong("Pseudo");
                 ui.strong("Classe");
                 for d in 0..NB_DOMAINES {
                     ui.strong(DOMAINES_COURT[d]);
@@ -901,13 +939,11 @@ impl App {
                 let mut idx: Vec<usize> = (0..self.profils.len()).collect();
                 idx.sort_by(|a, b| {
                     let (pa, pb) = (&self.profils[*a], &self.profils[*b]);
-                    (pa.classe, pa.nom.to_lowercase()).cmp(&(pb.classe, pb.nom.to_lowercase()))
+                    (pa.classe, pa.pseudo.to_lowercase()).cmp(&(pb.classe, pb.pseudo.to_lowercase()))
                 });
                 for i in idx {
-                    let cfg = self.cfg.clone();
                     let p = &mut self.profils[i];
-                    ui.label(p.nom.to_uppercase());
-                    ui.label(&p.prenom);
+                    ui.label(RichText::new(&p.pseudo).strong());
                     let mut c = p.classe;
                     egui::ComboBox::from_id_salt(format!("cl{}", i)).width(70.0).selected_text(CLASSES_COURT[c as usize]).show_ui(ui, |ui| {
                         for k in 0..3u8 {
@@ -927,14 +963,21 @@ impl App {
                         }
                     }
                     ui.label(format!("{}", p.pix()));
-                    ui.label(RichText::new(note_txt(note_sur_20(p, &cfg))).strong());
+                    ui.label(RichText::new(note_txt(note_sur_20(p))).strong());
                     ui.label(if p.questions > 0 { format!("{} %", p.bonnes * 100 / p.questions) } else { "—".into() });
                     ui.label(&p.derniere);
                     ui.horizontal(|ui| {
                         if ui.small_button("RAZ").on_hover_text("Remet la progression à zéro").clicked() {
                             p.acquis = [0; NB_DOMAINES];
+                            p.note_quarts = 0;
                             p.questions = 0;
                             p.bonnes = 0;
+                            modifie = true;
+                        }
+                        if ui.small_button("🔑").on_hover_text("Mot de passe oublié : en crée un nouveau").clicked() {
+                            let nouveau = format!("ciel{:04}", Rng::new().range(0, 10_000));
+                            p.mdp = empreinte(&p.pseudo, &nouveau);
+                            nouveau_mdp = Some(format!("Nouveau mot de passe de « {} » : {}  (à lui communiquer)", p.pseudo, nouveau));
                             modifie = true;
                         }
                         if ui.small_button("🗑").on_hover_text("Supprimer ce profil").clicked() {
@@ -945,6 +988,9 @@ impl App {
                 }
             });
         });
+        if let Some(m) = nouveau_mdp {
+            self.info = m;
+        }
         if let Some(i) = supprimer {
             self.profils.remove(i);
             modifie = true;
@@ -966,15 +1012,15 @@ fn col(d: usize) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 
-fn exporter_csv(v: &[Profil], cfg: &Config) -> String {
-    let mut s = String::from("\u{feff}Nom;Prénom;Classe");
+fn exporter_csv(v: &[Profil]) -> String {
+    let mut s = String::from("\u{feff}Pseudo;Classe");
     for d in DOMAINES_COURT {
         s.push(';');
         s.push_str(d);
     }
     s.push_str(";Pix;Note/20;Questions;Bonnes;Dernière activité\n");
     for p in v {
-        s.push_str(&format!("{};{};{}", p.nom, p.prenom, CLASSES_COURT[p.classe as usize]));
+        s.push_str(&format!("{};{}", p.pseudo, CLASSES_COURT[p.classe as usize]));
         let doms = domaines_de(p.classe);
         for d in 0..NB_DOMAINES {
             if doms.contains(&d) {
@@ -983,7 +1029,7 @@ fn exporter_csv(v: &[Profil], cfg: &Config) -> String {
                 s.push_str(";");
             }
         }
-        s.push_str(&format!(";{};{};{};{};{}\n", p.pix(), format!("{:.1}", note_sur_20(p, cfg)).replace('.', ","), p.questions, p.bonnes, p.derniere));
+        s.push_str(&format!(";{};{};{};{};{}\n", p.pix(), format!("{:.1}", note_sur_20(p)).replace('.', ","), p.questions, p.bonnes, p.derniere));
     }
     let chemin = dossier().join("cyberquest_resultats.csv");
     match std::fs::write(&chemin, s) {
