@@ -1,5 +1,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
-//! Cyber Quest – découverte de la cybersécurité (Bac pro CIEL), progression façon PIX.
+//! CyberNAS – découverte de la cybersécurité (Bac pro CIEL), progression façon PIX.
 
 mod cours;
 mod quiz;
@@ -9,8 +9,11 @@ use egui::{Color32, RichText};
 use quiz::*;
 use serde::{Deserialize, Serialize};
 
-const FICHIER_PROFILS: &str = "cyberquest_profils.json";
-const FICHIER_CONFIG: &str = "cyberquest_config.json";
+const DOSSIER_COMPTES: &str = "comptes";
+const ANCIEN_FICHIER_PROFILS: &str = "cyberquest_profils.json";
+const FICHIER_CONFIG: &str = "cybernas_config.json";
+/// Clé secrète du code de contrôle (intégrée au programme, absente des fichiers).
+const CLE_CONTROLE: &str = "CyberNAS-CIEL-7f3a91c2-integrite-des-comptes-2026";
 const PIX_PAR_BONNE: u32 = PIX_PAR_NIVEAU / 2; // chaque bonne réponse capitalisée rapporte 4 pix
 const ERREURS_MAX: u8 = 3;
 
@@ -30,6 +33,11 @@ struct Profil {
     acquis: [u8; NB_DOMAINES],
     sombre: bool,
     questions: u32,
+    /// Code de contrôle : empreinte du contenu + clé secrète. Détecte une modification à la main.
+    controle: String,
+    /// Vrai si le fichier a été modifié en dehors du logiciel (non enregistré).
+    #[serde(skip)]
+    altere: bool,
     bonnes: u32,
     derniere: String,
 }
@@ -75,26 +83,99 @@ fn dossier() -> std::path::PathBuf {
         .unwrap_or_else(|| std::path::PathBuf::from("."))
 }
 
+fn dossier_comptes() -> std::path::PathBuf {
+    dossier().join(DOSSIER_COMPTES)
+}
+
+fn chemin_compte(p: &Profil) -> std::path::PathBuf {
+    dossier_comptes().join(format!("{}.json", p.cle()))
+}
+
+fn calcul_controle(p: &Profil) -> String {
+    use sha2::{Digest, Sha256};
+    let mut copie = p.clone();
+    copie.controle.clear();
+    let json = serde_json::to_string(&copie).unwrap_or_default();
+    let h = Sha256::digest(format!("{}|{}", CLE_CONTROLE, json).as_bytes());
+    h.iter().map(|b| format!("{:02x}", b)).collect()
+}
+
+/// Pseudo accepté : 3 à 20 caractères, lettres sans accent, chiffres, - et _.
+fn pseudo_valide(p: &str) -> bool {
+    let n = p.chars().count();
+    (3..=20).contains(&n) && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+fn lire_un(chemin: &std::path::Path) -> Option<Profil> {
+    let txt = std::fs::read_to_string(chemin).ok()?;
+    let mut p: Profil = serde_json::from_str(&txt).ok()?;
+    p.altere = p.controle != calcul_controle(&p);
+    Some(p)
+}
+
+/// Lit tous les comptes du dossier « comptes » (un fichier par élève).
 fn lire_profils() -> Vec<Profil> {
-    std::fs::read_to_string(dossier().join(FICHIER_PROFILS))
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
-}
-
-fn ecrire_profils(v: &[Profil]) -> Result<(), String> {
-    let s = serde_json::to_string_pretty(v).map_err(|e| e.to_string())?;
-    std::fs::write(dossier().join(FICHIER_PROFILS), s).map_err(|e| e.to_string())
-}
-
-/// Recharge le fichier (autres postes) et remplace / ajoute ce profil.
-fn sauver_profil(p: &Profil) -> Result<(), String> {
-    let mut v = lire_profils();
-    match v.iter_mut().find(|x| x.cle() == p.cle()) {
-        Some(x) => *x = p.clone(),
-        None => v.push(p.clone()),
+    importer_ancien_fichier();
+    let mut v = vec![];
+    if let Ok(rd) = std::fs::read_dir(dossier_comptes()) {
+        for e in rd.flatten() {
+            let ch = e.path();
+            if ch.extension().map(|x| x == "json").unwrap_or(false) {
+                if let Some(p) = lire_un(&ch) {
+                    v.push(p);
+                }
+            }
+        }
     }
-    ecrire_profils(&v)
+    v
+}
+
+fn lire_profil(cle: &str) -> Option<Profil> {
+    importer_ancien_fichier();
+    lire_un(&dossier_comptes().join(format!("{}.json", cle)))
+}
+
+/// Enregistre le compte d'un élève dans son propre fichier (écriture atomique).
+fn sauver_profil(p: &Profil) -> Result<(), String> {
+    std::fs::create_dir_all(dossier_comptes()).map_err(|e| e.to_string())?;
+    let mut p = p.clone();
+    p.altere = false;
+    p.controle = calcul_controle(&p);
+    let json = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;
+    let final_ = chemin_compte(&p);
+    let tmp = dossier_comptes().join(format!(".{}.{}.tmp", p.cle(), Rng::new().range(0, 1_000_000)));
+    std::fs::write(&tmp, json).map_err(|e| e.to_string())?;
+    if std::fs::rename(&tmp, &final_).is_err() {
+        // Certains partages réseau refusent de remplacer un fichier existant par renommage.
+        let _ = std::fs::remove_file(&final_);
+        std::fs::rename(&tmp, &final_).map_err(|e| {
+            let _ = std::fs::remove_file(&tmp);
+            e.to_string()
+        })?;
+    }
+    Ok(())
+}
+
+fn supprimer_profil(p: &Profil) -> Result<(), String> {
+    std::fs::remove_file(chemin_compte(p)).map_err(|e| e.to_string())
+}
+
+/// Reprend les comptes de l'ancien fichier unique (Cyber Quest) s'il existe.
+fn importer_ancien_fichier() {
+    let ancien = dossier().join(ANCIEN_FICHIER_PROFILS);
+    if !ancien.exists() {
+        return;
+    }
+    let v: Vec<Profil> = std::fs::read_to_string(&ancien).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    let mut ok = true;
+    for p in v.iter().filter(|p| pseudo_valide(&p.pseudo)) {
+        if !chemin_compte(p).exists() && sauver_profil(p).is_err() {
+            ok = false;
+        }
+    }
+    if ok {
+        let _ = std::fs::rename(&ancien, dossier().join("cyberquest_profils.importe.json"));
+    }
 }
 
 fn lire_config() -> Config {
@@ -381,7 +462,7 @@ impl App {
         egui::Panel::top("haut").show(ui, |ui| {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new("🛡 Cyber Quest").size(24.0).strong().color(Color32::from_rgb(30, 140, 220)));
+                ui.label(RichText::new("🛡 CyberNAS").size(24.0).strong().color(Color32::from_rgb(30, 140, 220)));
                 ui.label(RichText::new("Cybersécurité – Bac pro CIEL").italics());
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let sombre = self.sombre();
@@ -434,9 +515,13 @@ impl App {
                 valider = true;
             }
             if valider {
-                self.profils = lire_profils();
                 let cle = self.recherche.trim().to_lowercase();
-                match self.profils.iter().find(|p| p.cle() == cle) {
+                let trouve = if pseudo_valide(&cle) { lire_profil(&cle) } else { None };
+                match trouve.as_ref() {
+                    Some(p) if p.mdp == empreinte(&p.pseudo, &self.c_mdp) && p.altere => {
+                        self.c_mdp.clear();
+                        self.info = "⚠ Ton compte a été modifié en dehors du logiciel. Il est bloqué : va voir le professeur.".into();
+                    }
                     Some(p) if p.mdp == empreinte(&p.pseudo, &self.c_mdp) => {
                         self.eleve = Some(p.clone());
                         self.c_mdp.clear();
@@ -470,17 +555,18 @@ impl App {
                 });
                 ui.end_row();
             });
-            ui.label(RichText::new("Mot de passe : au moins 6 caractères. Ne le donne à personne !").small().italics());
+            ui.label(RichText::new("Pseudo : lettres sans accent, chiffres, - ou _. Mot de passe : au moins 6 caractères. Ne le donne à personne !").small().italics());
             ui.add_space(8.0);
             let pseudo = self.f_pseudo.trim().to_string();
-            let ok = pseudo.chars().count() >= 3 && !self.f_mdp.is_empty();
+            let ok = !pseudo.is_empty() && !self.f_mdp.is_empty();
             if ui.add_enabled(ok, egui::Button::new(RichText::new("✚ Créer mon compte").size(18.0))).clicked() {
-                self.profils = lire_profils();
-                if self.f_mdp.chars().count() < 6 {
+                if !pseudo_valide(&pseudo) {
+                    self.info = "Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _ (pas d'espace).".into();
+                } else if self.f_mdp.chars().count() < 6 {
                     self.info = "Le mot de passe doit contenir au moins 6 caractères.".into();
                 } else if self.f_mdp != self.f_mdp2 {
                     self.info = "Les deux mots de passe ne sont pas identiques.".into();
-                } else if self.profils.iter().any(|x| x.cle() == pseudo.to_lowercase()) {
+                } else if lire_profil(&pseudo.to_lowercase()).is_some() {
                     self.info = "Ce pseudo est déjà pris : choisis-en un autre (ou connecte-toi à gauche).".into();
                 } else {
                     let p = Profil {
@@ -918,9 +1004,13 @@ impl App {
                 ecrire_config(&self.cfg);
             }
         });
-        ui.label(format!("Fichier des profils : {}", dossier().join(FICHIER_PROFILS).display()));
+        ui.label(format!("Dossier des comptes (un fichier par élève) : {}", dossier_comptes().display()));
+        let nb_alt = self.profils.iter().filter(|p| p.altere).count();
+        if nb_alt > 0 {
+            ui.label(RichText::new(format!("⚠ {} compte(s) modifié(s) en dehors du logiciel (en rouge) : l'élève ne peut plus se connecter. « ✔ Accepter » garde le fichier tel quel, « RAZ » remet la progression à zéro.", nb_alt)).strong().color(Color32::from_rgb(210, 50, 50)));
+        }
         ui.separator();
-        let mut modifie = false;
+        let mut modifies: Vec<usize> = vec![];
         let mut supprimer = None;
         let mut nouveau_mdp: Option<String> = None;
         egui::ScrollArea::both().show(ui, |ui| {
@@ -943,7 +1033,12 @@ impl App {
                 });
                 for i in idx {
                     let p = &mut self.profils[i];
-                    ui.label(RichText::new(&p.pseudo).strong());
+                    if p.altere {
+                        ui.label(RichText::new(format!("⚠ {}", p.pseudo)).strong().color(Color32::from_rgb(210, 50, 50)))
+                            .on_hover_text("Fichier modifié en dehors du logiciel (note ou niveaux peut-être falsifiés)");
+                    } else {
+                        ui.label(RichText::new(&p.pseudo).strong());
+                    }
                     let mut c = p.classe;
                     egui::ComboBox::from_id_salt(format!("cl{}", i)).width(70.0).selected_text(CLASSES_COURT[c as usize]).show_ui(ui, |ui| {
                         for k in 0..3u8 {
@@ -952,7 +1047,7 @@ impl App {
                     });
                     if c != p.classe {
                         p.classe = c;
-                        modifie = true;
+                        modifies.push(i);
                     }
                     let doms = domaines_de(p.classe);
                     for d in 0..NB_DOMAINES {
@@ -972,13 +1067,16 @@ impl App {
                             p.note_quarts = 0;
                             p.questions = 0;
                             p.bonnes = 0;
-                            modifie = true;
+                            modifies.push(i);
                         }
                         if ui.small_button("🔑").on_hover_text("Mot de passe oublié : en crée un nouveau").clicked() {
                             let nouveau = format!("ciel{:04}", Rng::new().range(0, 10_000));
                             p.mdp = empreinte(&p.pseudo, &nouveau);
                             nouveau_mdp = Some(format!("Nouveau mot de passe de « {} » : {}  (à lui communiquer)", p.pseudo, nouveau));
-                            modifie = true;
+                            modifies.push(i);
+                        }
+                        if p.altere && ui.small_button("✔ Accepter").on_hover_text("Garder ce fichier tel quel et débloquer l'élève").clicked() {
+                            modifies.push(i);
                         }
                         if ui.small_button("🗑").on_hover_text("Supprimer ce profil").clicked() {
                             supprimer = Some(i);
@@ -991,20 +1089,31 @@ impl App {
         if let Some(m) = nouveau_mdp {
             self.info = m;
         }
-        if let Some(i) = supprimer {
-            self.profils.remove(i);
-            modifie = true;
-        }
-        if modifie {
-            if let Err(e) = ecrire_profils(&self.profils) {
+        for i in modifies {
+            if let Err(e) = sauver_profil(&self.profils[i]) {
                 self.info = format!("Erreur d'enregistrement : {}", e);
             }
+            self.profils[i].altere = false;
+        }
+        if let Some(i) = supprimer {
+            if let Err(e) = supprimer_profil(&self.profils[i]) {
+                self.info = format!("Suppression impossible : {}", e);
+            }
+            self.profils.remove(i);
         }
     }
 }
 
+/// Affiche 0 ; 0,25 ; 0,5 ; 0,75 ; 1 … (quarts de point exacts, virgule française).
 fn note_txt(n: f32) -> String {
-    format!("{:.1}", n).replace('.', ",")
+    let t = if n.fract() == 0.0 {
+        format!("{:.0}", n)
+    } else if (n * 2.0).fract() == 0.0 {
+        format!("{:.1}", n)
+    } else {
+        format!("{:.2}", n)
+    };
+    t.replace('.', ",")
 }
 
 fn col(d: usize) -> Color32 {
@@ -1029,9 +1138,9 @@ fn exporter_csv(v: &[Profil]) -> String {
                 s.push_str(";");
             }
         }
-        s.push_str(&format!(";{};{};{};{};{}\n", p.pix(), format!("{:.1}", note_sur_20(p)).replace('.', ","), p.questions, p.bonnes, p.derniere));
+        s.push_str(&format!(";{};{};{};{};{}\n", p.pix(), note_txt(note_sur_20(p)), p.questions, p.bonnes, p.derniere));
     }
-    let chemin = dossier().join("cyberquest_resultats.csv");
+    let chemin = dossier().join("cybernas_resultats.csv");
     match std::fs::write(&chemin, s) {
         Ok(_) => format!("Résultats exportés : {}", chemin.display()),
         Err(e) => format!("Export impossible : {}", e),
@@ -1154,7 +1263,7 @@ impl eframe::App for App {
 // Lancement avec repli OpenGL
 // ---------------------------------------------------------------------------
 fn journal_chemin() -> std::path::PathBuf {
-    dossier().join("cyberquest_erreur.txt")
+    dossier().join("cybernas_erreur.txt")
 }
 
 fn journal(msg: &str) {
@@ -1171,7 +1280,7 @@ fn boite_message(texte: &str) {
         fn MessageBoxW(h: *mut core::ffi::c_void, t: *const u16, c: *const u16, u: u32) -> i32;
     }
     let t: Vec<u16> = texte.encode_utf16().chain([0]).collect();
-    let c: Vec<u16> = "Cyber Quest".encode_utf16().chain([0]).collect();
+    let c: Vec<u16> = "CyberNAS".encode_utf16().chain([0]).collect();
     unsafe {
         MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), 0x10);
     }
@@ -1185,13 +1294,13 @@ fn boite_message(texte: &str) {
 fn lancer(renderer: eframe::Renderer) -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("Cyber Quest – Cybersécurité (Bac pro CIEL)")
+            .with_title("CyberNAS – Cybersécurité (Bac pro CIEL)")
             .with_inner_size([1280.0, 820.0])
             .with_min_inner_size([1000.0, 650.0]),
         renderer,
         ..Default::default()
     };
-    eframe::run_native("Cyber Quest", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
+    eframe::run_native("CyberNAS", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
 
 fn main() {
@@ -1224,7 +1333,7 @@ fn main() {
         }
     }
     boite_message(&format!(
-        "Cyber Quest n'a pas pu démarrer : aucun moteur graphique compatible (DirectX 12, Vulkan ou OpenGL).\n\nDétail : {}\n\nUn rapport a été écrit dans :\n{}",
+        "CyberNAS n'a pas pu démarrer : aucun moteur graphique compatible (DirectX 12, Vulkan ou OpenGL).\n\nDétail : {}\n\nUn rapport a été écrit dans :\n{}",
         erreur,
         journal_chemin().display()
     ));
@@ -1260,5 +1369,21 @@ mod tests_aide {
         }
         println!("total {}", total);
         assert!(manques.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod tests_comptes {
+    use super::*;
+    #[test]
+    fn controle_detecte_une_modification() {
+        let mut p = Profil { pseudo: "lina59".into(), mdp: empreinte("lina59", "secret12"), note_quarts: 10, ..Default::default() };
+        p.controle = calcul_controle(&p);
+        let json = serde_json::to_string(&p).unwrap();
+        let mut relu: Profil = serde_json::from_str(&json).unwrap();
+        assert_eq!(relu.controle, calcul_controle(&relu));
+        relu.note_quarts = 80; // l'élève se met 20/20
+        assert_ne!(relu.controle, calcul_controle(&relu));
+        assert!(pseudo_valide("lina_59") && !pseudo_valide("li") && !pseudo_valide("../x") && !pseudo_valide("élève"));
     }
 }
