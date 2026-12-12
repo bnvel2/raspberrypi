@@ -66,6 +66,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
 <section id="p-log" hidden>
   <h2>Logiciels Windows</h2>
   <div class="grid">
+    <a class="card dl" href="logiciel/CyberQuest-windows.zip" download><b>Cyber Quest — jeu de cybersécurité façon PIX, bac pro CIEL (Windows, .zip)</b><span>CyberQuest-windows.zip · 5,8 Mo · cyberquest.exe + LISEZ-MOI · Windows 10/11 64 bits · sans installation</span></a>
+    <a class="card dl" href="logiciel/cyberquest.exe" download><b>Cyber Quest — fichier .exe direct</b><span>cyberquest.exe · 12 Mo · Windows 10/11 64 bits · sans installation</span></a>
+    <a class="card dl" href="logiciel/CyberQuest-linux.tar.gz" download><b>Cyber Quest — version Linux</b><span>CyberQuest-linux.tar.gz · 6,7 Mo · Linux Mint 22 / Ubuntu 24.04 · lanceur lancer.sh, menu via installer-menu.sh</span></a>
     <a class="card dl" href="logiciel/SimreseauServeurV2.zip" download><b>SimRéseau Serveur V2 — avec DHCP, DNS et Web (Windows, .zip)</b><span>SimreseauServeurV2.zip · 6 Mo · à décompresser · conseillé si le navigateur bloque le .exe</span></a>
     <a class="card dl" href="logiciel/SimreseauServeurV2.exe" download><b>SimRéseau Serveur V2 — fichier .exe direct</b><span>SimreseauServeurV2.exe · 12 Mo · Windows 10/11 64 bits · sans installation</span></a>
     <a class="card dl" href="logiciel/SimreseauV4.exe" download><b>SimRéseau V4 — version sans les services (Windows)</b><span>SimreseauV4.exe · 8 Mo · Windows 10/11 64 bits · sans installation · version précédente</span></a>
@@ -82,6 +85,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/deckcraft-0.5.0-windows-x64.msi" download><b>DeckCraft — présentations libres, équivalent de PowerPoint (Windows)</b><span>deckcraft-0.5.0-windows-x64.msi · 59 Mo · Windows 64 bits · installeur · logiciel tiers open source (ArtCraft), jeune version 0.5</span></a>
   </div>
   <p class="note">WordCraft, GridCraft et DeckCraft ne sont pas écrits par Claude pour ce site : ce sont les versions publiées par le projet ArtCraft (github.com/storytold), sous licence MIT ou Apache 2.0. Ils sont expérimentaux : tester sur des copies de documents.</p>
+  <h2>Cyber Quest</h2>
+  <p>Jeu pédagogique pour découvrir les notions de cybersécurité du bac pro CIEL, avec une note qui progresse comme sur PIX. Il couvre 8 compétences de 5 niveaux chacune : hygiène numérique et mots de passe, menaces et attaques, hameçonnage (e-mails, URL), cadre légal et acteurs (RGPD, CNIL, ANSSI), protection des données (DICP, sauvegarde, chiffrement, hachage), services réseau sécurisés, pare-feu et filtrage (avec les ACL Cisco en Terminale) et gestion d’incidents à partir des journaux. Les questions s’adaptent à la classe (2nde, 1re, Tle). Chaque bonne réponse rapporte 4 pix, et le seuil du 20/20 se règle dans l’espace professeur (code CIEL), qui permet aussi d’exporter les résultats en CSV. Au-dessus de chaque question, le bouton « Aide x.y » ouvre directement la bonne section du cours. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/cyberquest">dossier cyberquest</a>.</p>
+  <ol class="steps">
+    <li><b>Windows</b> : décompresser <code>CyberQuest-windows.zip</code> et double-cliquer sur <code>cyberquest.exe</code>. Si la fenêtre ne s’ouvre pas, utiliser « Lancer en mode OpenGL.bat ».</li>
+    <li><b>Linux</b> : extraire <code>CyberQuest-linux.tar.gz</code>, puis lancer <code>lancer.sh</code>. Pour l’ajouter une fois pour toutes au menu Éducation, lancer <code>installer-menu.sh</code>.</li>
+    <li>Les profils sont enregistrés dans <code>cyberquest_profils.json</code>, à côté du programme : le dossier peut être placé sur un partage réseau, il est commun aux postes Windows et Linux.</li>
+  </ol>
   <h2>SimRéseau</h2>
   <p>Réécriture du « Simulateur réseau » v2 de Pierre Loisel (Réseau CERTA), sans le bug de Windows 11 qui posait plusieurs PC ou switchs à la fois. Conception avec stations à une ou plusieurs cartes réseau, routeurs (2 à 4 cartes), hubs, switchs et Internet. Quatre modes : Conception, Ethernet (hub, switch, collisions CSMA/CD, VLAN, trunk 802.1q, spanning tree), IP (ARP, routage, router-on-a-stick avec sous-interfaces 802.1Q, ping, Internet) et Transport (ports TCP/UDP, NAT/PAT, filtrage).</p>
   <ol class="steps">
