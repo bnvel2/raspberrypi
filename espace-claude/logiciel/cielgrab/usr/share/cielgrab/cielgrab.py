@@ -18,13 +18,15 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP_NAME = "CielGrab"
-APP_VERSION = "1.0"
+APP_VERSION = "1.1"
 DATA_DIR = os.path.join(os.path.expanduser("~"), ".local", "share", "cielgrab")
 VENV_DIR = os.path.join(DATA_DIR, "venv")
 VENV_BIN = os.path.join(VENV_DIR, "bin")
 YTDLP = os.path.join(VENV_BIN, "yt-dlp")
 PIP = os.path.join(VENV_BIN, "pip")
 CONF_DIR = os.path.join(os.path.expanduser("~"), ".config", "cielgrab")
+NAV_FILE = os.path.join(CONF_DIR, "navigateur")
+NAVIGATEURS = ["firefox", "chrome", "chromium", "brave", "opera", "aucun"]
 TMP_DIR = os.path.join(os.path.expanduser("~"), ".cache", "cielgrab", "tmp")
 CONF_FILE = os.path.join(CONF_DIR, "config.json")
 
@@ -98,6 +100,24 @@ def move_unique(src, folder):
         n += 1
     shutil.move(src, dst)
     return dst
+
+
+def load_nav():
+    try:
+        with open(NAV_FILE, encoding="utf-8") as f:
+            v = f.read().strip()
+            return v if v in NAVIGATEURS else "firefox"
+    except Exception:
+        return "firefox"
+
+
+def save_nav(v):
+    try:
+        os.makedirs(CONF_DIR, exist_ok=True)
+        with open(NAV_FILE, "w", encoding="utf-8") as f:
+            f.write(v + "\n")
+    except Exception:
+        pass
 
 
 def engine_env():
@@ -186,6 +206,15 @@ class App:
         self.playlist_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(f2, text="Télécharger toute la playlist si le lien en contient une",
                         variable=self.playlist_var).grid(row=0, column=2, sticky="e")
+
+        ttk.Label(f2, text="Connexion :").grid(row=2, column=0, sticky="w", pady=(8, 0))
+        self.nav_var = tk.StringVar(value=load_nav())
+        nf = ttk.Frame(f2)
+        nf.grid(row=2, column=1, columnspan=2, sticky="w", padx=6, pady=(8, 0))
+        nb = ttk.Combobox(nf, textvariable=self.nav_var, values=NAVIGATEURS, state="readonly", width=12)
+        nb.pack(side="left")
+        nb.bind("<<ComboboxSelected>>", lambda e: save_nav(self.nav_var.get()))
+        ttk.Label(nf, text="  navigateur où vous êtes connecté à YouTube", foreground="#666").pack(side="left")
 
         ttk.Label(f2, text="Dossier :").grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.folder_var = tk.StringVar(value=self.conf["folder"])
@@ -338,7 +367,7 @@ class App:
         fmt = self.fmt_var.get()
         iid = self.tree.insert("", "end", values=(url, fmt, "0 %", "En attente"))
         job = {"id": iid, "url": url, "fmt": fmt, "folder": folder,
-               "playlist": self.playlist_var.get(), "state": "wait"}
+               "playlist": self.playlist_var.get(), "nav": self.nav_var.get(), "state": "wait"}
         with self.jobs_lock:
             self.jobs.append(job)
         self.url_var.set("")
@@ -375,6 +404,9 @@ class App:
                "--print", "before_dl:TITLE|%(title)s",
                "--print", "after_move:FILE|%(filepath)s",
                "--no-simulate"]
+        nav = job.get("nav", "aucun")
+        if nav and nav != "aucun":
+            cmd += ["--cookies-from-browser", nav]
         cmd += [] if job["playlist"] else ["--no-playlist"]
         cmd += FORMATS[job["fmt"]]
         cmd += ["--", job["url"]]
@@ -435,7 +467,10 @@ class App:
             hint = ""
             joined = " ".join(errors)
             if "Sign in" in joined or "confirm you" in joined:
-                hint = " (vidéo protégée ou YouTube demande une connexion)"
+                hint = (" : YouTube demande une connexion. Choisissez dans « Connexion » le navigateur "
+                        "où vous êtes connecté à YouTube, ou réessayez plus tard")
+            elif "cookie" in joined.lower() and "browser" in joined.lower():
+                hint = " : cookies du navigateur illisibles — choisissez un autre navigateur dans « Connexion »"
             elif "Unsupported URL" in joined:
                 hint = " (lien non reconnu)"
             else:

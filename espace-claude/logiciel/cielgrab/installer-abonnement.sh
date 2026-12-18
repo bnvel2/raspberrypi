@@ -64,10 +64,12 @@ if [ ! -x "$YTDLP" ]; then
     "$VENV/bin/pip" install -q --upgrade --disable-pip-version-check "yt-dlp[default]" deno
 fi
 export PATH="$VENV/bin:$PATH"
+mkdir -p "$CONF_DIR"; [ -f "$CONF_DIR/navigateur" ] || echo firefox > "$CONF_DIR/navigateur"
+NAV=$(cat "$CONF_DIR/navigateur"); COOK=(); [ -n "$NAV" ] && [ "$NAV" != "aucun" ] && COOK=(--cookies-from-browser "$NAV")
 
 echo "Lecture de la chaîne…"
 ERR=$(mktemp)
-NOM=$("$YTDLP" --ignore-config --flat-playlist --playlist-items 1 \
+NOM=$("$YTDLP" --ignore-config "${COOK[@]}" --flat-playlist --playlist-items 1 \
       --print "%(playlist_channel,playlist_uploader,channel,uploader,playlist_title)s" "$URL" 2>"$ERR" | head -n1)
 if [ -z "$NOM" ]; then
     rouge "Impossible de lire cette chaîne. Message du moteur :"
@@ -85,6 +87,7 @@ NOM_DOSSIER=$(printf '%s' "$NOM" | tr '/' '-')
 DOSSIER="${2:-$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Vidéos")/$NOM_DOSSIER}"
 mkdir -p "$DOSSIER" "$CONF_DIR"
 touch "$ARCHIVE" "$LISTE"
+[ -f "$CONF_DIR/navigateur" ] || echo firefox > "$CONF_DIR/navigateur"
 
 # ---------------------------------------------------------------- liste
 if grep -qF "$URL|" "$LISTE"; then
@@ -97,7 +100,7 @@ echo "$URL|$DOSSIER|$NOM" >> "$LISTE"
 # Les vidéos déjà en ligne sont notées comme « vues » : seules les
 # NOUVELLES vidéos seront téléchargées.
 echo "Repérage des vidéos déjà publiées (elles ne seront pas téléchargées)…"
-"$YTDLP" --ignore-config --flat-playlist --print "youtube %(id)s" "$URL" 2>/dev/null >> "$ARCHIVE" || true
+"$YTDLP" --ignore-config "${COOK[@]}" --flat-playlist --print "youtube %(id)s" "$URL" 2>/dev/null >> "$ARCHIVE" || true
 sort -u "$ARCHIVE" -o "$ARCHIVE"
 
 # ---------------------------------------------------------------- script de relève
@@ -120,12 +123,14 @@ if [ ! -f "$STAMP" ] || [ -n "$(find "$STAMP" -mtime +6 2>/dev/null)" ]; then
     "$VENV/bin/pip" install -q --upgrade --disable-pip-version-check "yt-dlp[default]" deno >/dev/null 2>&1 && touch "$STAMP"
 fi
 
+NAV=$(cat "$HOME/.config/cielgrab/navigateur" 2>/dev/null || echo firefox)
+COOK=(); [ -n "$NAV" ] && [ "$NAV" != "aucun" ] && COOK=(--cookies-from-browser "$NAV")
 echo "=== $(date '+%d/%m/%Y %H:%M') ===" >> "$JOURNAL"
 while IFS='|' read -r URL DOSSIER NOM; do
     [ -z "$URL" ] && continue
     mkdir -p "$DOSSIER"
     TMP="$HOME/.cache/cielgrab/abonnements"; mkdir -p "$TMP"
-    yt-dlp --ignore-config --no-colors --newline \
+    yt-dlp --ignore-config "${COOK[@]}" --no-colors --newline \
         --download-archive "$ARCHIVE" --break-on-existing \
         --playlist-end 15 --match-filter "!is_live & live_status!=is_upcoming" \
         -f "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b" \

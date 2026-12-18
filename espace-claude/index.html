@@ -74,7 +74,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/SimreseauV4.exe" download><b>SimRéseau V4 — version sans les services (Windows)</b><span>SimreseauV4.exe · 8 Mo · Windows 10/11 64 bits · sans installation · version précédente</span></a>
     <a class="card dl" href="logiciel/bastion-windows.zip" download><b>Bastion — pare-feu personnel (Windows)</b><span>bastion-windows.zip · 0,1 Mo · Python 3 requis · lanceur lancer_windows.bat · droits administrateur</span></a>
     <a class="card dl" href="logiciel/bastion-linux.zip" download><b>Bastion — pare-feu personnel (Linux)</b><span>bastion-linux.zip · 0,1 Mo · Python 3 + nftables · lanceur lancer_linux.sh · sudo</span></a>
-    <a class="card dl" href="logiciel/cielgrab_1.0_all.deb" download><b>CielGrab — téléchargeur de vidéos YouTube façon ClipGrab (Linux)</b><span>cielgrab_1.0_all.deb · 0,02 Mo · Linux Mint 22 / Ubuntu 24.04 · paquet .deb avec entrée de menu · MP4 ou MP3</span></a>
+    <a class="card dl" href="logiciel/cielgrab_1.1_all.deb" download><b>CielGrab — téléchargeur de vidéos YouTube façon ClipGrab (Linux)</b><span>cielgrab_1.1_all.deb · 0,02 Mo · Linux Mint 22 / Ubuntu 24.04 · paquet .deb avec entrée de menu · MP4 ou MP3</span></a>
     <a class="card dl" href="logiciel/cielgrab-abonnement.sh" download><b>CielGrab — abonnement automatique à une chaîne YouTube (Linux)</b><span>cielgrab-abonnement.sh · 7 Ko · script bash · télécharge toutes les heures les nouvelles vidéos d’une chaîne · nécessite CielGrab</span></a>
     <a class="card dl" href="logiciel/sd-rescue.zip" download><b>SD Rescue — effacement, test et formatage de cartes SD (Windows)</b><span>sd-rescue.zip · 0,02 Mo · Windows 10/11 · PowerShell intégré · lanceur Lancer-SDRescue.bat · droits administrateur</span></a>
     <a class="card dl" href="logiciel/protolabv4.zip" download><b>ProtoLab v4 — électronique + Arduino Uno / Nano / ESP32 (Windows)</b><span>protolabv4.zip · 2,7 Mo · Windows 10 / 11 · protolabv4.exe autonome, sans installation</span></a>
@@ -123,10 +123,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
   <h2>CielGrab</h2>
   <p>Équivalent de ClipGrab pour Linux : on colle le lien donné par YouTube (bouton « Partager »), on choisit le format (vidéo MP4 en meilleure qualité, 1080p, 720p ou 480p, ou audio MP3 / M4A) et le dossier d’enregistrement, puis « Télécharger ». Plusieurs liens peuvent s’enchaîner, une playlist entière peut être téléchargée, et un fichier existant n’est jamais écrasé. Le moteur yt-dlp s’installe tout seul au premier lancement et se met à jour par un bouton. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/cielgrab">dossier cielgrab</a>.</p>
   <ol class="steps">
-    <li>Cliquer sur la carte « CielGrab » ci-dessus, puis double-cliquer sur <code>cielgrab_1.0_all.deb</code> et choisir « Installer le paquet » (ou <code>sudo apt install ./cielgrab_1.0_all.deb</code>).</li>
+    <li>Cliquer sur la carte « CielGrab » ci-dessus, puis double-cliquer sur <code>cielgrab_1.1_all.deb</code> et choisir « Installer le paquet » (ou <code>sudo apt install ./cielgrab_1.1_all.deb</code>).</li>
     <li>Lancer CielGrab depuis le menu (Son et vidéo). Au premier démarrage, il installe son moteur (1 à 2 minutes, connexion Internet nécessaire).</li>
     <li>Si un téléchargement échoue un jour, cliquer sur « Mettre à jour le moteur » : YouTube change souvent son fonctionnement.</li>
   </ol>
+  <p class="note">Si YouTube répond « Sign in to confirm you’re not a bot », choisir dans « Connexion » le navigateur où l’on est connecté à YouTube (Firefox par défaut). Le réglage est partagé avec l’abonnement automatique et le téléchargeur de chaîne (fichier <code>~/.config/cielgrab/navigateur</code>).</p>
+  <h3>Les N dernières vidéos d’une chaîne</h3>
+  <p>Installer une fois <code>installer-telechargeur-chaine.sh</code> (dossier cielgrab du dépôt), puis ouvrir <code>page-chaine.html</code> : coller le lien de la chaîne, choisir le nombre de vidéos et cliquer sur « Télécharger ». Les vidéos vont dans <code>~/Vidéos/&lt;nom de la chaîne&gt;</code>. En terminal : <code>cielgrab-chaine "https://www.youtube.com/@chaine" 6</code>.</p>
   <h3>Abonnement automatique à une chaîne</h3>
   <p>Le script <code>cielgrab-abonnement.sh</code> surveille une chaîne YouTube : toutes les heures (et 5 minutes après le démarrage du PC), les nouvelles vidéos sont téléchargées en MP4 (1080p max) dans <code>~/Vidéos/&lt;nom de la chaîne&gt;</code>, avec la date de publication en début de nom, et une notification s’affiche. Les vidéos déjà en ligne au moment de l’abonnement ne sont pas téléchargées. Le PC doit être allumé, session ouverte.</p>
   <ol class="steps">

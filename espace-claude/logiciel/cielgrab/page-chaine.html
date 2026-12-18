@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CielGrab – chaîne YouTube</title>
+<meta name="claude:search" content="Page CielGrab pour télécharger les dernières vidéos d'une chaîne YouTube sur un PC Linux. On colle le lien de la chaîne, on choisit le nombre de vidéos et on clique sur Télécharger, ou on copie la commande à taper dans le terminal. Interface rouge et blanche façon lecteur vidéo, avec un compteur de vidéos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ee,#141212);--card:light-dark(#ffffff,#201d1d);--ink:light-dark(#171414,#f3efec);--mute:light-dark(#6b6461,#a9a19d);--red:#e1251b;--red2:light-dark(#b81b13,#ff4d42);--line:light-dark(#e3ddd9,#383231)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+button,input,a.btn{font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 20px 26px}
+header .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:16px}
+header svg{flex:none}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+header p{margin:4px 0 0;opacity:.92}
+</style>
+<header><div class="in">
+  <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="8" width="60" height="48" rx="14" fill="#fff"/><path d="M26 18v18l15-9z" fill="#e1251b"/><path d="M31 38h4v6h5l-7 8-7-8h5z" fill="#e1251b"/></svg>
+  <div><h1>CielGrab – chaîne</h1><p>Les dernières vidéos d’une chaîne YouTube, rangées dans ~/Vidéos/&lt;nom de la chaîne&gt;</p></div>
+</div></header>
+
+<style>
+main{max-width:1000px;margin:auto;padding:22px 16px 40px;display:grid;gap:20px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:18px}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=url]{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=url]:focus{border-color:var(--red);outline:none}
+.hint{color:var(--mute);font-size:14px;margin-top:6px}
+.err{color:var(--red2);font-size:14px;font-weight:600;min-height:1.2em;margin-top:6px}
+.count{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;font-weight:600;cursor:pointer}
+.count input{width:90px;height:48px;text-align:center;font-size:22px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:14px;background:var(--red);color:#fff;text-decoration:none;font-size:20px;font-weight:700;border:0;cursor:pointer}
+.go[aria-disabled=true]{opacity:.45;pointer-events:none}
+.cmd{background:light-dark(#191515,#0d0b0b);color:#f6f1ee;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start}
+.cmd code{flex:1;color:#ffd9d6;font-size:13.5px}
+.cmd button{flex:none;height:44px;padding:0 14px;border-radius:10px;border:0;background:#fff;color:#171414;font-weight:600;cursor:pointer}
+.dest{font-size:15px;color:var(--mute)}
+.dest b{color:var(--ink)}
+</style>
+<main>
+<section class="tool" aria-label="Téléchargement">
+  <div>
+    <label for="url">1. Lien de la chaîne YouTube</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://www.youtube.com/@Enchrist-tv" autocomplete="off" spellcheck="false">
+    <div class="hint">Sur YouTube, clique sur le nom de la chaîne sous une vidéo, puis copie l’adresse.</div>
+    <div class="err" id="err"></div>
+  </div>
+  <div>
+    <label for="n">2. Nombre de vidéos, en commençant par la dernière</label>
+    <div class="count">
+      <button type="button" id="moins" aria-label="Une vidéo de moins">−</button>
+      <input id="n" type="number" min="1" max="200" value="6" inputmode="numeric">
+      <button type="button" id="plus" aria-label="Une vidéo de plus">+</button>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+  <a class="go" id="go" href="#" aria-disabled="true">⬇ 3. Télécharger <span id="golbl"></span></a>
+  <div class="dest" id="dest">Destination : <b>~/Vidéos/&lt;nom de la chaîne&gt;/</b></div>
+  <div>
+    <label>Ou copie cette commande dans le terminal</label>
+    <div class="cmd"><code id="cmd">—</code><button type="button" id="copy">Copier</button></div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.how h2{font-size:19px;margin-bottom:6px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.how code{color:var(--ink)}
+</style>
+<section class="how" aria-label="Mode d’emploi">
+  <div><h2>Une seule fois</h2><p>Installer le récepteur du bouton : <code>bash ~/Bureau/installer-telechargeur-chaine.sh</code>. CielGrab doit avoir été lancé au moins une fois.</p></div>
+  <div><h2>Au clic</h2><p>Le navigateur demande d’ouvrir « CielGrab – chaîne » : accepter (cocher « toujours autoriser »). Un terminal s’ouvre et montre la progression.</p></div>
+  <div><h2>Si le bouton ne réagit pas</h2><p>Certains navigateurs bloquent ce type de lien depuis la page : utiliser « Copier », puis coller la commande dans un terminal.</p></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const url=$('url'),n=$('n'),go=$('go'),cmd=$('cmd'),err=$('err');
+const re=/^https:\/\/(www\.|m\.)?youtube\.com\/(@[A-Za-z0-9._-]+|channel\/[A-Za-z0-9_-]+|c\/[A-Za-z0-9._-]+|user\/[A-Za-z0-9._-]+)(\/(videos|streams|shorts|featured))?\/?$/;
+const presets=[1,3,6,10,20];
+$('chips').innerHTML=presets.map(p=>`<button type="button" data-n="${p}">${p}</button>`).join('');
+
+function clean(u){
+  u=u.trim().replace(/^http:/,'https:');
+  if(/^(www\.|m\.)?youtube\.com\//.test(u)) u='https://'+u;
+  if(/^@[A-Za-z0-9._-]+$/.test(u)) u='https://www.youtube.com/'+u;
+  u=u.split(/[?#]/)[0].replace(/\/featured\/?$/,'');
+  return u;
+}
+function count(){let v=parseInt(n.value,10);if(!(v>=1))v=1;if(v>200)v=200;return v}
+function update(){
+  const raw=url.value.trim(),u=clean(raw),k=count();
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',+b.dataset.n===k));
+  $('golbl').textContent=`${k} vidéo${k>1?'s':''}`;
+  let ok=re.test(u);
+  if(!raw){err.textContent='';}
+  else if(/watch\?|youtu\.be\//.test(raw)){err.textContent='C’est le lien d’une vidéo : il faut celui de la chaîne (clique sur le nom de la chaîne).';ok=false;}
+  else err.textContent=ok?'':'Lien non reconnu : il doit ressembler à https://www.youtube.com/@nom';
+  const handle=(u.match(/\/(@[^/]+)/)||[])[1];
+  $('dest').innerHTML='Destination : <b>~/Vidéos/'+(ok?'&lt;nom de la chaîne'+(handle?' '+handle.replace(/[<>&"']/g,''):'')+'&gt;':'&lt;nom de la chaîne&gt;')+'/</b>';
+  if(ok){
+    go.href='cielgrab://chaine?url='+encodeURIComponent(u)+'&n='+k;
+    go.setAttribute('aria-disabled','false');
+    cmd.textContent=`~/.local/bin/cielgrab-chaine "${u}" ${k}`;
+  }else{
+    go.href='#';go.setAttribute('aria-disabled','true');cmd.textContent='—';
+  }
+  try{localStorage.setItem('cg-url',raw);localStorage.setItem('cg-n',String(k))}catch(e){}
+}
+url.addEventListener('input',update);
+n.addEventListener('input',update);
+n.addEventListener('change',()=>{n.value=count();update()});
+$('moins').addEventListener('click',()=>{n.value=Math.max(1,count()-1);update()});
+$('plus').addEventListener('click',()=>{n.value=Math.min(200,count()+1);update()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){n.value=b.dataset.n;update()}});
+go.addEventListener('click',e=>{if(go.getAttribute('aria-disabled')==='true'){e.preventDefault();url.focus()}});
+$('copy').addEventListener('click',async()=>{
+  if(cmd.textContent==='—'){url.focus();return}
+  try{await navigator.clipboard.writeText(cmd.textContent);$('copy').textContent='Copié ✔'}
+  catch(e){const r=document.createRange();r.selectNodeContents(cmd);const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Ctrl+C'}
+  setTimeout(()=>$('copy').textContent='Copier',1800);
+});
+try{const a=localStorage.getItem('cg-url'),b=localStorage.getItem('cg-n');if(a&&!url.value)url.value=a;if(b)n.value=b}catch(e){}
+update();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
