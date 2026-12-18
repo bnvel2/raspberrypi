@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CielGrab
+GenericName=Téléchargeur de vidéos
+Comment=Télécharger une vidéo YouTube dans le dossier de son choix (façon ClipGrab)
+Exec=cielgrab
+Icon=cielgrab
+Terminal=false
+Categories=AudioVideo;Network;
+Keywords=youtube;video;telecharger;clipgrab;mp3;
