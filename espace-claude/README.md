@@ -1,10 +1,28 @@
 # Espace Claude
 
-Travaux réalisés avec Claude (bac pro CIEL).
+Travaux réalisés avec Claude pour le bac pro CIEL.
 
-- `index.html` : page d’accueil à trois onglets (Simulateur, Logiciel, Home Assistant)
-- `simulateur/` : TP Cisco Packet Tracer, outils et simulateur réseau
-- `logiciel/` : programmes Windows à télécharger (CyberNAS, jeu de cybersécurité façon PIX pour le bac pro CIEL, à installer sur un NAS, dans `CyberNAS-windows.zip`, `CyberNAS.exe` et `CyberNAS-linux.tar.gz`, code dans `logiciel/cybernas/`, SimreseauServeurV2.exe avec services DHCP/DNS/Web, SimreseauV4.exe version précédente, simulateur réseau sans installation, Bastion pare-feu pour Windows et Linux dans `bastion-windows.zip` / `bastion-linux.zip`, code dans `logiciel/bastion-pare-feu/`, SD Rescue (effacement, test et formatage de cartes SD) dans `sd-rescue.zip`, code dans `logiciel/sd-rescue/`, ProtoLab 1.1 (atelier d’électronique façon Fritzing avec autoroutage : plaque d’essai, schéma, PCB, simulation) dans `protolab-windows.zip` (ProtoLab.exe, Windows 10/11) et `protolab-linux.zip`, application et code dans `logiciel/protolab/`, et les installeurs tiers WordCraft, GridCraft et DeckCraft du projet ArtCraft, équivalents libres de Word, Excel et PowerPoint)
-- `home-assistant/` : documentation Home Assistant
+Page d'accueil : `index.html`, à trois onglets (Simulateur, Logiciel, Home Assistant).
+Pour la consulter en ligne : activer GitHub Pages sur la branche `main`, puis ouvrir `/espace-claude/`.
 
-Pour consulter en ligne : activer GitHub Pages sur la branche `main`, puis ouvrir `/espace-claude/`.
+## simulateur/
+
+TP Cisco Packet Tracer (pages web), calculatrice IPv4, calculateur d'énergie et simulateur réseau dans le navigateur.
+Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
+
+## logiciel/
+
+| Logiciel | Téléchargement | Code source |
+|---|---|---|
+| CyberNAS — jeu de cybersécurité façon PIX, à installer sur le NAS | `CyberNAS-windows.zip`, `CyberNAS.exe`, `CyberNAS-linux.tar.gz` | `cybernas/` |
+| SimRéseau Serveur V2 — simulateur réseau avec DHCP, DNS et Web | `SimreseauServeurV2.zip`, `SimreseauServeurV2.exe` | — |
+| ciel-scan v2 — scanner réseau + vulnérabilités des ports ouverts | `ciel-scanv2.zip`, `ciel-scanv2.exe` | `ciel-scan/` |
+| Bastion — pare-feu personnel Windows / Linux | `bastion-windows.zip`, `bastion-linux.zip` | `bastion-pare-feu/` |
+| ProtoLab v4 — atelier d'électronique façon Fritzing + Arduino | `protolabv4.zip` (Windows), `protolabv4-linux.zip` | `protolab/` |
+| SD Rescue — effacement, test et formatage de cartes SD | `sd-rescue.zip` | `sd-rescue/` |
+| CielGrab — téléchargeur de vidéos YouTube (Linux) | `cielgrab_1.1_all.deb`, `cielgrab-abonnement.sh` | `cielgrab/` |
+
+Les anciennes versions (ciel-scan.exe, SimreseauV4.exe) ont été retirées ; elles restent dans l'historique Git.
+
+WordCraft, GridCraft et DeckCraft (projet ArtCraft, logiciels tiers) ne sont plus stockés ici : la page renvoie vers leurs pages officielles
+(github.com/storytold/wordcraft, gridcraft, deckcraft).
