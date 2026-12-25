@@ -6,6 +6,7 @@
 
 mod arp;
 mod cible;
+mod flux;
 mod oui;
 mod ping;
 mod ports;
@@ -71,6 +72,9 @@ struct ArgsScan {
     /// Masque le tableau des vulnérabilités et solutions des ports ouverts
     #[arg(long)]
     sans_vulns: bool,
+    /// Sortie en direct, une ligne JSON par événement (utilisée par l'interface graphique)
+    #[arg(long)]
+    flux: bool,
     /// Autorise l'analyse d'adresses publiques (uniquement avec l'accord écrit du propriétaire)
     #[arg(long)]
     autoriser_public: bool,
@@ -95,7 +99,7 @@ struct Reglages {
 
 struct Hote {
     ip: Ipv4Addr,
-    ping: bool,
+    ping: Option<f32>,
     ports: Vec<u16>,
     nom: Option<String>,
     mac: Option<arp::Mac>,
@@ -106,7 +110,7 @@ struct Hote {
 
 impl Hote {
     fn en_ligne(&self) -> bool {
-        self.ping || !self.ports.is_empty()
+        self.ping.is_some() || !self.ports.is_empty()
     }
 }
 
@@ -114,7 +118,7 @@ fn sonder(ip: Ipv4Addr, cfg: &Reglages) -> Hote {
     let delai = Duration::from_millis(cfg.delai_ms.max(1));
     let mut h = Hote {
         ip,
-        ping: ping::repond_au_ping(ip, cfg.delai_ms),
+        ping: ping::mesurer(ip, cfg.delai_ms),
         ports: ports::ports_ouverts(ip, &cfg.ports, delai),
         nom: None,
         mac: None,
@@ -341,6 +345,9 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
         partages: a.partages,
     };
 
+    if a.flux {
+        flux::debut(ips.len(), &cfg.ports);
+    }
     eprintln!(
         "Analyse de {} adresse(s), {} port(s) par machine, {} machine(s) en parallèle…",
         ips.len(),
@@ -359,12 +366,19 @@ fn commande_scan(a: ArgsScan) -> Result<(), String> {
                     break;
                 }
                 let h = sonder(ips[i], &cfg);
+                if a.flux {
+                    flux::hote(&h);
+                }
                 resultats.lock().unwrap().push(h);
             });
         }
     });
     let mut hotes = resultats.into_inner().unwrap();
     hotes.sort_by_key(|h| h.ip);
+    if a.flux {
+        flux::fin(hotes.iter().filter(|h| h.en_ligne()).count());
+        return Ok(());
+    }
 
     let affiches: Vec<&Hote> = hotes.iter().filter(|h| a.tout || h.en_ligne()).collect();
     println!(
@@ -531,6 +545,7 @@ fn mode_interactif() -> Result<(), String> {
         csv,
         tout: false,
         sans_vulns: false,
+        flux: false,
         autoriser_public: false,
     })
 }

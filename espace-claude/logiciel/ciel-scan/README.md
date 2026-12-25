@@ -1,4 +1,28 @@
-# ciel-scan v2 : scanner réseau pédagogique en Rust
+# ciel-scan : scanner réseau pédagogique en Rust
+
+## Version 3 pour Linux : interface graphique
+
+La version 3 ajoute une interface graphique (`interface/interface.py`, Python 3 et GTK 3) au moteur
+en Rust. Installation avec icône sur le bureau et dans le menu :
+
+```bash
+bash installer-ciel-scan.sh                 # sans sudo
+bash installer-ciel-scan.sh --desinstaller
+```
+
+- réseau de ce PC détecté automatiquement, plage ou adresse libre ;
+- machines affichées en direct : nom, fabricant, MAC, temps de réponse, ports, niveau de risque ;
+- fiche de chaque machine : vulnérabilités possibles et solutions, port par port ;
+- actions : page web, SSH, dossiers partagés, réveil Wake-on-LAN, copie IP ou MAC ;
+- tri, filtre, adresses sans réponse, export CSV.
+
+L'interface lance le moteur avec `--flux`, qui écrit une ligne JSON par machine (`src/flux.rs`).
+La base des fabricants vient de l'IEEE, via le paquet npm `oui-data` (licence BSD-2-Clause).
+
+Pour reconstruire l'installateur : compiler le moteur (`cargo build --release`), puis lancer
+`interface/construire-installateur.sh`.
+
+## Version 2 pour Windows : ligne de commande
 
 La version 2 (`ciel-scanv2.exe`) ajoute le tableau des vulnérabilités et des solutions
 pour chaque port ouvert. L'ancienne version reste disponible sous le nom `ciel-scan.exe`.
@@ -146,7 +170,7 @@ au SNMP, écrire un test pour une nouvelle forme de cible.
 cargo test
 ```
 
-33 tests unitaires couvrent l'analyse des cibles et des ports, le codage SNMP (une requête
+36 tests unitaires couvrent l'analyse des cibles et des ports, le codage SNMP (une requête
 construite à la main octet par octet sert de référence), la lecture des bases de fabricants,
 le paquet Wake-on-LAN et le cache ARP.
 
@@ -161,7 +185,7 @@ sudo python3 -I outils/faux_equipement_snmp.py &     # écoute sur 127.0.0.1:161
 
 ## État de la validation
 
-- Testé sous Linux : compilation, 33 tests, scan de la boucle locale (port TCP, SNMP, CSV),
+- Testé sous Linux : compilation, 36 tests, scan de la boucle locale (port TCP, SNMP, CSV),
   refus des adresses publiques, envoi Wake-on-LAN vérifié par un récepteur.
 - Code spécifique à Windows (`SendARP`, `NetShareEnum`, affichage UTF-8 de la console) :
   la vérification de types par le compilateur passe, mais il n'a **pas été exécuté** sur Windows.

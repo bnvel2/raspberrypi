@@ -8,7 +8,8 @@
 use std::net::Ipv4Addr;
 use std::process::{Command, Stdio};
 
-pub fn repond_au_ping(ip: Ipv4Addr, delai_ms: u64) -> bool {
+/// Temps de réponse en millisecondes, ou `None` si la machine ne répond pas.
+pub fn mesurer(ip: Ipv4Addr, delai_ms: u64) -> Option<f32> {
     let ip_texte = ip.to_string();
     let mut cmd = Command::new("ping");
 
@@ -25,10 +26,25 @@ pub fn repond_au_ping(ip: Ipv4Addr, delai_ms: u64) -> bool {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    match cmd.output() {
-        Ok(sortie) => contient_reponse(&String::from_utf8_lossy(&sortie.stdout)),
-        Err(_) => false,
-    }
+    // LC_ALL=C : la sortie reste lisible par le programme quelle que soit la langue.
+    cmd.env("LC_ALL", "C");
+    let sortie = cmd.output().ok()?;
+    let texte = String::from_utf8_lossy(&sortie.stdout);
+    contient_reponse(&texte).then(|| temps_ms(&texte).unwrap_or(0.0))
+}
+
+/// Lit « time=0.35 ms », « temps=12 ms » ou « temps<1ms ».
+fn temps_ms(texte: &str) -> Option<f32> {
+    let ligne = texte.lines().find(|l| contient_reponse(l))?;
+    let bas = ligne.to_ascii_lowercase();
+    let debut = ["time=", "time<", "temps=", "temps<"]
+        .iter()
+        .find_map(|m| bas.find(m).map(|i| i + m.len()))?;
+    let nombre: String = bas[debut..]
+        .chars()
+        .take_while(|c| c.is_ascii_digit() || *c == '.')
+        .collect();
+    nombre.parse().ok()
 }
 
 fn contient_reponse(texte: &str) -> bool {
@@ -51,6 +67,19 @@ mod tests {
         assert!(contient_reponse(
             "64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.3 ms"
         ));
+    }
+
+    #[test]
+    fn lit_le_temps_de_reponse() {
+        assert_eq!(
+            temps_ms("64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.35 ms"),
+            Some(0.35)
+        );
+        assert_eq!(
+            temps_ms("Réponse de 192.168.1.1 : octets=32 temps<1ms TTL=64"),
+            Some(1.0)
+        );
+        assert_eq!(temps_ms("Request timed out."), None);
     }
 
     #[test]

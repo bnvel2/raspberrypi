@@ -53,11 +53,20 @@ pub fn analyser_ports(spec: &str) -> Result<Vec<u16>, String> {
 
 /// Retourne les ports qui acceptent une connexion TCP.
 pub fn ports_ouverts(ip: Ipv4Addr, ports: &[u16], delai: Duration) -> Vec<u16> {
-    ports
-        .iter()
-        .copied()
-        .filter(|&p| TcpStream::connect_timeout(&SocketAddr::new(ip.into(), p), delai).is_ok())
-        .collect()
+    let ouvert =
+        |p: &u16| TcpStream::connect_timeout(&SocketAddr::new(ip.into(), *p), delai).is_ok();
+    // Jusqu'à 6 connexions à la fois par machine : un hôte muet ne bloque plus l'analyse.
+    let part = ports.len().div_ceil(6).max(1);
+    std::thread::scope(|s| {
+        let taches: Vec<_> = ports
+            .chunks(part)
+            .map(|c| s.spawn(move || c.iter().copied().filter(ouvert).collect::<Vec<u16>>()))
+            .collect();
+        taches
+            .into_iter()
+            .flat_map(|t| t.join().unwrap_or_default())
+            .collect()
+    })
 }
 
 /// Nom usuel du service associé à un port (indicatif : seul le port est testé).
