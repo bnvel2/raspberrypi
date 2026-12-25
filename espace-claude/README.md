@@ -21,6 +21,8 @@ Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
 | ProtoLab v4 — atelier d'électronique façon Fritzing + Arduino | `protolabv4.zip` (Windows), `protolabv4-linux.zip` | `protolab/` |
 | SD Rescue — effacement, test et formatage de cartes SD | `sd-rescue.zip` | `sd-rescue/` |
 | CielGrab — téléchargeur de vidéos YouTube (Linux) | `cielgrab_1.1_all.deb`, `cielgrab-abonnement.sh` | `cielgrab/` |
+| FFmpeg — convertisseur vidéo/audio (logiciel tiers, GPL, build BtbN) | `ffmpeg-win64.zip` | ffmpeg.org |
+| Réduction de vidéos en 720p (script PowerShell, utilise FFmpeg) | `reduire-videos-noel.ps1` | — |
 
 Les anciennes versions (ciel-scan.exe, SimreseauV4.exe) ont été retirées ; elles restent dans l'historique Git.
 
