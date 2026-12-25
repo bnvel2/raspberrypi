@@ -24,7 +24,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
-VERSION = "3.0"
+VERSION = "3.1"
 ICI = os.path.dirname(os.path.realpath(__file__))
 MOTEUR = os.environ.get("CIEL_SCAN_MOTEUR") or os.path.join(ICI, "ciel-scan")
 FABRICANTS = os.path.join(ICI, "fabricants.txt")
@@ -186,6 +186,8 @@ class Fenetre(Gtk.ApplicationWindow):
         boite.pack_start(Gtk.Separator(), False, False, 0)
         boite.pack_start(self.creer_statut(), False, False, 0)
         self.connect("delete-event", self.fermer)
+        self.appliquer_theme()
+        self.connect("style-updated", lambda *_: self.maj_bouton_theme())
         self.maj_etat()
         self.afficher_fiche(None)
         boite.show_all()
@@ -201,14 +203,16 @@ class Fenetre(Gtk.ApplicationWindow):
             return {}
         if not isinstance(d, dict):
             return {}
-        types = {"largeur": int, "hauteur": int, "volet": int, "ports": str, "liste": str}
+        types = {"largeur": int, "hauteur": int, "volet": int, "ports": str, "liste": str,
+                 "theme": str}
         return {k: d[k] for k, t in types.items() if type(d.get(k)) is t}
 
     def fermer(self, *_):
         self.arreter()
         l, h = self.get_size()
         d = {"largeur": l, "hauteur": h, "volet": self.volets.get_position(),
-             "ports": self.choix_ports.get_active_id(), "liste": self.liste_ports.get_text()}
+             "ports": self.choix_ports.get_active_id(), "liste": self.liste_ports.get_text(),
+             "theme": self.actions["theme"].get_state().get_string()}
         try:
             os.makedirs(os.path.dirname(REGLAGES), exist_ok=True)
             with open(REGLAGES, "w", encoding="utf-8") as f:
@@ -237,6 +241,12 @@ class Fenetre(Gtk.ApplicationWindow):
         b.connect("change-state", self.changer_libres)
         self.add_action(b)
         self.actions["libres"] = b
+        theme = self.reglages.get("theme")
+        theme = theme if theme in ("clair", "sombre") else "auto"
+        t = Gio.SimpleAction.new_stateful("theme", GLib.VariantType("s"), GLib.Variant("s", theme))
+        t.connect("change-state", lambda a, v: (a.set_state(v), self.appliquer_theme()))
+        self.add_action(t)
+        self.actions["theme"] = t
         app = self.get_application()
         for nom, touches in [("analyser", ["F5"]), ("arreter", ["Escape"]), ("exporter", ["<Control>e"]),
                              ("quitter", ["<Control>q"]), ("chercher", ["<Control>f"]),
@@ -272,6 +282,8 @@ class Fenetre(Gtk.ApplicationWindow):
         menu("Fichier", [("Analyser", "analyser"), ("Arrêter", "arreter")],
              [("Exporter en CSV…", "exporter")], [("Quitter", "quitter")])
         menu("Affichage", [("Afficher aussi les adresses sans réponse", "libres")],
+             [("Thème automatique (celui du système)", "theme::auto"), ("Mode clair", "theme::clair"),
+              ("Mode sombre", "theme::sombre")],
              [("Rechercher", "chercher")])
         self.modele_machine = self.menu_machine()
         racine.append_submenu("Machine", self.modele_machine)
@@ -317,10 +329,38 @@ class Fenetre(Gtk.ApplicationWindow):
         self.liste_ports.connect("activate", lambda *_: self.analyser())
         b.pack_start(self.liste_ports, False, False, 0)
 
+        self.bouton_theme = Gtk.Button()
+        self.bouton_theme.connect("clicked", lambda *_: self.actions["theme"].change_state(
+            GLib.Variant("s", "clair" if self.est_sombre() else "sombre")))
+        b.pack_end(self.bouton_theme, False, False, 0)
         self.recherche = Gtk.SearchEntry(placeholder_text="Filtrer les résultats", width_chars=22)
         self.recherche.connect("search-changed", lambda *_: self.rafraichir_filtre())
         b.pack_end(self.recherche, False, False, 0)
         return b
+
+    # ---------- mode clair ou sombre ----------
+    def est_sombre(self):
+        """Vrai si le texte de la fenêtre est clair, donc le fond sombre."""
+        c = self.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+        return 0.299 * c.red + 0.587 * c.green + 0.114 * c.blue > 0.5
+
+    def appliquer_theme(self):
+        choix = self.actions["theme"].get_state().get_string()
+        g = Gtk.Settings.get_default()
+        if choix == "auto":
+            g.reset_property("gtk-theme-name")
+            g.reset_property("gtk-application-prefer-dark-theme")
+        else:
+            # Adwaita est inclus dans GTK, en clair et en sombre : le choix marche sur tous les bureaux.
+            g.set_property("gtk-theme-name", "Adwaita")
+            g.set_property("gtk-application-prefer-dark-theme", choix == "sombre")
+        GLib.idle_add(self.maj_bouton_theme)
+
+    def maj_bouton_theme(self):
+        sombre = self.est_sombre()
+        self.bouton_theme.set_label("Mode clair" if sombre else "Mode sombre")
+        self.bouton_theme.set_tooltip_text("Passer en mode clair" if sombre else "Passer en mode sombre")
+        return False
 
     def maj_ports(self):
         self.liste_ports.set_visible(self.choix_ports.get_active_id() == "perso")

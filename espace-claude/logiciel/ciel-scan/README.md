@@ -14,7 +14,8 @@ bash installer-ciel-scan.sh --desinstaller
 - machines affichées en direct : nom, fabricant, MAC, temps de réponse, ports, niveau de risque ;
 - fiche de chaque machine : vulnérabilités possibles et solutions, port par port ;
 - actions : page web, SSH, dossiers partagés, réveil Wake-on-LAN, copie IP ou MAC ;
-- tri, filtre, adresses sans réponse, export CSV.
+- tri, filtre, adresses sans réponse, export CSV ;
+- mode clair, sombre ou automatique (thème du système), mémorisé.
 
 L'interface lance le moteur avec `--flux`, qui écrit une ligne JSON par machine (`src/flux.rs`).
 La base des fabricants vient de l'IEEE, via le paquet npm `oui-data` (licence BSD-2-Clause).
