@@ -1,0 +1,29 @@
+[package]
+name = "coche-ffmpeg"
+version = "1.1.0"
+edition = "2021"
+description = "Coche FFmpeg : interface à cocher pour ffmpeg"
+
+[lib]
+name = "coche"
+path = "src/lib.rs"
+
+[[bin]]
+name = "coche-ffmpeg"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+lzma-rust2 = { version = "0.15", default-features = false, features = ["std", "xz"] }
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow"] }
+rfd = { version = "0.15", default-features = false }
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Diagnostics_Debug", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Security"] }
+
+[profile.release]
+opt-level = 2
+strip = true
+lto = "thin"
+panic = "unwind"

@@ -1,0 +1,2491 @@
+{
+ "categories": [
+  {
+   "nom": "Format et poids",
+   "options": [
+    {
+     "id": "format",
+     "titre": "Convertir la vidéo",
+     "aide": "Sans cette case, le format d'origine est gardé.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "mp4_h264",
+         "MP4 – H.264 (lisible partout)"
+        ],
+        [
+         "mp4_h265",
+         "MP4 – H.265 (deux fois plus léger)"
+        ],
+        [
+         "mp4_av1",
+         "MP4 – AV1 (le plus léger, récent)"
+        ],
+        [
+         "mkv_h264",
+         "MKV – H.264"
+        ],
+        [
+         "mkv_h265",
+         "MKV – H.265"
+        ],
+        [
+         "webm_vp9",
+         "WebM – VP9 (sites web)"
+        ],
+        [
+         "mov_h264",
+         "MOV – H.264 (Apple)"
+        ],
+        [
+         "mov_prores",
+         "MOV – ProRes (montage pro, très lourd)"
+        ],
+        [
+         "avi_h264",
+         "AVI – H.264"
+        ],
+        [
+         "mpg_mpeg2",
+         "MPG – MPEG-2 (vieux lecteurs)"
+        ],
+        [
+         "wmv_wmv2",
+         "WMV – Windows Media"
+        ],
+        [
+         "m4v_h264",
+         "M4V – H.264 (Apple)"
+        ],
+        [
+         "flv_h264",
+         "FLV – H.264"
+        ],
+        [
+         "ts_h264",
+         "TS – H.264 (télévision)"
+        ],
+        [
+         "3gp_h264",
+         "3GP – H.264 (anciens téléphones)"
+        ],
+        [
+         "ogv_theora",
+         "OGV – Theora (logiciel libre)"
+        ],
+        [
+         "mp4_copie",
+         "MP4 sans réencoder (instantané)"
+        ],
+        [
+         "mkv_copie",
+         "MKV sans réencoder (instantané)"
+        ],
+        [
+         "mov_copie",
+         "MOV sans réencoder (instantané)"
+        ]
+       ],
+       "defaut": "mp4_h264"
+      }
+     ],
+     "groupe": "sortie",
+     "filtres": []
+    },
+    {
+     "id": "audio_seul",
+     "titre": "Extraire seulement le son",
+     "aide": "Crée un fichier audio, sans l'image.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "mp3",
+         "MP3"
+        ],
+        [
+         "m4a",
+         "M4A (AAC)"
+        ],
+        [
+         "ogg",
+         "OGG (Vorbis)"
+        ],
+        [
+         "opus",
+         "Opus"
+        ],
+        [
+         "flac",
+         "FLAC (sans perte)"
+        ],
+        [
+         "wav",
+         "WAV (non compressé)"
+        ]
+       ],
+       "defaut": "mp3"
+      }
+     ],
+     "groupe": "sortie",
+     "filtres": []
+    },
+    {
+     "id": "gif",
+     "titre": "Créer un GIF animé",
+     "aide": "Idéal sur un court extrait : pense à couper début et fin.",
+     "champs": [
+      {
+       "cle": "l",
+       "type": "choix",
+       "choix": [
+        [
+         320,
+         "320 px de large"
+        ],
+        [
+         480,
+         "480 px de large"
+        ],
+        [
+         640,
+         "640 px de large"
+        ],
+        [
+         800,
+         "800 px de large"
+        ]
+       ],
+       "defaut": 480
+      },
+      {
+       "cle": "ips",
+       "type": "choix",
+       "choix": [
+        [
+         8,
+         "8 images/s"
+        ],
+        [
+         12,
+         "12 images/s"
+        ],
+        [
+         15,
+         "15 images/s"
+        ],
+        [
+         25,
+         "25 images/s"
+        ]
+       ],
+       "defaut": 12
+      }
+     ],
+     "groupe": "sortie",
+     "filtres": []
+    },
+    {
+     "id": "images",
+     "titre": "Extraire des images",
+     "aide": "Range les images dans un nouveau dossier.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "1",
+         "1 image par seconde"
+        ],
+        [
+         "1/5",
+         "1 image toutes les 5 s"
+        ],
+        [
+         "1/10",
+         "1 image toutes les 10 s"
+        ],
+        [
+         "1/60",
+         "1 image par minute"
+        ],
+        [
+         "tout",
+         "toutes les images"
+        ]
+       ],
+       "defaut": "1/10"
+      },
+      {
+       "cle": "ext",
+       "type": "choix",
+       "choix": [
+        [
+         "jpg",
+         "JPG"
+        ],
+        [
+         "png",
+         "PNG"
+        ]
+       ],
+       "defaut": "jpg"
+      }
+     ],
+     "groupe": "sortie",
+     "filtres": []
+    },
+    {
+     "id": "miniature",
+     "titre": "Capturer une seule image",
+     "aide": "Choisit l'image à l'instant indiqué.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "temps",
+       "defaut": 0
+      },
+      {
+       "cle": "ext",
+       "type": "choix",
+       "choix": [
+        [
+         "jpg",
+         "JPG"
+        ],
+        [
+         "png",
+         "PNG"
+        ]
+       ],
+       "defaut": "jpg"
+      }
+     ],
+     "groupe": "sortie",
+     "filtres": []
+    },
+    {
+     "id": "planche",
+     "titre": "Créer une planche de vignettes",
+     "aide": "Une image qui résume toute la vidéo.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "3x3",
+         "3 × 3"
+        ],
+        [
+         "4x4",
+         "4 × 4"
+        ],
+        [
+         "5x5",
+         "5 × 5"
+        ],
+        [
+         "6x6",
+         "6 × 6"
+        ]
+       ],
+       "defaut": "4x4"
+      }
+     ],
+     "groupe": "sortie",
+     "filtres": []
+    },
+    {
+     "id": "qualite",
+     "titre": "Régler la qualité",
+     "aide": "Plus la qualité est haute, plus le fichier est lourd.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         16,
+         "presque parfaite"
+        ],
+        [
+         20,
+         "haute"
+        ],
+        [
+         23,
+         "normale"
+        ],
+        [
+         27,
+         "légère"
+        ],
+        [
+         32,
+         "très légère"
+        ]
+       ],
+       "defaut": 23
+      }
+     ],
+     "groupe": "poids",
+     "filtres": []
+    },
+    {
+     "id": "taille",
+     "titre": "Limiter le poids du fichier",
+     "aide": "Calcule le débit pour rester sous la limite.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         8,
+         "8 Mo"
+        ],
+        [
+         16,
+         "16 Mo"
+        ],
+        [
+         24,
+         "24 Mo (e-mail)"
+        ],
+        [
+         50,
+         "50 Mo"
+        ],
+        [
+         100,
+         "100 Mo"
+        ],
+        [
+         250,
+         "250 Mo"
+        ],
+        [
+         700,
+         "700 Mo (CD)"
+        ],
+        [
+         4300,
+         "4,3 Go (DVD, clé FAT32)"
+        ]
+       ],
+       "defaut": 24
+      }
+     ],
+     "groupe": "poids",
+     "filtres": []
+    },
+    {
+     "id": "vitesse_enc",
+     "titre": "Régler la vitesse d'encodage",
+     "aide": "Plus c'est lent, plus le fichier est petit à qualité égale.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "ultrafast",
+         "la plus rapide"
+        ],
+        [
+         "veryfast",
+         "rapide"
+        ],
+        [
+         "medium",
+         "normale"
+        ],
+        [
+         "slow",
+         "lente"
+        ],
+        [
+         "veryslow",
+         "très lente"
+        ]
+       ],
+       "defaut": "veryfast"
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "materiel",
+     "titre": "Encoder avec la carte graphique",
+     "aide": "Beaucoup plus rapide, un peu moins fin.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "web",
+     "titre": "Optimiser pour Internet",
+     "aide": "La lecture démarre sans attendre le téléchargement complet (MP4, MOV).",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Assembler, découper",
+   "options": [
+    {
+     "id": "assembler",
+     "titre": "Regrouper tous les fichiers importés en un seul",
+     "aide": "Bout à bout, dans l'ordre de la liste. Les flèches ▲ ▼ changent l'ordre. Tailles et formats peuvent être différents.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "morceaux",
+     "titre": "Découper en morceaux de même durée",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         10,
+         "de 10 secondes"
+        ],
+        [
+         30,
+         "de 30 secondes"
+        ],
+        [
+         60,
+         "de 1 minute"
+        ],
+        [
+         120,
+         "de 2 minutes"
+        ],
+        [
+         300,
+         "de 5 minutes"
+        ],
+        [
+         600,
+         "de 10 minutes"
+        ],
+        [
+         900,
+         "de 15 minutes"
+        ],
+        [
+         1800,
+         "de 30 minutes"
+        ],
+        [
+         3600,
+         "de 1 heure"
+        ]
+       ],
+       "defaut": 300
+      }
+     ],
+     "groupe": "decoupe",
+     "filtres": []
+    },
+    {
+     "id": "parts",
+     "titre": "Découper en parts égales",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         2,
+         "en 2 parts"
+        ],
+        [
+         3,
+         "en 3 parts"
+        ],
+        [
+         4,
+         "en 4 parts"
+        ],
+        [
+         5,
+         "en 5 parts"
+        ],
+        [
+         6,
+         "en 6 parts"
+        ],
+        [
+         8,
+         "en 8 parts"
+        ],
+        [
+         10,
+         "en 10 parts"
+        ]
+       ],
+       "defaut": 2
+      }
+     ],
+     "groupe": "decoupe",
+     "filtres": []
+    },
+    {
+     "id": "instants",
+     "titre": "Découper à des instants précis",
+     "aide": "Écris les instants séparés par un espace. Exemple : 1:30 4:00 donne 3 fichiers.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "texte",
+       "defaut": "",
+       "indice": "1:30 4:00"
+      }
+     ],
+     "groupe": "decoupe",
+     "filtres": []
+    },
+    {
+     "id": "coupe_precise",
+     "titre": "Découper à l'image près",
+     "aide": "Plus long, car l'image est réencodée. Sans cette case, c'est instantané mais la coupe peut se décaler de quelques secondes.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Image",
+   "options": [
+    {
+     "id": "taille_image",
+     "titre": "Redimensionner",
+     "aide": "Les proportions sont conservées.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         2160,
+         "4K (2160p)"
+        ],
+        [
+         1440,
+         "1440p"
+        ],
+        [
+         1080,
+         "Full HD (1080p)"
+        ],
+        [
+         720,
+         "HD (720p)"
+        ],
+        [
+         480,
+         "480p"
+        ],
+        [
+         360,
+         "360p"
+        ],
+        [
+         240,
+         "240p"
+        ]
+       ],
+       "defaut": 720
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "ratio",
+     "titre": "Changer le format d'écran",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "16:9",
+         "16:9 (télé, YouTube)"
+        ],
+        [
+         "9:16",
+         "9:16 (téléphone vertical)"
+        ],
+        [
+         "1:1",
+         "1:1 (carré)"
+        ],
+        [
+         "4:3",
+         "4:3 (ancien écran)"
+        ],
+        [
+         "4:5",
+         "4:5 (portrait)"
+        ],
+        [
+         "21:9",
+         "21:9 (cinéma)"
+        ]
+       ],
+       "defaut": "16:9"
+      },
+      {
+       "cle": "m",
+       "type": "choix",
+       "choix": [
+        [
+         "bandes",
+         "avec bandes noires"
+        ],
+        [
+         "flou",
+         "avec fond flou"
+        ],
+        [
+         "rogner",
+         "en rognant"
+        ]
+       ],
+       "defaut": "bandes"
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "bandes_auto",
+     "titre": "Enlever les bandes noires",
+     "aide": "Détection automatique dans la vidéo.",
+     "champs": [],
+     "groupe": null,
+     "filtres": [
+      "cropdetect"
+     ]
+    },
+    {
+     "id": "rogner",
+     "titre": "Rogner les bords",
+     "aide": "Nombre de pixels à enlever de chaque côté.",
+     "champs": [
+      {
+       "cle": "h",
+       "type": "nombre",
+       "min": 0,
+       "max": 4000,
+       "defaut": 0,
+       "pas": 2,
+       "unite": "haut",
+       "dec": 0
+      },
+      {
+       "cle": "b",
+       "type": "nombre",
+       "min": 0,
+       "max": 4000,
+       "defaut": 0,
+       "pas": 2,
+       "unite": "bas",
+       "dec": 0
+      },
+      {
+       "cle": "g",
+       "type": "nombre",
+       "min": 0,
+       "max": 4000,
+       "defaut": 0,
+       "pas": 2,
+       "unite": "gauche",
+       "dec": 0
+      },
+      {
+       "cle": "d",
+       "type": "nombre",
+       "min": 0,
+       "max": 4000,
+       "defaut": 0,
+       "pas": 2,
+       "unite": "droite",
+       "dec": 0
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "rotation",
+     "titre": "Pivoter",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "droite",
+         "90° vers la droite"
+        ],
+        [
+         "gauche",
+         "90° vers la gauche"
+        ],
+        [
+         "180",
+         "180° (à l'envers)"
+        ]
+       ],
+       "defaut": "droite"
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "miroir_h",
+     "titre": "Miroir gauche ↔ droite",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "miroir_v",
+     "titre": "Miroir haut ↔ bas",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "ips",
+     "titre": "Changer le nombre d'images par seconde",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ],
+        [
+         24,
+         "24 (cinéma)"
+        ],
+        [
+         25,
+         "25 (Europe)"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "defaut": 25
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "fluide",
+     "titre": "Fluidifier le mouvement",
+     "aide": "Invente des images intermédiaires. Très lent.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         50,
+         "50 images/s"
+        ],
+        [
+         60,
+         "60 images/s"
+        ]
+       ],
+       "defaut": 60
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "minterpolate"
+     ]
+    },
+    {
+     "id": "stabiliser",
+     "titre": "Stabiliser une vidéo qui tremble",
+     "aide": "Analyse la vidéo puis la corrige (deux passages).",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         10,
+         "un peu"
+        ],
+        [
+         20,
+         "moyennement"
+        ],
+        [
+         40,
+         "beaucoup"
+        ]
+       ],
+       "defaut": 20
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "debruiter",
+     "titre": "Réduire le grain de l'image",
+     "aide": "Utile pour les vidéos sombres ou anciennes.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         2,
+         "léger"
+        ],
+        [
+         4,
+         "moyen"
+        ],
+        [
+         8,
+         "fort"
+        ]
+       ],
+       "defaut": 4
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "hqdn3d"
+     ]
+    },
+    {
+     "id": "nettete",
+     "titre": "Augmenter la netteté",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         0.5,
+         "un peu"
+        ],
+        [
+         1.0,
+         "moyennement"
+        ],
+        [
+         1.8,
+         "beaucoup"
+        ]
+       ],
+       "defaut": 0.5
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "unsharp"
+     ]
+    },
+    {
+     "id": "desentrelacer",
+     "titre": "Supprimer l'effet de peigne",
+     "aide": "Désentrelace les vieux films de caméscope ou de télé.",
+     "champs": [],
+     "groupe": null,
+     "filtres": [
+      "yadif"
+     ]
+    },
+    {
+     "id": "couleurs_auto",
+     "titre": "Corriger les couleurs automatiquement",
+     "aide": "Étire les contrastes d'une image terne.",
+     "champs": [],
+     "groupe": null,
+     "filtres": [
+      "normalize"
+     ]
+    },
+    {
+     "id": "luminosite",
+     "titre": "Luminosité",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "curseur",
+       "min": -0.5,
+       "max": 0.5,
+       "defaut": 0.1,
+       "pas": 0.05
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "eq"
+     ]
+    },
+    {
+     "id": "contraste",
+     "titre": "Contraste",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "curseur",
+       "min": 0.5,
+       "max": 2,
+       "defaut": 1.2,
+       "pas": 0.05
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "eq"
+     ]
+    },
+    {
+     "id": "saturation",
+     "titre": "Saturation des couleurs",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "curseur",
+       "min": 0,
+       "max": 3,
+       "defaut": 1.4,
+       "pas": 0.05
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "eq"
+     ]
+    },
+    {
+     "id": "gamma",
+     "titre": "Éclaircir les ombres (gamma)",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "curseur",
+       "min": 0.5,
+       "max": 2.5,
+       "defaut": 1.3,
+       "pas": 0.05
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "eq"
+     ]
+    },
+    {
+     "id": "temperature",
+     "titre": "Température des couleurs",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         "chaud",
+         "plus chaude"
+        ],
+        [
+         "froid",
+         "plus froide"
+        ]
+       ],
+       "defaut": "chaud"
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "colorbalance"
+     ]
+    },
+    {
+     "id": "hdr",
+     "titre": "Convertir une vidéo HDR en couleurs normales",
+     "aide": "Corrige les vidéos de téléphone trop pâles.",
+     "champs": [],
+     "groupe": null,
+     "filtres": [
+      "zscale",
+      "tonemap"
+     ]
+    },
+    {
+     "id": "nb",
+     "titre": "Noir et blanc",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "sepia",
+     "titre": "Sépia (photo ancienne)",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "negatif",
+     "titre": "Négatif",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "vignettage",
+     "titre": "Assombrir les coins",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "flou",
+     "titre": "Flouter toute l'image",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         3,
+         "un peu"
+        ],
+        [
+         8,
+         "moyennement"
+        ],
+        [
+         20,
+         "beaucoup"
+        ]
+       ],
+       "defaut": 8
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "grain",
+     "titre": "Ajouter du grain de film",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         8,
+         "un peu"
+        ],
+        [
+         18,
+         "moyennement"
+        ],
+        [
+         35,
+         "beaucoup"
+        ]
+       ],
+       "defaut": 18
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "zone_floue",
+     "titre": "Masquer une zone (logo, visage fixe, plaque)",
+     "aide": "Position et taille de la zone, en pixels.",
+     "champs": [
+      {
+       "cle": "x",
+       "type": "nombre",
+       "min": 0,
+       "max": 8000,
+       "defaut": 20,
+       "pas": 2,
+       "unite": "x",
+       "dec": 0
+      },
+      {
+       "cle": "y",
+       "type": "nombre",
+       "min": 0,
+       "max": 8000,
+       "defaut": 20,
+       "pas": 2,
+       "unite": "y",
+       "dec": 0
+      },
+      {
+       "cle": "l",
+       "type": "nombre",
+       "min": 8,
+       "max": 8000,
+       "defaut": 200,
+       "pas": 2,
+       "unite": "largeur",
+       "dec": 0
+      },
+      {
+       "cle": "h",
+       "type": "nombre",
+       "min": 8,
+       "max": 8000,
+       "defaut": 100,
+       "pas": 2,
+       "unite": "hauteur",
+       "dec": 0
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "fondu",
+     "titre": "Fondu au noir au début et à la fin",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         0.5,
+         "½ seconde"
+        ],
+        [
+         1,
+         "1 seconde"
+        ],
+        [
+         2,
+         "2 secondes"
+        ],
+        [
+         3,
+         "3 secondes"
+        ],
+        [
+         5,
+         "5 secondes"
+        ]
+       ],
+       "defaut": 1
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Son",
+   "options": [
+    {
+     "id": "muet",
+     "titre": "Supprimer le son",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "volume",
+     "titre": "Changer le volume",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         0.25,
+         "25 %"
+        ],
+        [
+         0.5,
+         "50 %"
+        ],
+        [
+         0.75,
+         "75 %"
+        ],
+        [
+         1.5,
+         "150 %"
+        ],
+        [
+         2,
+         "200 %"
+        ],
+        [
+         3,
+         "300 %"
+        ],
+        [
+         4,
+         "400 %"
+        ]
+       ],
+       "defaut": 1.5
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "normaliser",
+     "titre": "Égaliser le niveau sonore",
+     "aide": "Même volume du début à la fin, au standard choisi.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         -14,
+         "Internet (−14 LUFS)"
+        ],
+        [
+         -16,
+         "podcast (−16 LUFS)"
+        ],
+        [
+         -23,
+         "télévision (−23 LUFS)"
+        ]
+       ],
+       "defaut": -16
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "loudnorm"
+     ]
+    },
+    {
+     "id": "compresser",
+     "titre": "Rapprocher sons faibles et sons forts",
+     "aide": "Pour entendre les dialogues sans sursauter.",
+     "champs": [],
+     "groupe": null,
+     "filtres": [
+      "acompressor"
+     ]
+    },
+    {
+     "id": "bruit_son",
+     "titre": "Réduire le bruit de fond",
+     "aide": "Souffle, ventilateur…",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         8,
+         "un peu"
+        ],
+        [
+         14,
+         "moyennement"
+        ],
+        [
+         24,
+         "beaucoup"
+        ]
+       ],
+       "defaut": 14
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "afftdn"
+     ]
+    },
+    {
+     "id": "voix",
+     "titre": "Mettre la voix en avant",
+     "aide": "Coupe les graves et les aigus inutiles à la parole.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "graves",
+     "titre": "Régler les graves",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         -10,
+         "beaucoup moins"
+        ],
+        [
+         -5,
+         "moins"
+        ],
+        [
+         5,
+         "plus"
+        ],
+        [
+         10,
+         "beaucoup plus"
+        ]
+       ],
+       "defaut": 5
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "aigus",
+     "titre": "Régler les aigus",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         -10,
+         "beaucoup moins"
+        ],
+        [
+         -5,
+         "moins"
+        ],
+        [
+         5,
+         "plus"
+        ],
+        [
+         10,
+         "beaucoup plus"
+        ]
+       ],
+       "defaut": 5
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "mono",
+     "titre": "Passer en mono",
+     "aide": "Corrige aussi un son présent d'un seul côté.",
+     "champs": [],
+     "groupe": "canaux",
+     "filtres": []
+    },
+    {
+     "id": "stereo",
+     "titre": "Passer en stéréo",
+     "aide": "Utile pour un son 5.1.",
+     "champs": [],
+     "groupe": "canaux",
+     "filtres": []
+    },
+    {
+     "id": "inverser_gd",
+     "titre": "Inverser gauche et droite",
+     "aide": "",
+     "champs": [],
+     "groupe": "canaux",
+     "filtres": []
+    },
+    {
+     "id": "karaoke",
+     "titre": "Atténuer la voix (karaoké)",
+     "aide": "Fonctionne si la voix est au centre du mixage.",
+     "champs": [],
+     "groupe": "canaux",
+     "filtres": []
+    },
+    {
+     "id": "decalage",
+     "titre": "Décaler le son",
+     "aide": "Pour resynchroniser l'image et le son.",
+     "champs": [
+      {
+       "cle": "sens",
+       "type": "choix",
+       "choix": [
+        [
+         "retard",
+         "retarder de"
+        ],
+        [
+         "avance",
+         "avancer de"
+        ]
+       ],
+       "defaut": "retard"
+      },
+      {
+       "cle": "v",
+       "type": "nombre",
+       "min": 0,
+       "max": 20000,
+       "defaut": 200,
+       "pas": 50,
+       "unite": "ms",
+       "dec": 0
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "silences",
+     "titre": "Supprimer les silences",
+     "aide": "Seulement si le résultat est un fichier audio.",
+     "champs": [],
+     "groupe": null,
+     "filtres": [
+      "silenceremove"
+     ]
+    },
+    {
+     "id": "echo",
+     "titre": "Ajouter de l'écho",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "hauteur",
+     "titre": "Changer la hauteur du son",
+     "aide": "Voix plus grave ou plus aiguë, même durée.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         0.7,
+         "très grave"
+        ],
+        [
+         0.85,
+         "grave"
+        ],
+        [
+         1.2,
+         "aiguë"
+        ],
+        [
+         1.5,
+         "très aiguë"
+        ]
+       ],
+       "defaut": 0.85
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "fondu_son",
+     "titre": "Fondu du son au début et à la fin",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         0.5,
+         "½ seconde"
+        ],
+        [
+         1,
+         "1 seconde"
+        ],
+        [
+         2,
+         "2 secondes"
+        ],
+        [
+         3,
+         "3 secondes"
+        ],
+        [
+         5,
+         "5 secondes"
+        ]
+       ],
+       "defaut": 1
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "musique",
+     "titre": "Ajouter une musique de fond",
+     "aide": "Elle est répétée ou coupée à la bonne durée.",
+     "champs": [
+      {
+       "cle": "f",
+       "type": "fichier",
+       "defaut": "",
+       "filtre": "audio"
+      },
+      {
+       "cle": "vol",
+       "type": "choix",
+       "choix": [
+        [
+         0.1,
+         "très discrète"
+        ],
+        [
+         0.2,
+         "discrète"
+        ],
+        [
+         0.4,
+         "présente"
+        ],
+        [
+         0.8,
+         "forte"
+        ]
+       ],
+       "defaut": 0.2
+      }
+     ],
+     "groupe": "son_ext",
+     "filtres": []
+    },
+    {
+     "id": "remplacer_son",
+     "titre": "Remplacer le son par un autre fichier",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "f",
+       "type": "fichier",
+       "defaut": "",
+       "filtre": "audio"
+      }
+     ],
+     "groupe": "son_ext",
+     "filtres": []
+    },
+    {
+     "id": "debit_audio",
+     "titre": "Choisir le débit du son",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         64,
+         "64 kb/s"
+        ],
+        [
+         96,
+         "96 kb/s"
+        ],
+        [
+         128,
+         "128 kb/s"
+        ],
+        [
+         192,
+         "192 kb/s"
+        ],
+        [
+         256,
+         "256 kb/s"
+        ],
+        [
+         320,
+         "320 kb/s"
+        ]
+       ],
+       "defaut": 192
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "frequence",
+     "titre": "Choisir la fréquence",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         16000,
+         "16 kHz (voix)"
+        ],
+        [
+         22050,
+         "22,05 kHz"
+        ],
+        [
+         44100,
+         "44,1 kHz (CD)"
+        ],
+        [
+         48000,
+         "48 kHz (vidéo)"
+        ]
+       ],
+       "defaut": 48000
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Durée et vitesse",
+   "options": [
+    {
+     "id": "debut",
+     "titre": "Couper le début",
+     "aide": "La vidéo commence à (heures : minutes : secondes) :",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "temps",
+       "defaut": 0
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "fin",
+     "titre": "Couper la fin",
+     "aide": "La vidéo s'arrête à (heures : minutes : secondes) :",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "temps",
+       "defaut": 10
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "coupe_rapide",
+     "titre": "Couper sans réencoder",
+     "aide": "Instantané et sans perte, mais le début peut tomber quelques secondes plus tôt.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "vitesse",
+     "titre": "Accélérer ou ralentir",
+     "aide": "Le son suit sans changer de hauteur.",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         0.25,
+         "4 fois plus lent"
+        ],
+        [
+         0.5,
+         "2 fois plus lent"
+        ],
+        [
+         0.75,
+         "un peu plus lent"
+        ],
+        [
+         1.25,
+         "× 1,25"
+        ],
+        [
+         1.5,
+         "× 1,5"
+        ],
+        [
+         2,
+         "× 2"
+        ],
+        [
+         4,
+         "× 4"
+        ],
+        [
+         8,
+         "× 8"
+        ],
+        [
+         16,
+         "× 16"
+        ]
+       ],
+       "defaut": 2
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "envers",
+     "titre": "Lire à l'envers",
+     "aide": "Pour de courts extraits seulement.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "boucle",
+     "titre": "Répéter la vidéo",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "choix",
+       "choix": [
+        [
+         2,
+         "2 fois"
+        ],
+        [
+         3,
+         "3 fois"
+        ],
+        [
+         5,
+         "5 fois"
+        ],
+        [
+         10,
+         "10 fois"
+        ]
+       ],
+       "defaut": 2
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Texte et logo",
+   "options": [
+    {
+     "id": "texte",
+     "titre": "Écrire un texte sur la vidéo",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "t",
+       "type": "texte",
+       "defaut": "",
+       "indice": "Ton texte"
+      },
+      {
+       "cle": "pos",
+       "type": "choix",
+       "choix": [
+        [
+         "bd",
+         "en bas à droite"
+        ],
+        [
+         "bg",
+         "en bas à gauche"
+        ],
+        [
+         "hd",
+         "en haut à droite"
+        ],
+        [
+         "hg",
+         "en haut à gauche"
+        ],
+        [
+         "bc",
+         "en bas au centre"
+        ],
+        [
+         "hc",
+         "en haut au centre"
+        ],
+        [
+         "c",
+         "au centre"
+        ]
+       ],
+       "defaut": "bc"
+      },
+      {
+       "cle": "taille",
+       "type": "choix",
+       "choix": [
+        [
+         28,
+         "petit"
+        ],
+        [
+         18,
+         "moyen"
+        ],
+        [
+         11,
+         "grand"
+        ],
+        [
+         7,
+         "très grand"
+        ]
+       ],
+       "defaut": 18
+      },
+      {
+       "cle": "coul",
+       "type": "choix",
+       "choix": [
+        [
+         "white",
+         "blanc"
+        ],
+        [
+         "black",
+         "noir"
+        ],
+        [
+         "yellow",
+         "jaune"
+        ],
+        [
+         "red",
+         "rouge"
+        ],
+        [
+         "cyan",
+         "cyan"
+        ],
+        [
+         "lime",
+         "vert"
+        ],
+        [
+         "orange",
+         "orange"
+        ]
+       ],
+       "defaut": "white"
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "drawtext"
+     ]
+    },
+    {
+     "id": "chrono",
+     "titre": "Afficher le temps qui passe",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "pos",
+       "type": "choix",
+       "choix": [
+        [
+         "bd",
+         "en bas à droite"
+        ],
+        [
+         "bg",
+         "en bas à gauche"
+        ],
+        [
+         "hd",
+         "en haut à droite"
+        ],
+        [
+         "hg",
+         "en haut à gauche"
+        ],
+        [
+         "bc",
+         "en bas au centre"
+        ],
+        [
+         "hc",
+         "en haut au centre"
+        ],
+        [
+         "c",
+         "au centre"
+        ]
+       ],
+       "defaut": "hd"
+      }
+     ],
+     "groupe": null,
+     "filtres": [
+      "drawtext"
+     ]
+    },
+    {
+     "id": "logo",
+     "titre": "Incruster un logo ou une image",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "f",
+       "type": "fichier",
+       "defaut": "",
+       "filtre": "image"
+      },
+      {
+       "cle": "pos",
+       "type": "choix",
+       "choix": [
+        [
+         "bd",
+         "en bas à droite"
+        ],
+        [
+         "bg",
+         "en bas à gauche"
+        ],
+        [
+         "hd",
+         "en haut à droite"
+        ],
+        [
+         "hg",
+         "en haut à gauche"
+        ],
+        [
+         "bc",
+         "en bas au centre"
+        ],
+        [
+         "hc",
+         "en haut au centre"
+        ],
+        [
+         "c",
+         "au centre"
+        ]
+       ],
+       "defaut": "bd"
+      },
+      {
+       "cle": "taille",
+       "type": "choix",
+       "choix": [
+        [
+         0.08,
+         "petit"
+        ],
+        [
+         0.15,
+         "moyen"
+        ],
+        [
+         0.25,
+         "grand"
+        ],
+        [
+         0.5,
+         "très grand"
+        ]
+       ],
+       "defaut": 0.15
+      },
+      {
+       "cle": "op",
+       "type": "choix",
+       "choix": [
+        [
+         1,
+         "opaque"
+        ],
+        [
+         0.6,
+         "transparent"
+        ],
+        [
+         0.3,
+         "très transparent"
+        ]
+       ],
+       "defaut": 1
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "st_incruster",
+     "titre": "Incruster des sous-titres dans l'image",
+     "aide": "Toujours visibles, impossibles à désactiver.",
+     "champs": [
+      {
+       "cle": "f",
+       "type": "fichier",
+       "defaut": "",
+       "filtre": "sous-titres"
+      }
+     ],
+     "groupe": "st",
+     "filtres": [
+      "subtitles"
+     ]
+    },
+    {
+     "id": "st_piste",
+     "titre": "Ajouter des sous-titres désactivables",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "f",
+       "type": "fichier",
+       "defaut": "",
+       "filtre": "sous-titres"
+      }
+     ],
+     "groupe": "st",
+     "filtres": []
+    },
+    {
+     "id": "st_extraire",
+     "titre": "Extraire les sous-titres dans un fichier",
+     "aide": "Récupère la première piste au format .srt.",
+     "champs": [],
+     "groupe": "sortie",
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Infos et vie privée",
+   "options": [
+    {
+     "id": "meta_suppr",
+     "titre": "Effacer les informations cachées",
+     "aide": "Date, appareil, position GPS… À cocher avant de publier.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "titre",
+     "titre": "Donner un titre au fichier",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "texte",
+       "defaut": "",
+       "indice": "Titre"
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "auteur",
+     "titre": "Indiquer un auteur",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "texte",
+       "defaut": "",
+       "indice": "Auteur"
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "annee",
+     "titre": "Indiquer l'année",
+     "aide": "",
+     "champs": [
+      {
+       "cle": "v",
+       "type": "nombre",
+       "min": 1900,
+       "max": 2100,
+       "defaut": 2026,
+       "pas": 1,
+       "unite": "",
+       "dec": 0
+      }
+     ],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "chapitres_suppr",
+     "titre": "Supprimer les chapitres",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "pistes",
+     "titre": "Garder toutes les pistes",
+     "aide": "Toutes les langues et tous les sous-titres, pas seulement la première piste.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  },
+  {
+   "nom": "Traitement",
+   "options": [
+    {
+     "id": "doux",
+     "titre": "Garder l'ordinateur disponible",
+     "aide": "ffmpeg passe après tes autres logiciels et n'utilise que la moitié du processeur.",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "ouvrir",
+     "titre": "Ouvrir le résultat à la fin",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    },
+    {
+     "id": "bip",
+     "titre": "Émettre un son à la fin",
+     "aide": "",
+     "champs": [],
+     "groupe": null,
+     "filtres": []
+    }
+   ]
+  }
+ ],
+ "recettes": [
+  [
+   "Alléger pour un e-mail",
+   "Moins de 24 Mo, en 720p",
+   {
+    "format": {},
+    "taille": {},
+    "taille_image": {}
+   }
+  ],
+  [
+   "Lisible partout",
+   "MP4 H.264, prêt pour télé, téléphone et web",
+   {
+    "format": {},
+    "qualite": {},
+    "web": {}
+   }
+  ],
+  [
+   "Diviser le poids par deux",
+   "Même image, codec H.265",
+   {
+    "format": {
+     "v": "mp4_h265"
+    },
+    "qualite": {
+     "v": 27
+    }
+   }
+  ],
+  [
+   "Vidéo de cours",
+   "Voix nette, volume égal, 720p",
+   {
+    "format": {},
+    "taille_image": {},
+    "bruit_son": {},
+    "voix": {},
+    "normaliser": {},
+    "web": {}
+   }
+  ],
+  [
+   "Sauver un vieux film",
+   "Caméscope : peigne, grain et couleurs corrigés",
+   {
+    "format": {},
+    "desentrelacer": {},
+    "debruiter": {},
+    "couleurs_auto": {},
+    "qualite": {
+     "v": 20
+    }
+   }
+  ],
+  [
+   "Extraire en MP3",
+   "Le son seul, 192 kb/s",
+   {
+    "audio_seul": {},
+    "debit_audio": {}
+   }
+  ],
+  [
+   "Vertical pour téléphone",
+   "9:16 avec fond flou",
+   {
+    "format": {},
+    "ratio": {
+     "v": "9:16",
+     "m": "flou"
+    },
+    "taille_image": {
+     "v": 1080
+    }
+   }
+  ],
+  [
+   "GIF animé",
+   "480 px, 12 images/s",
+   {
+    "gif": {}
+   }
+  ],
+  [
+   "Vidéo qui tremble",
+   "Stabilisée et plus nette",
+   {
+    "format": {},
+    "stabiliser": {},
+    "nettete": {}
+   }
+  ],
+  [
+   "Prête à publier",
+   "Sans GPS ni date, optimisée web",
+   {
+    "format": {},
+    "meta_suppr": {},
+    "web": {}
+   }
+  ]
+ ],
+ "conversions": [
+  [
+   "Vidéo",
+   [
+    [
+     "mp4_h264",
+     "MP4",
+     "Lisible partout"
+    ],
+    [
+     "mp4_h265",
+     "MP4 léger",
+     "H.265, deux fois moins lourd"
+    ],
+    [
+     "mkv_h264",
+     "MKV",
+     "Plusieurs langues, sous-titres"
+    ],
+    [
+     "webm_vp9",
+     "WebM",
+     "Pour un site web"
+    ],
+    [
+     "mov_h264",
+     "MOV",
+     "Mac et iPhone"
+    ],
+    [
+     "m4v_h264",
+     "M4V",
+     "Apple TV, iTunes"
+    ],
+    [
+     "avi_h264",
+     "AVI",
+     "Anciens logiciels"
+    ],
+    [
+     "wmv_wmv2",
+     "WMV",
+     "Windows Media"
+    ],
+    [
+     "mpg_mpeg2",
+     "MPG",
+     "Vieux lecteurs, DVD"
+    ],
+    [
+     "flv_h264",
+     "FLV",
+     "Ancien Flash"
+    ],
+    [
+     "ts_h264",
+     "TS",
+     "Télévision"
+    ],
+    [
+     "3gp_h264",
+     "3GP",
+     "Anciens téléphones"
+    ],
+    [
+     "ogv_theora",
+     "OGV",
+     "Format libre"
+    ]
+   ]
+  ],
+  [
+   "Son seul",
+   [
+    [
+     "mp3",
+     "MP3",
+     "Lisible partout"
+    ],
+    [
+     "m4a",
+     "M4A",
+     "Apple, bonne qualité"
+    ],
+    [
+     "wav",
+     "WAV",
+     "Montage, non compressé"
+    ],
+    [
+     "flac",
+     "FLAC",
+     "Sans perte"
+    ],
+    [
+     "ogg",
+     "OGG",
+     "Format libre"
+    ],
+    [
+     "opus",
+     "Opus",
+     "Très léger"
+    ]
+   ]
+  ],
+  [
+   "Images",
+   [
+    [
+     "gif",
+     "GIF animé",
+     "480 px, sans son"
+    ],
+    [
+     "images",
+     "Images JPG",
+     "Une toutes les 10 s"
+    ],
+    [
+     "planche",
+     "Planche",
+     "Un résumé en 16 vignettes"
+    ]
+   ]
+  ]
+ ]
+}

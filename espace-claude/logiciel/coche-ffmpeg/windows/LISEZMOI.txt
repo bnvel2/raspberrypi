@@ -1,0 +1,26 @@
+COCHE FFMPEG 1.1 POUR WINDOWS
+
+Utilisation
+  Double-clique sur CocheFFmpeg.exe. Il n'y a rien à installer ni à télécharger.
+  Il faut Windows 10 ou 11 en 64 bits.
+
+Premier lancement
+  Windows peut afficher « Windows a protégé votre ordinateur », car le logiciel
+  n'est pas signé. Clique sur « Informations complémentaires », puis « Exécuter quand même ».
+  ffmpeg et ses DLL sont ensuite sortis du .exe (environ 205 Mo), dans :
+    %LOCALAPPDATA%\Coche FFmpeg
+
+Pour tout enlever
+  Supprime CocheFFmpeg.exe, puis les dossiers %LOCALAPPDATA%\Coche FFmpeg
+  et %APPDATA%\Coche FFmpeg (tes recettes).
+
+Recompiler depuis Linux (dossier coche-ffmpeg-windows)
+  Il faut Rust avec la cible x86_64-pc-windows-gnu et MinGW-w64.
+    python3 emballer.py DOSSIER_FFMPEG_WINDOWS
+    cargo build --release --target x86_64-pc-windows-gnu
+
+Licences
+  Ce logiciel contient FFmpeg (version N-130772-g8f210b5753, 25/12/2026, licence GPL v3),
+  compilé par BtbN. Code source : https://ffmpeg.org et https://github.com/BtbN/FFmpeg-Builds
+  Le texte de la licence est dans le dossier de ffmpeg (LICENSE.txt).
+  Polices DejaVu : https://dejavu-fonts.github.io

@@ -22,6 +22,7 @@ Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
 | SD Rescue — effacement, test et formatage de cartes SD | `sd-rescue.zip` | `sd-rescue/` |
 | CielGrab — téléchargeur de vidéos YouTube (Linux) | `cielgrab_1.1_all.deb`, `cielgrab-abonnement.sh` | `cielgrab/` |
 | FFmpeg — convertisseur vidéo/audio (logiciel tiers, GPL, build BtbN) | `ffmpeg-win64.zip` | ffmpeg.org |
+| Coche FFmpeg 1.1 — interface à cocher pour ffmpeg | `CocheFFmpeg-Windows.zip`, `installer-coche-ffmpeg.sh` et `coche-ffmpeg.deb` (Linux) | `coche-ffmpeg/` |
 | Réduction de vidéos en 720p (script PowerShell, utilise FFmpeg) | `reduire-videos-noel.ps1` | — |
 
 Les anciennes versions (ciel-scan.exe, SimreseauV4.exe) ont été retirées ; elles restent dans l'historique Git.
