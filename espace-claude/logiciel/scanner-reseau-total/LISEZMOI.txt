@@ -1,0 +1,24 @@
+Scanner Réseau Total - version Linux (Mint 22, Ubuntu, Debian)
+
+INSTALLATION
+  1. Décompressez l'archive.
+  2. Ouvrez un terminal dans le dossier et tapez :
+         bash installer.sh
+  3. Lancez l'application depuis le menu, ou avec la commande :  scannerreseautotal
+
+DÉSINSTALLATION
+         bash installer.sh --desinstaller
+
+REMARQUES
+  - Fonctionne sous Mono (installé automatiquement par le script).
+  - Aucun droit root n'est nécessaire pour scanner (ping + connexions TCP).
+  - Favoris et historique : ~/.config/ScannerReseau
+  - Ping continu et SSH s'ouvrent dans un terminal ; RDP utilise Remmina ou xfreerdp s'ils sont installés.
+  - Pour atteindre un réseau situé derrière un routeur (ex. 192.168.1.105), saisissez son adresse
+    ou sa plage dans le champ Réseau : 172.20.21.0/24, 192.168.1.105
+
+IMPRESSION (version 2, décembre 2026)
+  - Bouton Imprimer : choix de l'imprimante, aperçu, copies, ou enregistrement en PDF.
+  - « Ajouter une imprimante réseau » : déclare l'imprimante de façon permanente à partir de son adresse IP.
+  - « Débloquer » : annule les documents en attente et remet l'imprimante en service.
+  - Le code source est dans le dossier « source » (compiler.sh pour recompiler).
