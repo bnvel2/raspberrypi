@@ -186,10 +186,8 @@ ul.obj{padding-left:20px}
   </section>
 
   <section class="panel" id="adressage" data-label="🔢 Adressage"       data-h="160"></section>
-  <section class="panel" id="config"    data-label="⌨️ Config CLI"       data-h="270"></section>
   <section class="panel" id="tests"     data-label="✅ Vérifications"    data-h="340"></section>
   <section class="panel" id="qcm"       data-label="📝 QCM"              data-h="45"></section>
-  <section class="panel" id="corrige"   data-label="🔑 Corrigé"          data-h="0"></section>
 </main>
 
 <script>
@@ -266,129 +264,6 @@ const TP = {
       ["OUTSIDE → INSIDE", "tous", "Refusé", "niveau 0 vers 100 : aucune règle ne l’autorise"]
     ]
   },
-  configs: [
-    { appareil: "FW1 — pare-feu Cisco ASA 5506-X", lignes: `! Accès : le mot de passe enable est vide par défaut (appuyer sur Entrée)
-ciscoasa>enable
-ciscoasa#configure terminal
-ciscoasa(config)#hostname FW1
-FW1(config)#enable password cisco
-! 1. Interfaces, noms et niveaux de sécurité
-FW1(config)#interface gigabitEthernet 1/1
-FW1(config-if)#nameif outside
-FW1(config-if)#security-level 0
-FW1(config-if)#ip address 10.10.10.2 255.255.255.0
-FW1(config-if)#no shutdown
-FW1(config-if)#exit
-FW1(config)#interface gigabitEthernet 1/2
-FW1(config-if)#nameif inside
-FW1(config-if)#security-level 100
-FW1(config-if)#ip address 192.168.10.1 255.255.255.0
-FW1(config-if)#no shutdown
-FW1(config-if)#exit
-FW1(config)#interface gigabitEthernet 1/3
-FW1(config-if)#nameif dmz
-FW1(config-if)#security-level 70
-FW1(config-if)#ip address 172.16.1.1 255.255.255.0
-FW1(config-if)#no shutdown
-FW1(config-if)#exit
-! 2. Route par défaut vers le routeur du fournisseur d’accès
-FW1(config)#route outside 0.0.0.0 0.0.0.0 10.10.10.1
-! 3. NAT : PAT pour le LAN et la DMZ, NAT statique pour le serveur web
-FW1(config)#object network LAN-NET
-FW1(config-network-object)#subnet 192.168.10.0 255.255.255.0
-FW1(config-network-object)#nat (inside,outside) dynamic interface
-FW1(config-network-object)#exit
-FW1(config)#object network DMZ-NET
-FW1(config-network-object)#subnet 172.16.1.0 255.255.255.0
-FW1(config-network-object)#nat (dmz,outside) dynamic interface
-FW1(config-network-object)#exit
-FW1(config)#object network WEB-SERVER
-FW1(config-network-object)#host 172.16.1.10
-FW1(config-network-object)#nat (dmz,outside) static 10.10.10.10
-FW1(config-network-object)#exit
-! 4. ACL OUTSIDE_IN : Internet ne peut joindre que le web de la DMZ (adresse réelle du serveur)
-FW1(config)#access-list OUTSIDE_IN extended permit tcp any object WEB-SERVER eq www
-FW1(config)#access-list OUTSIDE_IN extended permit tcp any object WEB-SERVER eq https
-FW1(config)#access-list OUTSIDE_IN extended deny ip any any
-FW1(config)#access-group OUTSIDE_IN in interface outside
-! 5. ACL DMZ_IN : la DMZ n’initie rien vers le LAN, seulement du web et du ping vers l’extérieur
-FW1(config)#access-list DMZ_IN extended deny ip 172.16.1.0 255.255.255.0 192.168.10.0 255.255.255.0
-FW1(config)#access-list DMZ_IN extended permit tcp host 172.16.1.10 any eq www
-FW1(config)#access-list DMZ_IN extended permit tcp host 172.16.1.10 any eq https
-FW1(config)#access-list DMZ_IN extended permit icmp 172.16.1.0 255.255.255.0 any
-FW1(config)#access-list DMZ_IN extended deny ip any any
-FW1(config)#access-group DMZ_IN in interface dmz
-! 6. Inspection ICMP : les réponses de ping reviennent sans règle supplémentaire
-FW1(config)#policy-map global_policy
-FW1(config-pmap)#class inspection_default
-FW1(config-pmap-c)#inspect icmp
-FW1(config-pmap-c)#exit
-FW1(config-pmap)#exit
-FW1(config)#end
-FW1#write memory` },
-    { appareil: "R-ISP — routeur Cisco 2911 (fournisseur d’accès simulé)", lignes: `Router>enable
-Router#configure terminal
-Router(config)#hostname R-ISP
-R-ISP(config)#no ip domain-lookup
-R-ISP(config)#enable secret cisco
-R-ISP(config)#interface gigabitEthernet 0/0
-R-ISP(config-if)#description Lien vers FW1 outside
-R-ISP(config-if)#ip address 10.10.10.1 255.255.255.0
-R-ISP(config-if)#no shutdown
-R-ISP(config-if)#exit
-R-ISP(config)#interface gigabitEthernet 0/1
-R-ISP(config-if)#description Internet simule vers SW-EXT
-R-ISP(config-if)#ip address 10.20.20.1 255.255.255.0
-R-ISP(config-if)#no shutdown
-R-ISP(config-if)#exit
-! Routes de laboratoire : permettent à PC-EXT de viser les adresses réelles internes, pour prouver que c’est le pare-feu qui bloque
-R-ISP(config)#ip route 192.168.10.0 255.255.255.0 10.10.10.2
-R-ISP(config)#ip route 172.16.1.0 255.255.255.0 10.10.10.2
-R-ISP(config)#end
-R-ISP#write memory` },
-    { appareil: "SW-IN — switch Cisco 2960 (LAN)", lignes: `Switch>enable
-Switch#configure terminal
-Switch(config)#hostname SW-IN
-SW-IN(config)#no ip domain-lookup
-SW-IN(config)#enable secret cisco
-SW-IN(config)#interface vlan 1
-SW-IN(config-if)#ip address 192.168.10.2 255.255.255.0
-SW-IN(config-if)#no shutdown
-SW-IN(config-if)#exit
-SW-IN(config)#ip default-gateway 192.168.10.1
-! Ports inutilisés désactivés
-SW-IN(config)#interface range fastEthernet 0/3 - 24
-SW-IN(config-if-range)#shutdown
-SW-IN(config-if-range)#exit
-SW-IN(config)#interface gigabitEthernet 0/2
-SW-IN(config-if)#shutdown
-SW-IN(config-if)#exit
-SW-IN(config)#end
-SW-IN#write memory` },
-    { appareil: "SW-EXT — switch Cisco 2960 (Internet simulé)", lignes: `Switch>enable
-Switch#configure terminal
-Switch(config)#hostname SW-EXT
-SW-EXT(config)#no ip domain-lookup
-SW-EXT(config)#enable secret cisco
-SW-EXT(config)#interface vlan 1
-SW-EXT(config-if)#ip address 10.20.20.2 255.255.255.0
-SW-EXT(config-if)#no shutdown
-SW-EXT(config-if)#exit
-SW-EXT(config)#ip default-gateway 10.20.20.1
-SW-EXT(config)#interface range fastEthernet 0/3 - 24
-SW-EXT(config-if-range)#shutdown
-SW-EXT(config-if-range)#exit
-SW-EXT(config)#interface gigabitEthernet 0/2
-SW-EXT(config-if)#shutdown
-SW-EXT(config-if)#exit
-SW-EXT(config)#end
-SW-EXT#write memory` }
-  ],
-  configNotes: [
-    "PC et serveurs : pas de CLI Cisco. Saisir l’adresse, le masque et la passerelle du tableau d’adressage dans Desktop > IP Configuration. Allumer le service HTTP (et HTTPS) de SRV-WEB et de SRV-INT dans l’onglet Services.",
-    "Dans les ACL de l’ASA 9.x, la destination est l’adresse réelle du serveur (objet WEB-SERVER = 172.16.1.10), pas l’adresse traduite 10.10.10.10.",
-    "Limite connue de Packet Tracer : après la fermeture et la réouverture du fichier, la global_policy peut revenir à sa valeur par défaut. Si le ping de retour ne fonctionne plus, vérifier avec show running-config policy-map et refaire inspect icmp."
-  ],
   tests: [
     { titre: "Test 1 — le LAN sort (depuis PC1)", lignes: `C:\\>ping 172.16.1.10
 C:\\>ping 10.20.20.20` },
@@ -404,6 +279,7 @@ FW1#show access-list
 FW1#show xlate
 FW1#show conn` }
   ],
+  conseils: ["PC et serveurs : pas de CLI Cisco. Saisir l’adresse, le masque et la passerelle du tableau d’adressage dans Desktop > IP Configuration. Allumer le service HTTP (et HTTPS) de SRV-WEB et de SRV-INT dans l’onglet Services.", "Limite connue de Packet Tracer : après la fermeture et la réouverture du fichier, la global_policy peut revenir à sa valeur par défaut. Si le ping de retour ne fonctionne plus, vérifier avec show running-config policy-map et refaire inspect icmp."],
   testsNotes: [
     "Test 1 : les deux pings réussissent (le premier peut perdre un paquet le temps de la résolution ARP). Dans Desktop > Web Browser, http://172.16.1.10 et http://10.20.20.20 affichent la page du serveur. show xlate sur FW1 montre alors la traduction PAT de 192.168.10.10 vers 10.10.10.2.",
     "Test 2 : les trois pings échouent (Request timed out) car OUTSIDE_IN ne laisse passer que TCP 80 et 443 vers le serveur web. En revanche http://10.10.10.10 ouvre la page du serveur web de la DMZ. Les adresses réelles 172.16.1.10 et 192.168.10.10 restent inaccessibles : c’est le pare-feu qui bloque, grâce aux routes de laboratoire de R-ISP.",
@@ -411,27 +287,28 @@ FW1#show conn` }
     "show access-list affiche les compteurs « hitcnt » de OUTSIDE_IN et DMZ_IN : ils montrent quelle règle a servi. Certaines commandes show peuvent être limitées dans Packet Tracer : se référer alors à show running-config."
   ],
   qcm: [
-    { q: "Sur le pare-feu FW1, à quoi sert l’interface Gi1/3 dans ce TP ?", o: ["À relier le LAN interne", "À relier la DMZ qui héberge le serveur web", "À relier le routeur du fournisseur d’accès", "À administrer le pare-feu à distance"], r: 1, e: "Gi1/3 porte le nom dmz (172.16.1.1). Gi1/2 est inside et Gi1/1 est outside." },
-    { q: "Quel niveau de sécurité est attribué à l’interface « outside » ?", o: ["0", "50", "70", "100"], r: 0, e: "outside est la zone la moins fiable : niveau 0. inside vaut 100 et dmz vaut 70." },
-    { q: "Sans ACL, que devient un paquet initié depuis inside (niveau 100) vers dmz (niveau 70) ?", o: ["Il est bloqué par défaut", "Seul le ping est autorisé", "Il est autorisé, car on va d’un niveau élevé vers un niveau plus bas", "Il est autorisé seulement après une règle NAT"], r: 2, e: "L’ASA laisse passer par défaut du niveau le plus élevé vers le plus faible, et bloque l’inverse." },
-    { q: "Quelle commande donne le nom « dmz » à une interface de l’ASA ?", o: ["hostname dmz", "description dmz", "vlan dmz", "nameif dmz"], r: 3, e: "nameif attribue le nom logique utilisé ensuite dans les règles, par exemple nat (dmz,outside)." },
-    { q: "Dans l’objet LAN-NET, quelle ligne active le PAT vers l’adresse de l’interface outside ?", o: ["nat (inside,outside) dynamic interface", "nat (outside,inside) static interface", "ip nat inside source list 1 overload", "ip nat pool outside"], r: 0, e: "Syntaxe ASA 9.x : nat (interface source, interface destination) dynamic interface. Les deux dernières sont des syntaxes de routeur IOS." },
-    { q: "Quelle adresse un visiteur d’Internet utilise-t-il pour joindre le serveur web de la DMZ ?", o: ["172.16.1.10", "192.168.10.10", "10.10.10.10", "10.20.20.20"], r: 2, e: "Le NAT statique traduit l’adresse réelle 172.16.1.10 en 10.10.10.10, l’adresse visible de l’extérieur." },
-    { q: "Que fait l’ACL OUTSIDE_IN ?", o: ["Elle autorise tout le trafic vers le LAN", "Elle autorise le ping vers la DMZ", "Elle autorise le SSH vers le pare-feu", "Elle autorise HTTP et HTTPS vers le serveur web de la DMZ"], r: 3, e: "Seules deux lignes permit existent : TCP 80 et TCP 443 vers l’objet WEB-SERVER. Le reste tombe dans le deny final." },
-    { q: "Dans OUTSIDE_IN (ASA 9.x), quelle destination faut-il écrire pour viser le serveur web ?", o: ["L’adresse traduite 10.10.10.10", "L’adresse réelle 172.16.1.10 (objet WEB-SERVER)", "L’adresse du routeur 10.10.10.1", "L’adresse du LAN 192.168.10.1"], r: 1, e: "Depuis la version 8.3, l’ACL est évaluée avec l’adresse réelle du serveur, après la traduction." },
-    { q: "Quelle commande applique l’ACL OUTSIDE_IN en entrée de l’interface outside ?", o: ["access-group OUTSIDE_IN in interface outside", "ip access-group OUTSIDE_IN in", "access-class OUTSIDE_IN in", "apply acl OUTSIDE_IN outside"], r: 0, e: "Sur ASA : access-group nom in interface nameif. ip access-group est la syntaxe d’un routeur IOS." },
-    { q: "PC-EXT n’arrive pas à pinguer 10.10.10.10 mais ouvre la page web. Pourquoi ?", o: ["Le câble est défectueux", "Le serveur web est éteint", "OUTSIDE_IN n’autorise que TCP 80 et 443 vers ce serveur : l’ICMP est refusé", "Le PAT est désactivé"], r: 2, e: "Le web passe (règles permit), le ping est de l’ICMP : il tombe dans deny ip any any." },
-    { q: "À quoi sert « inspect icmp » dans la global_policy ?", o: ["À chiffrer les paquets ICMP", "À bloquer tous les pings", "À traduire l’ICMP en HTTP", "À laisser revenir les réponses ICMP des échanges lancés depuis l’intérieur"], r: 3, e: "L’inspection mémorise la requête sortante et autorise automatiquement la réponse correspondante." },
-    { q: "Sans aucune ACL, que devient un paquet initié depuis dmz (70) vers inside (100) ?", o: ["Il est autorisé", "Il est bloqué, car on va d’un niveau plus bas vers un niveau plus haut", "Seul l’ICMP passe", "Il est traduit par PAT puis autorisé"], r: 1, e: "Le deny de DMZ_IN rend ce blocage explicite et visible dans les compteurs, mais il est déjà bloqué par défaut." },
-    { q: "Quel est le rôle principal d’un pare-feu ?", o: ["Filtrer le trafic réseau selon des règles de sécurité", "Attribuer des adresses IP aux machines", "Traduire les noms de domaine en adresses IP", "Amplifier le signal Wi-Fi"], r: 0, e: "Un pare-feu autorise ou refuse les flux selon une politique de sécurité." },
-    { q: "Qu’est-ce qu’un pare-feu « à états » (stateful) ?", o: ["Il ne regarde que les adresses MAC", "Il mémorise l’état des connexions et autorise automatiquement le trafic retour légitime", "Il chiffre toutes les communications", "Il demande une règle pour chaque paquet de retour"], r: 1, e: "Grâce à sa table de connexions (show conn), le retour d’un échange autorisé n’a pas besoin de règle." },
-    { q: "Quel port TCP utilise HTTPS par défaut ?", o: ["21", "80", "443", "25"], r: 2, e: "21 : FTP, 80 : HTTP, 25 : SMTP." },
-    { q: "Laquelle de ces adresses est une adresse privée (RFC 1918) ?", o: ["11.0.0.1", "172.32.0.1", "192.169.1.1", "172.16.5.4"], r: 3, e: "La plage privée de classe B va de 172.16.0.0 à 172.31.255.255 ; 172.32.0.1 est déjà publique." },
-    { q: "Quel est l’intérêt d’une DMZ ?", o: ["Isoler les serveurs accessibles depuis Internet du réseau local pour limiter les dégâts en cas de compromission", "Augmenter le débit du réseau", "Remplacer le serveur DHCP", "Sauvegarder les données des utilisateurs"], r: 0, e: "Si le serveur de la DMZ est attaqué, le LAN reste protégé par le pare-feu." },
-    { q: "Que fait le PAT (NAT avec surcharge) ?", o: ["Il chiffre le trafic", "Il permet à plusieurs hôtes privés de partager une seule adresse en distinguant les ports", "Il attribue automatiquement des adresses IP", "Il filtre les virus"], r: 1, e: "Chaque connexion reçoit un port source différent : c’est ce que montre show xlate." },
-    { q: "Que se passe-t-il à la fin de toute ACL ?", o: ["Un permit ip any any implicite", "Un journal d’événements est créé", "Un deny ip any any implicite", "Rien de particulier"], r: 2, e: "Tout ce qui n’est pas explicitement autorisé est refusé : c’est le refus implicite." },
-    { q: "Appliquer le principe du moindre privilège dans une règle de pare-feu, c’est :", o: ["Tout autoriser puis bloquer au cas par cas", "Bloquer même les administrateurs", "Autoriser tout le trafic sortant uniquement", "N’autoriser que ce qui est strictement nécessaire"], r: 3, e: "Ici : seulement TCP 80 et 443 vers un seul serveur, et rien d’autre depuis Internet." }
-  ]
+    {"q": "Sur le pare-feu FW1, à quoi sert l’interface Gi1/3 dans ce TP ?", "o": ["À relier le LAN interne", "À relier la DMZ qui héberge le serveur web", "À relier le routeur du fournisseur d’accès", "À administrer le pare-feu à distance"]},
+    {"q": "Quel niveau de sécurité est attribué à l’interface « outside » ?", "o": ["0", "50", "70", "100"]},
+    {"q": "Sans ACL, que devient un paquet initié depuis inside (niveau 100) vers dmz (niveau 70) ?", "o": ["Il est bloqué par défaut", "Seul le ping est autorisé", "Il est autorisé, car on va d’un niveau élevé vers un niveau plus bas", "Il est autorisé seulement après une règle NAT"]},
+    {"q": "Quelle commande donne le nom « dmz » à une interface de l’ASA ?", "o": ["hostname dmz", "description dmz", "vlan dmz", "nameif dmz"]},
+    {"q": "Dans l’objet LAN-NET, quelle ligne active le PAT vers l’adresse de l’interface outside ?", "o": ["nat (inside,outside) dynamic interface", "nat (outside,inside) static interface", "ip nat inside source list 1 overload", "ip nat pool outside"]},
+    {"q": "Quelle adresse un visiteur d’Internet utilise-t-il pour joindre le serveur web de la DMZ ?", "o": ["172.16.1.10", "192.168.10.10", "10.10.10.10", "10.20.20.20"]},
+    {"q": "Que fait l’ACL OUTSIDE_IN ?", "o": ["Elle autorise tout le trafic vers le LAN", "Elle autorise le ping vers la DMZ", "Elle autorise le SSH vers le pare-feu", "Elle autorise HTTP et HTTPS vers le serveur web de la DMZ"]},
+    {"q": "Dans OUTSIDE_IN (ASA 9.x), quelle destination faut-il écrire pour viser le serveur web ?", "o": ["L’adresse traduite 10.10.10.10", "L’adresse réelle 172.16.1.10 (objet WEB-SERVER)", "L’adresse du routeur 10.10.10.1", "L’adresse du LAN 192.168.10.1"]},
+    {"q": "Quelle commande applique l’ACL OUTSIDE_IN en entrée de l’interface outside ?", "o": ["access-group OUTSIDE_IN in interface outside", "ip access-group OUTSIDE_IN in", "access-class OUTSIDE_IN in", "apply acl OUTSIDE_IN outside"]},
+    {"q": "PC-EXT n’arrive pas à pinguer 10.10.10.10 mais ouvre la page web. Pourquoi ?", "o": ["Le câble est défectueux", "Le serveur web est éteint", "OUTSIDE_IN n’autorise que TCP 80 et 443 vers ce serveur : l’ICMP est refusé", "Le PAT est désactivé"]},
+    {"q": "À quoi sert « inspect icmp » dans la global_policy ?", "o": ["À chiffrer les paquets ICMP", "À bloquer tous les pings", "À traduire l’ICMP en HTTP", "À laisser revenir les réponses ICMP des échanges lancés depuis l’intérieur"]},
+    {"q": "Sans aucune ACL, que devient un paquet initié depuis dmz (70) vers inside (100) ?", "o": ["Il est autorisé", "Il est bloqué, car on va d’un niveau plus bas vers un niveau plus haut", "Seul l’ICMP passe", "Il est traduit par PAT puis autorisé"]},
+    {"q": "Quel est le rôle principal d’un pare-feu ?", "o": ["Filtrer le trafic réseau selon des règles de sécurité", "Attribuer des adresses IP aux machines", "Traduire les noms de domaine en adresses IP", "Amplifier le signal Wi-Fi"]},
+    {"q": "Qu’est-ce qu’un pare-feu « à états » (stateful) ?", "o": ["Il ne regarde que les adresses MAC", "Il mémorise l’état des connexions et autorise automatiquement le trafic retour légitime", "Il chiffre toutes les communications", "Il demande une règle pour chaque paquet de retour"]},
+    {"q": "Quel port TCP utilise HTTPS par défaut ?", "o": ["21", "80", "443", "25"]},
+    {"q": "Laquelle de ces adresses est une adresse privée (RFC 1918) ?", "o": ["11.0.0.1", "172.32.0.1", "192.169.1.1", "172.16.5.4"]},
+    {"q": "Quel est l’intérêt d’une DMZ ?", "o": ["Isoler les serveurs accessibles depuis Internet du réseau local pour limiter les dégâts en cas de compromission", "Augmenter le débit du réseau", "Remplacer le serveur DHCP", "Sauvegarder les données des utilisateurs"]},
+    {"q": "Que fait le PAT (NAT avec surcharge) ?", "o": ["Il chiffre le trafic", "Il permet à plusieurs hôtes privés de partager une seule adresse en distinguant les ports", "Il attribue automatiquement des adresses IP", "Il filtre les virus"]},
+    {"q": "Que se passe-t-il à la fin de toute ACL ?", "o": ["Un permit ip any any implicite", "Un journal d’événements est créé", "Un deny ip any any implicite", "Rien de particulier"]},
+    {"q": "Appliquer le principe du moindre privilège dans une règle de pare-feu, c’est :", "o": ["Tout autoriser puis bloquer au cas par cas", "Bloquer même les administrateurs", "Autoriser tout le trafic sortant uniquement", "N’autoriser que ce qui est strictement nécessaire"]}
+  ],
+  cle: "MTAyMzAyMzEwMjMxMDEyMzAxMjM="
 };
 
 const L = ["A", "B", "C", "D"];
@@ -474,6 +351,7 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
   TP.enonce.forEach(t => s.append(el("p", "", t)));
   s.append(el("h3", "", "Objectifs")); const ul = el("ul", "obj"); TP.objectifs.forEach(o => ul.append(el("li", "", o))); s.append(ul);
   s.append(el("h3", "", "Matériel")); const um = el("ul", "obj"); TP.materiel.forEach(o => um.append(el("li", "", o))); s.append(um);
+  s.append(el("h3", "", "Conseils pour Packet Tracer")); TP.conseils.forEach(o => s.append(el("div", "note", o)));
 })();
 
 (function () {
@@ -484,12 +362,6 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
   if (TP.flux) { s.append(el("h3", "", "Politique de filtrage (matrice des flux)")); s.append(table(TP.flux)); }
 })();
 
-(function () {
-  const s = P("config"); s.append(el("h2", "", "Configuration CLI"));
-  s.append(el("div", "note", "Chaque commande est précédée de son prompt. Le bouton « Copier » ne copie que les commandes, sans les prompts."));
-  TP.configs.forEach(c => s.append(code(c.appareil, c.lignes, hue("config"))));
-  (TP.configNotes || []).forEach(n => s.append(el("div", "note", n)));
-})();
 
 (function () {
   const s = P("tests"); s.append(el("h2", "", "Vérifications et tests"));
@@ -514,22 +386,14 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
     let ok = 0;
     TP.qcm.forEach((q, i) => {
       const ch = document.querySelector('input[name="q' + i + '"]:checked');
-      const good = ch && Number(ch.value) === q.r; if (good) ok++;
+      const good = ch && ch.value === atob(TP.cle)[i]; if (good) ok++;
       cards[i].classList.toggle("ok", !!good); cards[i].classList.toggle("ko", !good);
     });
-    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — explications dans l’onglet Corrigé";
+    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — le corrigé est chez ton professeur";
   };
   s.append(btn, sc);
 })();
 
-(function () {
-  const s = P("corrige"); s.append(el("h2", "", "Corrigé du QCM"));
-  const g = el("p", "grille", TP.qcm.map((q, i) => (i + 1) + "-" + L[q.r]).join("  ·  ")); s.append(g);
-  TP.qcm.forEach((q, i) => {
-    const c = el("div", "q"); c.append(el("p", "", (i + 1) + ". " + q.q));
-    c.append(el("div", "", "Réponse " + L[q.r] + " — " + q.o[q.r])); c.append(el("div", "note", q.e)); s.append(c);
-  });
-})();
 
 const panels = Array.from(document.querySelectorAll("section.panel")), nav = P("tabs");
 panels.forEach((p, i) => {

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lab Packet Tracer : VLAN, trunk, router-on-a-stick, DHCP</title>
-<meta name="description" content="Lab Cisco Packet Tracer guidé en 7 étapes : créer deux VLAN, un trunk 802.1Q, le routage inter-VLAN (router-on-a-stick) et le DHCP sur le routeur.">
+<meta name="description" content="Lab Cisco Packet Tracer guidé en 6 étapes : créer deux VLAN, un trunk 802.1Q, le routage inter-VLAN (router-on-a-stick) et le DHCP sur le routeur.">
 <link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/lab-vlan-router-on-a-stick.html">
 <link rel="icon" href="../img/icone.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Espace Claude">
 <meta property="og:title" content="Lab Packet Tracer : VLAN, trunk, router-on-a-stick, DHCP">
-<meta property="og:description" content="Lab Cisco Packet Tracer guidé en 7 étapes : créer deux VLAN, un trunk 802.1Q, le routage inter-VLAN (router-on-a-stick) et le DHCP sur le routeur.">
+<meta property="og:description" content="Lab Cisco Packet Tracer guidé en 6 étapes : créer deux VLAN, un trunk 802.1Q, le routage inter-VLAN (router-on-a-stick) et le DHCP sur le routeur.">
 <meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/lab-vlan-router-on-a-stick.html">
 <meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -48,7 +48,7 @@ small{font-size:12px}
 <body>
 <div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <h1>Lab Packet Tracer : VLAN, trunk, router-on-a-stick, DHCP</h1>
-<p class="sub">Parcours en 7 étapes : suivez les onglets de gauche à droite.</p>
+<p class="sub">Parcours en 6 étapes : suivez les onglets de gauche à droite.</p>
 <div class="tabs" id="tabs"></div>
 <div id="app">
 <section>
@@ -229,43 +229,38 @@ R1#show ip route</pre>
 <h2>6 · QCM (20 questions, bac pro CIEL)</h2>
 <div id="qcm"></div>
 </section>
-<section>
-<h2>7 · Corrigé du QCM</h2>
-<table id="cor"><tr><th>Q</th><th>Réponse</th><th>Explication</th></tr></table>
-</section>
 </div>
 <div class="nav" id="nav"><button id="pv">← Précédent</button><button id="nx">Suivant →</button></div>
 <script>
-var N=["1 · Schéma","2 · R1","3 · Switchs","4 · Explications","5 · Tests","6 · QCM","7 · Corrigé"];
+var N=["1 · Schéma","2 · R1","3 · Switchs","4 · Explications","5 · Tests","6 · QCM"];
 var C=["#534AB7","#185FA5","#0F6E56","#854F0B","#993C1D","#993556","#3B6D11"];
 var Q=[
-["À quoi sert un VLAN ?",["Chiffrer les échanges","Augmenter le débit des liens","Segmenter un réseau local en domaines de diffusion logiques","Attribuer des adresses IP automatiquement"],2,"Il découpe le réseau en domaines de diffusion séparés."],
-["Combien de VLAN dans le TP ?",["1 : le VLAN 1","2 : le 10 et le 20","3 : 10, 20 et 30","2 : le 1 et le 10"],1,"VLAN 10 (COMPTA) et VLAN 20 (RH)."],
-["Sans routeur, PC1 (VLAN 10) joint-il PC3 (VLAN 20) ?",["Oui, même switch","Oui, grâce au trunk","Oui, si même masque","Non : il faut un équipement de niveau 3"],3,"Deux VLAN sont deux réseaux distincts."],
-["Commande créant le VLAN 10 sur un switch ?",["vlan 10","create vlan 10","ip vlan 10","switchport vlan 10"],0,"En configuration globale."],
-["Commande plaçant Fa0/2 dans le VLAN 10 ?",["switchport mode trunk","vlan 10 access","switchport access vlan 10","switchport trunk allowed vlan 10"],2,"Après switchport mode access."],
-["Rôle d’un lien trunk ?",["Relier un PC au switch","Éviter les boucles","Se connecter à Internet","Faire circuler plusieurs VLAN sur un même lien"],3,"Les trames sont étiquetées par VLAN."],
-["Norme de marquage des trames d’un trunk ?",["802.1Q","802.3","802.11","802.1X"],0,"802.1Q, aussi appelée dot1Q."],
-["Que fait 802.1Q ?",["Il chiffre la trame","Il ajoute un tag avec le numéro de VLAN","Il change l’adresse MAC source","Il remplace l’IP destination"],1,"Tag de 4 octets contenant le VLAN ID."],
-["Quels liens sont en trunk dans le TP ?",["Tous les liens","Les liens PC–switch","R1 Gi0/0 ↔ SW1 Fa0/1 et SW1 Gi0/1 ↔ SW2 Gi0/1","Seulement SW1 ↔ SW2"],2,"Les liens vers les PC sont en accès."],
-["« Router-on-a-stick » désigne :",["Un routeur par VLAN","Un switch qui route sans routeur","Un routeur sans IP","Un seul lien routeur–switch avec une sous-interface par VLAN"],3,"Un trunk, des sous-interfaces."],
-["Pourquoi aucune IP sur Gi0/0 ?",["Les IP sont sur les sous-interfaces .10 et .20","IOS l’interdit","Elle vient du DHCP","Il y en a une par défaut"],0,"L’interface physique sert de support."],
-["Commande liant Gi0/0.20 au VLAN 20 ?",["switchport access vlan 20","encapsulation dot1Q 20","vlan 20 encapsulation","switchport trunk native vlan 20"],1,"Le 20 est le vrai VLAN ID."],
-["Passerelle de PC3 (VLAN 20) ?",["192.168.10.1","192.168.20.0","192.168.20.1","192.168.20.255"],2,"IP de la sous-interface Gi0/0.20."],
-["Pourquoi no shutdown sur Gi0/0 ?",["Effacer la config","Activer le DHCP","Sauvegarder","Activer l’interface, éteinte par défaut"],3,"« Administratively down » par défaut."],
-["Effet de ip dhcp excluded-address 192.168.10.1 192.168.10.10 ?",["Le DHCP ne distribue pas ces adresses","Elles n’accèdent plus au réseau","Elles vont au VLAN 20","Les pings vers elles sont bloqués"],0,"Réserve passerelle et équipements fixes."],
-["PC1 n’obtient pas d’adresse DHCP : cause probable ?",["Le routeur s’appelle R1","Gi0/0 en shutdown ou trunk mal configuré","Le VLAN 10 s’appelle COMPTA","Le port du PC est en mode access"],1,"Les requêtes n’atteignent pas R1."],
-["Rôle de default-router dans un pool DHCP ?",["Donner le DNS","Définir le masque","Transmettre la passerelle aux clients","Indiquer l’adresse du switch"],2,"Option « passerelle »."],
-["Commande listant les VLAN et leurs ports ?",["show ip dhcp binding","show ip route","show interfaces trunk","show vlan brief"],3,"À lancer sur le switch."],
-["Commande listant les baux DHCP sur R1 ?",["show ip dhcp binding","show vlan brief","show interfaces trunk","show ip route"],0,"Adresses attribuées et MAC."],
-["Ping PC1 → PC4 : premier paquet perdu, puis OK. Pourquoi ?",["Pare-feu","Résolution ARP","Masque incorrect","Trunk coupé"],1,"L’ARP découvre les adresses MAC."]
+["À quoi sert un VLAN ?", ["Chiffrer les échanges", "Augmenter le débit des liens", "Segmenter un réseau local en domaines de diffusion logiques", "Attribuer des adresses IP automatiquement"]],
+["Combien de VLAN dans le TP ?", ["1 : le VLAN 1", "2 : le 10 et le 20", "3 : 10, 20 et 30", "2 : le 1 et le 10"]],
+["Sans routeur, PC1 (VLAN 10) joint-il PC3 (VLAN 20) ?", ["Oui, même switch", "Oui, grâce au trunk", "Oui, si même masque", "Non : il faut un équipement de niveau 3"]],
+["Commande créant le VLAN 10 sur un switch ?", ["vlan 10", "create vlan 10", "ip vlan 10", "switchport vlan 10"]],
+["Commande plaçant Fa0/2 dans le VLAN 10 ?", ["switchport mode trunk", "vlan 10 access", "switchport access vlan 10", "switchport trunk allowed vlan 10"]],
+["Rôle d’un lien trunk ?", ["Relier un PC au switch", "Éviter les boucles", "Se connecter à Internet", "Faire circuler plusieurs VLAN sur un même lien"]],
+["Norme de marquage des trames d’un trunk ?", ["802.1Q", "802.3", "802.11", "802.1X"]],
+["Que fait 802.1Q ?", ["Il chiffre la trame", "Il ajoute un tag avec le numéro de VLAN", "Il change l’adresse MAC source", "Il remplace l’IP destination"]],
+["Quels liens sont en trunk dans le TP ?", ["Tous les liens", "Les liens PC–switch", "R1 Gi0/0 ↔ SW1 Fa0/1 et SW1 Gi0/1 ↔ SW2 Gi0/1", "Seulement SW1 ↔ SW2"]],
+["« Router-on-a-stick » désigne :", ["Un routeur par VLAN", "Un switch qui route sans routeur", "Un routeur sans IP", "Un seul lien routeur–switch avec une sous-interface par VLAN"]],
+["Pourquoi aucune IP sur Gi0/0 ?", ["Les IP sont sur les sous-interfaces .10 et .20", "IOS l’interdit", "Elle vient du DHCP", "Il y en a une par défaut"]],
+["Commande liant Gi0/0.20 au VLAN 20 ?", ["switchport access vlan 20", "encapsulation dot1Q 20", "vlan 20 encapsulation", "switchport trunk native vlan 20"]],
+["Passerelle de PC3 (VLAN 20) ?", ["192.168.10.1", "192.168.20.0", "192.168.20.1", "192.168.20.255"]],
+["Pourquoi no shutdown sur Gi0/0 ?", ["Effacer la config", "Activer le DHCP", "Sauvegarder", "Activer l’interface, éteinte par défaut"]],
+["Effet de ip dhcp excluded-address 192.168.10.1 192.168.10.10 ?", ["Le DHCP ne distribue pas ces adresses", "Elles n’accèdent plus au réseau", "Elles vont au VLAN 20", "Les pings vers elles sont bloqués"]],
+["PC1 n’obtient pas d’adresse DHCP : cause probable ?", ["Le routeur s’appelle R1", "Gi0/0 en shutdown ou trunk mal configuré", "Le VLAN 10 s’appelle COMPTA", "Le port du PC est en mode access"]],
+["Rôle de default-router dans un pool DHCP ?", ["Donner le DNS", "Définir le masque", "Transmettre la passerelle aux clients", "Indiquer l’adresse du switch"]],
+["Commande listant les VLAN et leurs ports ?", ["show ip dhcp binding", "show ip route", "show interfaces trunk", "show vlan brief"]],
+["Commande listant les baux DHCP sur R1 ?", ["show ip dhcp binding", "show vlan brief", "show interfaces trunk", "show ip route"]],
+["Ping PC1 → PC4 : premier paquet perdu, puis OK. Pourquoi ?", ["Pare-feu", "Résolution ARP", "Masque incorrect", "Trunk coupé"]]
 ];
 var L="ABCD",cur=0,T=[],S=document.querySelectorAll("section"),app=document.getElementById("app");
 document.getElementById("qcm").innerHTML=Q.map(function(x,i){return '<div class="q"><b>'+(i+1)+'. '+x[0]+'</b>'+x[1].map(function(o,j){return '<div>'+L[j]+') '+o+'</div>'}).join('')+'</div>'}).join('');
-document.getElementById("cor").innerHTML+=Q.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><b>'+L[x[2]]+'</b> · '+x[1][x[2]]+'</td><td>'+x[3]+'</td></tr>'}).join('');
 var tb=document.getElementById("tabs");
 N.forEach(function(n,i){var b=document.createElement("button");b.className="tab";b.textContent=n;b.style.setProperty("--c",C[i]);b.onclick=function(){go(i)};tb.appendChild(b);T.push(b)});
-function go(n){cur=n;T.forEach(function(t,i){t.classList.toggle("on",i==n)});S.forEach(function(s,i){s.hidden=i!=n});document.documentElement.style.setProperty("--c",C[n]);document.getElementById("pv").disabled=n==0;document.getElementById("nx").disabled=n==6;window.scrollTo(0,0)}
+function go(n){cur=n;T.forEach(function(t,i){t.classList.toggle("on",i==n)});S.forEach(function(s,i){s.hidden=i!=n});document.documentElement.style.setProperty("--c",C[n]);document.getElementById("pv").disabled=n==0;document.getElementById("nx").disabled=n==5;window.scrollTo(0,0)}
 document.getElementById("pv").onclick=function(){go(cur-1)};
 document.getElementById("nx").onclick=function(){go(cur+1)};
 go(0);

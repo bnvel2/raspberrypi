@@ -88,8 +88,7 @@ code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padd
 <tr><td>Passerelle (routeur)</td><td>172.16.0.2</td><td>172.16.128.2</td></tr>
 <tr><td>Interface du routeur</td><td>Gi0/0</td><td>Gi0/1</td></tr>
 <tr><td>Port du switch (câble)</td><td>Fa0/1</td><td>Fa0/5</td></tr></table></div>
-<p>Deux câbles relient le routeur au switch : un par VLAN. Chaque interface du routeur porte l’adresse .2 de son sous-réseau, libre dans chaque plage, et sert de passerelle aux PCs (la même adresse sur le routeur et sur les PCs).</p>
-<p><b>Question 4 du contrôle :</b> les VLANs isolent les sous-réseaux au niveau 2, donc sans routeur les PCs ne se voient pas. La passerelle permet une communication contrôlée entre VLANs, car c’est le routeur qui assure le routage inter-VLAN.</p></section>
+<p>Deux câbles relient le routeur au switch : un par VLAN. Chaque interface du routeur porte l’adresse .2 de son sous-réseau, libre dans chaque plage, et sert de passerelle aux PCs (la même adresse sur le routeur et sur les PCs).</p></section>
 
 <section id="s" style="--c:#1d9e75"><h2>Schéma synoptique</h2>
 <svg class="sv" viewBox="0 0 680 560" role="img" aria-label="Schéma synoptique par blocs : Router0 avec interfaces Gi0/0 et Gi0/1 relié au switch, VLAN 10 et VLAN 20 avec adresses IP des PC">
@@ -235,24 +234,24 @@ Switch#write memory</pre>
 </main>
 <script>
 var Q=[
-["Quel masque pour obtenir 2 sous-réseaux à partir de 172.16.0.0/16 ?",["255.255.192.0","255.255.128.0","255.255.255.0","255.255.0.128"],1,"Un bit emprunté donne 2 sous-réseaux : /17 = 255.255.128.0."],
-["Adresse réseau du 2ème sous-réseau ?",["172.16.64.0","172.16.127.0","172.16.192.0","172.16.128.0"],3,"Le 1er bloc /17 se termine à 172.16.127.255, le 2ème commence à 172.16.128.0."],
-["Broadcast du 1er sous-réseau ?",["172.16.127.255","172.16.255.255","172.16.128.255","172.16.127.254"],0,"Tous les bits hôtes à 1 : 172.16.127.255."],
-["Dernière adresse utilisable du 2ème sous-réseau ?",["172.16.255.255","172.16.128.254","172.16.192.255","172.16.255.254"],3,"Juste avant le broadcast 172.16.255.255."],
-["Adresses utilisables par sous-réseau /17 ?",["126","32 768","32 766","65 534"],2,"2^15 − 2 = 32 766."],
-["Rôle principal d’un VLAN ?",["Augmenter le débit","Séparer des domaines de broadcast sur un même switch","Attribuer des IP","Chiffrer le trafic"],1,"Il crée des réseaux de niveau 2 isolés."],
-["Mode des ports du switch reliés aux PCs et au routeur dans ce TP ?",["trunk","dynamic","access","no switchport"],2,"Chaque câble n’appartient qu’à un seul VLAN : ports en mode access."],
-["Pourquoi deux câbles et deux interfaces du routeur ?",["Pour doubler le débit","Une interface par VLAN, qui sert de passerelle à son sous-réseau","Pour éviter le spanning-tree","C’est obligatoire sur tout routeur"],1,"Gi0/0 est la passerelle du VLAN 10, Gi0/1 celle du VLAN 20."],
-["Pourquoi « no shutdown » sur Gi0/0 et Gi0/1 ?",["Interfaces désactivées par défaut sur un routeur Cisco","Sauvegarder","Effacer la config","Activer le routage du switch"],0,"Sans cette commande, les interfaces restent down et le ping ne passe pas."],
-["Passerelle de PC3 ?",["172.16.0.2","172.16.128.1","172.16.255.254","172.16.128.2"],3,"Adresse de Gi0/1, dans le même sous-réseau que PC3."]];
+["Quel masque pour obtenir 2 sous-réseaux à partir de 172.16.0.0/16 ?", ["255.255.192.0", "255.255.128.0", "255.255.255.0", "255.255.0.128"]],
+["Adresse réseau du 2ème sous-réseau ?", ["172.16.64.0", "172.16.127.0", "172.16.192.0", "172.16.128.0"]],
+["Broadcast du 1er sous-réseau ?", ["172.16.127.255", "172.16.255.255", "172.16.128.255", "172.16.127.254"]],
+["Dernière adresse utilisable du 2ème sous-réseau ?", ["172.16.255.255", "172.16.128.254", "172.16.192.255", "172.16.255.254"]],
+["Adresses utilisables par sous-réseau /17 ?", ["126", "32 768", "32 766", "65 534"]],
+["Rôle principal d’un VLAN ?", ["Augmenter le débit", "Séparer des domaines de broadcast sur un même switch", "Attribuer des IP", "Chiffrer le trafic"]],
+["Mode des ports du switch reliés aux PCs et au routeur dans ce TP ?", ["trunk", "dynamic", "access", "no switchport"]],
+["Pourquoi deux câbles et deux interfaces du routeur ?", ["Pour doubler le débit", "Une interface par VLAN, qui sert de passerelle à son sous-réseau", "Pour éviter le spanning-tree", "C’est obligatoire sur tout routeur"]],
+["Pourquoi « no shutdown » sur Gi0/0 et Gi0/1 ?", ["Interfaces désactivées par défaut sur un routeur Cisco", "Sauvegarder", "Effacer la config", "Activer le routage du switch"]],
+["Passerelle de PC3 ?", ["172.16.0.2", "172.16.128.1", "172.16.255.254", "172.16.128.2"]]],K=atob("MTMwMzIxMjEwMw==");
 var sc=0,done=0,L=document.getElementById("ql");
 Q.forEach(function(q,i){var d=document.createElement("div");d.className="q";var h="<p>"+(i+1)+". "+q[0]+"</p>";
 q[1].forEach(function(o,j){h+="<button data-j='"+j+"'>"+o+"</button>"});
 d.innerHTML=h+"<p class='ex'></p>";
 d.querySelectorAll("button").forEach(function(b){b.onclick=function(){
 if(d.dataset.d)return;d.dataset.d=1;done++;var j=+b.dataset.j;
-if(j==q[2]){sc++;b.className="ok"}else{b.className="ko";d.querySelectorAll("button")[q[2]].className="ok"}
-var e=d.querySelector(".ex");e.style.display="block";e.textContent=q[3];
+if(j==K[i]){sc++;b.className="ok"}else{b.className="ko"}
+var e=d.querySelector(".ex");e.style.display="block";e.textContent=j==K[i]?"Bonne réponse.":"Mauvaise réponse : revois cette notion, le corrigé est chez ton professeur.";
 document.getElementById("sc").textContent="Score : "+sc+" / 10"+(done==10?" - terminé":"")}});
 L.appendChild(d)});
 var T=document.querySelectorAll("nav button");

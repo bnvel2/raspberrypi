@@ -144,10 +144,8 @@ ul.obj{padding-left:20px}
   </section>
 
   <section class="panel" id="adressage" data-label="🔢 Adressage"       data-h="160"></section>
-  <section class="panel" id="config"    data-label="⌨️ Config CLI"       data-h="270"></section>
   <section class="panel" id="tests"     data-label="✅ Vérifications"    data-h="340"></section>
   <section class="panel" id="qcm"       data-label="📝 QCM"              data-h="45"></section>
-  <section class="panel" id="corrige"   data-label="🔑 Corrigé"          data-h="0"></section>
 </main>
 
 <script>
@@ -200,93 +198,6 @@ const TP = {
       ["FAI", "Gi0/1", "SRV-WEB", "Fa0", "Croisé", "Réseau serveur 10.10.10.0/24"]
     ]
   },
-  configs: [
-    { appareil: "Box — routeur Cisco 2911", lignes: `! Base
-Router>enable
-Router#configure terminal
-Router(config)#hostname Box
-Box(config)#no ip domain-lookup
-Box(config)#enable secret cisco
-Box(config)#line console 0
-Box(config-line)#password cisco
-Box(config-line)#login
-Box(config-line)#logging synchronous
-Box(config-line)#exit
-! Interface LAN (côté PC)
-Box(config)#interface gigabitEthernet 0/0
-Box(config-if)#description LAN vers SW1
-Box(config-if)#ip address 192.168.1.1 255.255.255.0
-Box(config-if)#ip nat inside
-Box(config-if)#no shutdown
-Box(config-if)#exit
-! Interface publique (côté FAI)
-Box(config)#interface gigabitEthernet 0/1
-Box(config-if)#description WAN vers FAI
-Box(config-if)#ip address 88.89.90.91 255.255.255.248
-Box(config-if)#ip nat outside
-Box(config-if)#no shutdown
-Box(config-if)#exit
-! DHCP : on exclut .1 à .49 et .201 à .254, il reste .50 à .200
-Box(config)#ip dhcp excluded-address 192.168.1.1 192.168.1.49
-Box(config)#ip dhcp excluded-address 192.168.1.201 192.168.1.254
-Box(config)#ip dhcp pool LAN
-Box(dhcp-config)#network 192.168.1.0 255.255.255.0
-Box(dhcp-config)#default-router 192.168.1.1
-Box(dhcp-config)#dns-server 10.10.10.10
-Box(dhcp-config)#exit
-! NAT/PAT : tout le LAN sort avec 88.89.90.91
-Box(config)#access-list 1 permit 192.168.1.0 0.0.0.255
-Box(config)#ip nat inside source list 1 interface gigabitEthernet 0/1 overload
-! Route par défaut vers le FAI
-Box(config)#ip route 0.0.0.0 0.0.0.0 88.89.90.89
-Box(config)#end
-Box#write memory` },
-    { appareil: "FAI — routeur Cisco 2911", lignes: `! Base
-Router>enable
-Router#configure terminal
-Router(config)#hostname FAI
-FAI(config)#no ip domain-lookup
-FAI(config)#enable secret cisco
-FAI(config)#line console 0
-FAI(config-line)#password cisco
-FAI(config-line)#login
-FAI(config-line)#logging synchronous
-FAI(config-line)#exit
-! Côté Box
-FAI(config)#interface gigabitEthernet 0/0
-FAI(config-if)#description Lien vers Box
-FAI(config-if)#ip address 88.89.90.89 255.255.255.248
-FAI(config-if)#no shutdown
-FAI(config-if)#exit
-! Côté serveur
-FAI(config)#interface gigabitEthernet 0/1
-FAI(config-if)#description Reseau du serveur Web
-FAI(config-if)#ip address 10.10.10.1 255.255.255.0
-FAI(config-if)#no shutdown
-FAI(config-if)#end
-FAI#write memory` },
-    { appareil: "SW1 — switch Cisco 2960-24TT", lignes: `! Base
-Switch>enable
-Switch#configure terminal
-Switch(config)#hostname SW1
-SW1(config)#no ip domain-lookup
-SW1(config)#enable secret cisco
-! Ports des PC (VLAN 1 par défaut)
-SW1(config)#interface range fastEthernet 0/1 - 4
-SW1(config-if-range)#switchport mode access
-SW1(config-if-range)#exit
-! Port vers la Box
-SW1(config)#interface gigabitEthernet 0/1
-SW1(config-if)#description Vers Box Gi0/0
-SW1(config-if)#end
-SW1#write memory` }
-  ],
-  configNotes: [
-    "SRV-WEB (onglet Config) : FastEthernet0 = 10.10.10.10 / 255.255.255.0, passerelle 10.10.10.1, DNS 10.10.10.10. Services > HTTP : On. Services > DNS : On, avec un enregistrement A www.monsite.com → 10.10.10.10.",
-    "PC1 à PC4 (Desktop > IP Configuration) : choisir DHCP. Ils reçoivent une adresse entre 192.168.1.50 et .200, la passerelle 192.168.1.1 et le DNS 10.10.10.10.",
-    "Le routeur FAI n’a pas de route à configurer : ses deux réseaux sont directement connectés et, grâce au NAT, il ne voit que l’adresse 88.89.90.91.",
-    "Limite de Packet Tracer : si le message « Continue with configuration dialog? » apparaît au démarrage d’un routeur, répondre no. Dans la réalité, Internet n’achemine pas les adresses privées comme 10.10.10.0/24 : ici le FAI simule Internet pour le TP."
-  ],
   tests: [
     { titre: "Contrôles sur la Box", lignes: `Box#show ip interface brief
 Box#show ip dhcp binding
@@ -301,6 +212,7 @@ C:\\>ping 88.89.90.89
 C:\\>ping 10.10.10.10
 C:\\>ping www.monsite.com` }
   ],
+  conseils: ["SRV-WEB (onglet Config) : FastEthernet0 = 10.10.10.10 / 255.255.255.0, passerelle 10.10.10.1, DNS 10.10.10.10. Services > HTTP : On. Services > DNS : On, avec un enregistrement A www.monsite.com → 10.10.10.10.", "PC1 à PC4 (Desktop > IP Configuration) : choisir DHCP. Ils reçoivent une adresse entre 192.168.1.50 et .200, la passerelle 192.168.1.1 et le DNS 10.10.10.10.", "Limite de Packet Tracer : si le message « Continue with configuration dialog? » apparaît au démarrage d’un routeur, répondre no. Dans la réalité, Internet n’achemine pas les adresses privées comme 10.10.10.0/24 : ici le FAI simule Internet pour le TP."],
   testsNotes: [
     "show ip interface brief : Gi0/0 et Gi0/1 doivent être « up / up » sur la Box et sur le FAI.",
     "ipconfig /all : adresse entre 192.168.1.50 et .200, passerelle 192.168.1.1, DNS 10.10.10.10. Si le PC reste en 169.254.x.x, vérifier les liens verts puis refaire ipconfig /renew.",
@@ -308,29 +220,29 @@ C:\\>ping www.monsite.com` }
     "Desktop > Web Browser : http://10.10.10.10 puis http://www.monsite.com affichent la page d’accueil du serveur.",
     "show ip nat translations : les adresses 192.168.1.x apparaissent traduites en 88.89.90.91 ; show ip dhcp binding liste les 4 baux."
   ],
-  /* 20 questions : r = index (0=A, 1=B, 2=C, 3=D) de la bonne réponse. */
   qcm: [
-    { q: "Quelle plage d’adresses le serveur DHCP de la Box distribue-t-il aux PC ?", o: ["192.168.1.1 à 192.168.1.254", "192.168.1.50 à 192.168.1.200", "192.168.1.2 à 192.168.1.100", "192.168.1.100 à 192.168.1.250"], r: 1, e: "La plage imposée est .50 à .200. La Box exclut .1 à .49 et .201 à .254 pour ne distribuer que cette partie." },
-    { q: "Quelle commande retire les adresses .1 à .49 de la distribution DHCP ?", o: ["ip dhcp excluded-address 192.168.1.1 192.168.1.49", "ip dhcp pool 192.168.1.1 192.168.1.49", "network 192.168.1.1 192.168.1.49", "default-router 192.168.1.1"], r: 0, e: "excluded-address se tape en configuration globale. network déclare le réseau du pool et default-router donne la passerelle : aucune des deux n’exclut d’adresses." },
-    { q: "Quelle commande active le PAT avec l’adresse publique de la Box ?", o: ["ip nat inside", "ip route 0.0.0.0 0.0.0.0 88.89.90.89", "ip nat inside source list 1 interface gigabitEthernet 0/1 overload", "ip dhcp pool LAN"], r: 2, e: "Le mot overload permet à plusieurs PC de partager 88.89.90.91, distingués par leur numéro de port. ip nat inside ne fait que repérer le côté privé d’une interface." },
-    { q: "Le prompt Box(dhcp-config)# indique que l’on est en mode :", o: ["configuration d’interface", "configuration d’un pool DHCP", "configuration globale", "mode privilégié"], r: 1, e: "On y arrive avec ip dhcp pool LAN. Le prompt d’une interface est (config-if), celui de la configuration globale (config) et celui du mode privilégié se termine par #." },
-    { q: "Quel câble relie Gi0/1 de la Box à Gi0/0 du routeur FAI ?", o: ["Câble console", "Câble série", "Câble droit", "Câble croisé"], r: 3, e: "Deux équipements de même nature (routeur–routeur) se relient en Ethernet par un câble croisé. Le câble droit relie des équipements de nature différente, comme un PC et un switch." },
-    { q: "Pourquoi 88.89.90.91 est-elle une adresse valide pour la Box ?", o: ["Elle appartient au réseau 88.89.90.88/29, dont les hôtes vont de .89 à .94", "C’est l’adresse réseau de 88.89.90.88/29", "C’est l’adresse de diffusion de 88.89.90.88/29", "C’est une adresse privée"], r: 0, e: "Un /29 contient 8 adresses : .88 est l’adresse réseau, .89 à .94 sont les hôtes et .95 est la diffusion. L’adresse .91 est donc un hôte valide." },
-    { q: "Quelle adresse source le serveur Web voit-il quand PC1 le contacte ?", o: ["192.168.1.50", "192.168.1.1", "10.10.10.1", "88.89.90.91"], r: 3, e: "La Box remplace l’adresse source privée du PC par l’adresse de son interface publique Gi0/1, soit 88.89.90.91." },
-    { q: "Que signifie ip nat inside sur l’interface Gi0/0 de la Box ?", o: ["Gi0/0 est du côté d’Internet", "Gi0/0 reçoit une adresse publique", "Gi0/0 est du côté du réseau privé, dont les adresses seront traduites", "Gi0/0 distribue les adresses DHCP"], r: 2, e: "inside désigne le côté privé et outside le côté public. Le DHCP n’est pas lié à cette commande." },
-    { q: "Un PC affiche l’adresse 169.254.12.5. Quelle est la cause probable ?", o: ["Le serveur Web est éteint", "Le PC n’a reçu aucune réponse d’un serveur DHCP", "Le NAT est mal configuré", "Le DNS est faux"], r: 1, e: "Une adresse 169.254.x.x est attribuée par le PC lui-même (APIPA) quand le DHCP ne répond pas. Il faut vérifier le câble, le port du switch et le pool DHCP de la Box." },
-    { q: "Quelle commande, tapée sur la Box, liste les baux DHCP attribués ?", o: ["show ip route", "show ip nat translations", "show ip interface brief", "show ip dhcp binding"], r: 3, e: "show ip dhcp binding affiche chaque adresse attribuée avec l’adresse MAC du PC. Les autres commandes montrent les routes, le NAT et l’état des interfaces." },
-    { q: "Quelle commande affiche les correspondances entre adresses privées et adresse publique ?", o: ["show ip dhcp binding", "show running-config", "show ip nat translations", "show vlan brief"], r: 2, e: "show ip nat translations liste les traductions en cours, par exemple 192.168.1.50 devenue 88.89.90.91." },
-    { q: "Pourquoi n’a-t-on configuré aucune route sur le routeur FAI ?", o: ["Ses deux réseaux sont directement connectés et il ne voit que 88.89.90.91", "Le routage dynamique est actif par défaut", "Le switch SW1 fait le routage à sa place", "Le serveur Web fait le routage à sa place"], r: 0, e: "Le FAI connaît 88.89.90.88/29 et 10.10.10.0/24 par ses interfaces. Grâce au NAT, il ne voit jamais les adresses 192.168.1.x." },
-    { q: "Quel est le port TCP par défaut du protocole HTTP ?", o: ["22", "53", "80", "443"], r: 2, e: "22 correspond à SSH, 53 au DNS et 443 à HTTPS." },
-    { q: "Quel est le rôle d’un serveur DNS ?", o: ["Traduire un nom de domaine en adresse IP", "Attribuer automatiquement des adresses IP", "Traduire les adresses privées en adresse publique", "Filtrer le trafic entrant"], r: 0, e: "Ici le DNS traduit www.monsite.com en 10.10.10.10. L’attribution d’adresses est le rôle du DHCP et la traduction privée/publique celui du NAT." },
-    { q: "Dans l’ordre, quelles sont les 4 étapes d’une attribution DHCP ?", o: ["Request, Offer, Discover, Acknowledge", "Offer, Discover, Acknowledge, Request", "Discover, Request, Offer, Acknowledge", "Discover, Offer, Request, Acknowledge"], r: 3, e: "C’est la séquence DORA : le client cherche un serveur (Discover), le serveur propose (Offer), le client demande (Request) et le serveur confirme (Acknowledge)." },
-    { q: "Laquelle de ces adresses est une adresse privée (RFC 1918) ?", o: ["172.32.1.1", "172.16.5.4", "192.169.1.1", "88.89.90.91"], r: 1, e: "Les adresses privées sont 10.0.0.0/8, 172.16.0.0 à 172.31.255.255 et 192.168.0.0/16. Les trois autres propositions sont publiques." },
-    { q: "À quelle couche du modèle OSI travaille un routeur ?", o: ["Couche 1 (physique)", "Couche 2 (liaison)", "Couche 3 (réseau)", "Couche 4 (transport)"], r: 2, e: "Un routeur décide du chemin d’après les adresses IP, qui sont de la couche 3. Un switch travaille en couche 2 avec les adresses MAC." },
-    { q: "Quelle est la différence entre TCP et UDP ?", o: ["UDP garantit la livraison, pas TCP", "TCP est plus rapide car il n’établit pas de connexion", "UDP est le protocole utilisé par HTTP", "TCP est orienté connexion, UDP ne l’est pas"], r: 3, e: "TCP établit une connexion et vérifie la livraison, ce qui convient à HTTP. UDP envoie sans connexion, plus léger mais sans garantie." },
-    { q: "Quelle est la taille d’une adresse MAC ?", o: ["32 bits", "48 bits", "64 bits", "128 bits"], r: 1, e: "Une adresse MAC fait 48 bits, soit 6 octets écrits en hexadécimal. 32 bits correspond à une adresse IPv4 et 128 bits à une adresse IPv6." },
-    { q: "Pourquoi préférer SSH à Telnet pour administrer un routeur ?", o: ["SSH chiffre les échanges alors que Telnet les envoie en clair", "SSH est plus rapide", "Telnet est interdit sur les routeurs Cisco", "SSH ne demande pas de mot de passe"], r: 0, e: "Avec Telnet, le mot de passe circule en clair sur le réseau. SSH chiffre toute la session." }
-  ]
+    {"q": "Quelle plage d’adresses le serveur DHCP de la Box distribue-t-il aux PC ?", "o": ["192.168.1.1 à 192.168.1.254", "192.168.1.50 à 192.168.1.200", "192.168.1.2 à 192.168.1.100", "192.168.1.100 à 192.168.1.250"]},
+    {"q": "Quelle commande retire les adresses .1 à .49 de la distribution DHCP ?", "o": ["ip dhcp excluded-address 192.168.1.1 192.168.1.49", "ip dhcp pool 192.168.1.1 192.168.1.49", "network 192.168.1.1 192.168.1.49", "default-router 192.168.1.1"]},
+    {"q": "Quelle commande active le PAT avec l’adresse publique de la Box ?", "o": ["ip nat inside", "ip route 0.0.0.0 0.0.0.0 88.89.90.89", "ip nat inside source list 1 interface gigabitEthernet 0/1 overload", "ip dhcp pool LAN"]},
+    {"q": "Le prompt Box(dhcp-config)# indique que l’on est en mode :", "o": ["configuration d’interface", "configuration d’un pool DHCP", "configuration globale", "mode privilégié"]},
+    {"q": "Quel câble relie Gi0/1 de la Box à Gi0/0 du routeur FAI ?", "o": ["Câble console", "Câble série", "Câble droit", "Câble croisé"]},
+    {"q": "Pourquoi 88.89.90.91 est-elle une adresse valide pour la Box ?", "o": ["Elle appartient au réseau 88.89.90.88/29, dont les hôtes vont de .89 à .94", "C’est l’adresse réseau de 88.89.90.88/29", "C’est l’adresse de diffusion de 88.89.90.88/29", "C’est une adresse privée"]},
+    {"q": "Quelle adresse source le serveur Web voit-il quand PC1 le contacte ?", "o": ["192.168.1.50", "192.168.1.1", "10.10.10.1", "88.89.90.91"]},
+    {"q": "Que signifie ip nat inside sur l’interface Gi0/0 de la Box ?", "o": ["Gi0/0 est du côté d’Internet", "Gi0/0 reçoit une adresse publique", "Gi0/0 est du côté du réseau privé, dont les adresses seront traduites", "Gi0/0 distribue les adresses DHCP"]},
+    {"q": "Un PC affiche l’adresse 169.254.12.5. Quelle est la cause probable ?", "o": ["Le serveur Web est éteint", "Le PC n’a reçu aucune réponse d’un serveur DHCP", "Le NAT est mal configuré", "Le DNS est faux"]},
+    {"q": "Quelle commande, tapée sur la Box, liste les baux DHCP attribués ?", "o": ["show ip route", "show ip nat translations", "show ip interface brief", "show ip dhcp binding"]},
+    {"q": "Quelle commande affiche les correspondances entre adresses privées et adresse publique ?", "o": ["show ip dhcp binding", "show running-config", "show ip nat translations", "show vlan brief"]},
+    {"q": "Pourquoi n’a-t-on configuré aucune route sur le routeur FAI ?", "o": ["Ses deux réseaux sont directement connectés et il ne voit que 88.89.90.91", "Le routage dynamique est actif par défaut", "Le switch SW1 fait le routage à sa place", "Le serveur Web fait le routage à sa place"]},
+    {"q": "Quel est le port TCP par défaut du protocole HTTP ?", "o": ["22", "53", "80", "443"]},
+    {"q": "Quel est le rôle d’un serveur DNS ?", "o": ["Traduire un nom de domaine en adresse IP", "Attribuer automatiquement des adresses IP", "Traduire les adresses privées en adresse publique", "Filtrer le trafic entrant"]},
+    {"q": "Dans l’ordre, quelles sont les 4 étapes d’une attribution DHCP ?", "o": ["Request, Offer, Discover, Acknowledge", "Offer, Discover, Acknowledge, Request", "Discover, Request, Offer, Acknowledge", "Discover, Offer, Request, Acknowledge"]},
+    {"q": "Laquelle de ces adresses est une adresse privée (RFC 1918) ?", "o": ["172.32.1.1", "172.16.5.4", "192.169.1.1", "88.89.90.91"]},
+    {"q": "À quelle couche du modèle OSI travaille un routeur ?", "o": ["Couche 1 (physique)", "Couche 2 (liaison)", "Couche 3 (réseau)", "Couche 4 (transport)"]},
+    {"q": "Quelle est la différence entre TCP et UDP ?", "o": ["UDP garantit la livraison, pas TCP", "TCP est plus rapide car il n’établit pas de connexion", "UDP est le protocole utilisé par HTTP", "TCP est orienté connexion, UDP ne l’est pas"]},
+    {"q": "Quelle est la taille d’une adresse MAC ?", "o": ["32 bits", "48 bits", "64 bits", "128 bits"]},
+    {"q": "Pourquoi préférer SSH à Telnet pour administrer un routeur ?", "o": ["SSH chiffre les échanges alors que Telnet les envoie en clair", "SSH est plus rapide", "Telnet est interdit sur les routeurs Cisco", "SSH ne demande pas de mot de passe"]}
+  ],
+  cle: "MTAyMTMwMzIxMzIwMjAzMTIzMTA="
 };
 /* =============================================================== */
 
@@ -376,6 +288,7 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
   TP.enonce.forEach(t => s.append(el("p", "", t)));
   s.append(el("h3", "", "Objectifs")); const ul = el("ul", "obj"); TP.objectifs.forEach(o => ul.append(el("li", "", o))); s.append(ul);
   s.append(el("h3", "", "Matériel")); const um = el("ul", "obj"); TP.materiel.forEach(o => um.append(el("li", "", o))); s.append(um);
+  s.append(el("h3", "", "Conseils pour Packet Tracer")); TP.conseils.forEach(o => s.append(el("div", "note", o)));
 })();
 
 /* Adressage */
@@ -388,12 +301,6 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
 })();
 
 /* Configuration CLI */
-(function () {
-  const s = P("config"); s.append(el("h2", "", "Configuration CLI"));
-  s.append(el("div", "note", "Chaque commande est précédée de son prompt. Le bouton « Copier » ne copie que les commandes, sans les prompts."));
-  TP.configs.forEach(c => s.append(code(c.appareil, c.lignes, hue("config"))));
-  (TP.configNotes || []).forEach(n => s.append(el("div", "note", n)));
-})();
 
 /* Vérifications */
 (function () {
@@ -420,23 +327,15 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
     let ok = 0;
     TP.qcm.forEach((q, i) => {
       const ch = document.querySelector('input[name="q' + i + '"]:checked');
-      const good = ch && Number(ch.value) === q.r; if (good) ok++;
+      const good = ch && ch.value === atob(TP.cle)[i]; if (good) ok++;
       cards[i].classList.toggle("ok", !!good); cards[i].classList.toggle("ko", !good);
     });
-    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — explications dans l’onglet Corrigé";
+    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — le corrigé est chez ton professeur";
   };
   s.append(btn, sc);
 })();
 
 /* Corrigé */
-(function () {
-  const s = P("corrige"); s.append(el("h2", "", "Corrigé du QCM"));
-  const g = el("p", "grille", TP.qcm.map((q, i) => (i + 1) + "-" + L[q.r]).join("  ·  ")); s.append(g);
-  TP.qcm.forEach((q, i) => {
-    const c = el("div", "q"); c.append(el("p", "", (i + 1) + ". " + q.q));
-    c.append(el("div", "", "Réponse " + L[q.r] + " — " + q.o[q.r])); c.append(el("div", "note", q.e)); s.append(c);
-  });
-})();
 
 /* Onglets */
 const panels = Array.from(document.querySelectorAll("section.panel")), nav = P("tabs");

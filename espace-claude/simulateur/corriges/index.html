@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrigés des TP – enseignant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+</head>
+<body>
+<header><h1>Corrigés des TP</h1><p>Réservé à l’enseignant. Chaque page contient le TP complet avec ses configurations et ses réponses.</p></header>
+<main>
+  <div class="grid">
+    <a class="card ens" href="lab-vlan-router-on-a-stick.html"><b>Lab VLAN et router-on-a-stick</b></a>
+    <a class="card ens" href="tp-2-sous-reseaux-2-vlans.html"><b>TP 2 sous-réseaux, 2 VLAN</b></a>
+    <a class="card ens" href="tp-dhcp-serveur-web.html"><b>TP DHCP et serveur Web (version complète)</b></a>
+    <a class="card ens" href="../docs/tp-dhcp-web-corrige-enseignant.html"><b>TP DHCP et serveur Web distant : corrigé et barème</b></a>
+    <a class="card ens" href="tp-box-dhcp-nat.html"><b>TP box : DHCP et NAT</b></a>
+    <a class="card ens" href="tp-nat-pat-rip.html"><b>TP NAT, PAT et RIP</b></a>
+    <a class="card ens" href="tp-pare-feu-asa-dmz.html"><b>TP pare-feu ASA 5506-X</b></a>
+    <a class="card ens" href="tp-depannage-vlan.html"><b>TP dépannage VLAN (5 pannes)</b></a>
+  </div>
+  <p class="note warn">Ces pages sont exclues des moteurs de recherche, mais elles ne sont pas protégées par un mot de passe : toute personne qui a l’adresse peut les ouvrir.</p>
+  <p><a href="../../index.html">Retour à l’accueil</a></p>
+</main>
+</body>
+</html>

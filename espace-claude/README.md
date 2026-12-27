@@ -8,7 +8,7 @@ En ligne : https://bnvel2.github.io/raspberrypi/espace-claude/
 ## simulateur/
 
 TP Cisco Packet Tracer (pages web), calculatrice IPv4, calculateur d'énergie et simulateur réseau dans le navigateur.
-Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
+Les corrigés enseignant sont dans `simulateur/corriges/` et `simulateur/docs/`, en `noindex`.
 
 ## logiciel/
 

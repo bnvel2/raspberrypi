@@ -79,7 +79,7 @@ ul.obj{padding-left:20px}
 <div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <header class="top">
   <h1 id="titre">TP dépannage — VLAN et router-on-a-stick (5 pannes)</h1>
-  <p id="soustitre">Cisco Packet Tracer · niveau bac pro CIEL · ticket d’incident, diagnostic, corrigé CLI</p>
+  <p id="soustitre">Cisco Packet Tracer · niveau bac pro CIEL · ticket d’incident et diagnostic</p>
 </header>
 <nav id="tabs" role="tablist" aria-label="Sections du TP"></nav>
 <main>
@@ -158,18 +158,15 @@ ul.obj{padding-left:20px}
   </section>
 
   <section class="panel" id="adressage" data-label="🔢 Adressage"       data-h="160"></section>
-  <section class="panel" id="config"    data-label="⌨️ Config CLI"       data-h="270"></section>
   <section class="panel" id="tests"     data-label="✅ Vérifications"    data-h="340"></section>
-  <section class="panel" id="depannage" data-label="🛠️ Dépannage (corrigé)" data-h="190"></section>
   <section class="panel" id="qcm"       data-label="📝 QCM"              data-h="45"></section>
-  <section class="panel" id="corrige"   data-label="🔑 Corrigé"          data-h="0"></section>
 </main>
 
 <script>
 /* ===================== DONNÉES À REMPLACER ===================== */
 const TP = {
   titre: "TP dépannage — VLAN et router-on-a-stick (5 pannes)",
-  sousTitre: "Cisco Packet Tracer · niveau bac pro CIEL · ticket d’incident, diagnostic, corrigé CLI",
+  sousTitre: "Cisco Packet Tracer · niveau bac pro CIEL · ticket d’incident et diagnostic",
   enonce: [
     "L’entreprise DATANORD a deux services : la Comptabilité (VLAN 10) et les Ressources humaines (VLAN 20). Les postes sont répartis sur deux switchs SW1 et SW2. Le routeur R1 assure le routage inter-VLAN en router-on-a-stick et distribue les adresses IP par DHCP. Le poste PC4 du responsable RH a une adresse fixe.",
     "Vendredi soir, un stagiaire a « optimisé » la configuration du réseau. Lundi matin, le service informatique reçoit le ticket ci-dessous. Vous êtes le technicien d’astreinte : vous devez retrouver les pannes, les corriger, vérifier, puis documenter votre intervention."
@@ -181,7 +178,7 @@ const TP = {
     "Corriger chaque panne en CLI et vérifier après chaque correction",
     "Compléter le tableau symptôme / cause / solution"
   ],
-  materiel: ["1 routeur Cisco 2911 (R1)", "2 switchs Cisco 2960-24TT (SW1, SW2)", "4 PC-PT (PC1 à PC4)", "Le fichier Packet Tracer de départ préparé par le professeur (configurations de l’onglet « Config CLI »)"],
+  materiel: ["1 routeur Cisco 2911 (R1)", "2 switchs Cisco 2960-24TT (SW1, SW2)", "4 PC-PT (PC1 à PC4)", "Le fichier Packet Tracer de départ préparé par le professeur"],
   ticket: {
     entetes: ["Poste", "Utilisateur / service", "Ce que dit l’utilisateur"],
     lignes: [
@@ -231,108 +228,6 @@ const TP = {
       ["SW2", "Fa0/3", "PC4", "Fa0", "Droit", "Accès VLAN 20"]
     ]
   },
-  configs: [
-    { appareil: "R1 — configuration de départ AVEC PANNES (professeur)", lignes: `! Base
-Router>enable
-Router#configure terminal
-Router(config)#hostname R1
-R1(config)#no ip domain-lookup
-R1(config)#enable secret cisco
-R1(config)#line console 0
-R1(config-line)#password cisco
-R1(config-line)#login
-R1(config-line)#exit
-! Interface physique vers SW1 : pas d'adresse IP, juste activée
-R1(config)#interface gigabitEthernet 0/0
-R1(config-if)#no shutdown
-R1(config-if)#exit
-! PANNE 3 : numeros de VLAN inverses sur les sous-interfaces
-R1(config)#interface gigabitEthernet 0/0.10
-R1(config-subif)#encapsulation dot1Q 20
-R1(config-subif)#ip address 192.168.10.1 255.255.255.0
-R1(config-subif)#exit
-R1(config)#interface gigabitEthernet 0/0.20
-R1(config-subif)#encapsulation dot1Q 10
-R1(config-subif)#ip address 192.168.20.1 255.255.255.0
-R1(config-subif)#exit
-! DHCP
-R1(config)#ip dhcp excluded-address 192.168.10.1 192.168.10.10
-R1(config)#ip dhcp excluded-address 192.168.20.1 192.168.20.10
-R1(config)#ip dhcp pool COMPTA
-! PANNE 4 : mauvais reseau dans le pool COMPTA
-R1(dhcp-config)#network 192.168.100.0 255.255.255.0
-R1(dhcp-config)#default-router 192.168.10.1
-R1(dhcp-config)#exit
-R1(config)#ip dhcp pool RH
-R1(dhcp-config)#network 192.168.20.0 255.255.255.0
-R1(dhcp-config)#default-router 192.168.20.1
-R1(dhcp-config)#exit
-R1(config)#end
-R1#write memory` },
-    { appareil: "SW1 — configuration de départ AVEC PANNES (professeur)", lignes: `! Base
-Switch>enable
-Switch#configure terminal
-Switch(config)#hostname SW1
-SW1(config)#no ip domain-lookup
-! VLAN
-SW1(config)#vlan 10
-SW1(config-vlan)#name COMPTA
-SW1(config-vlan)#exit
-SW1(config)#vlan 20
-SW1(config-vlan)#name RH
-SW1(config-vlan)#exit
-! Trunks vers R1 et vers SW2
-SW1(config)#interface fastEthernet 0/1
-SW1(config-if)#switchport mode trunk
-SW1(config-if)#exit
-SW1(config)#interface gigabitEthernet 0/1
-SW1(config-if)#switchport mode trunk
-SW1(config-if)#exit
-! Ports d'acces
-SW1(config)#interface fastEthernet 0/2
-SW1(config-if)#switchport mode access
-SW1(config-if)#switchport access vlan 10
-SW1(config-if)#exit
-! PANNE 2 : PC2 (RH) place dans le VLAN 10
-SW1(config)#interface fastEthernet 0/3
-SW1(config-if)#switchport mode access
-SW1(config-if)#switchport access vlan 10
-SW1(config-if)#exit
-SW1(config)#end
-SW1#write memory` },
-    { appareil: "SW2 — configuration de départ AVEC PANNES (professeur)", lignes: `! Base
-Switch>enable
-Switch#configure terminal
-Switch(config)#hostname SW2
-SW2(config)#no ip domain-lookup
-! VLAN
-SW2(config)#vlan 10
-SW2(config-vlan)#name COMPTA
-SW2(config-vlan)#exit
-SW2(config)#vlan 20
-SW2(config-vlan)#name RH
-SW2(config-vlan)#exit
-! PANNE 1 : le lien vers SW1 est force en mode acces au lieu de trunk
-SW2(config)#interface gigabitEthernet 0/1
-SW2(config-if)#switchport mode access
-SW2(config-if)#exit
-! Ports d'acces
-SW2(config)#interface fastEthernet 0/2
-SW2(config-if)#switchport mode access
-SW2(config-if)#switchport access vlan 10
-SW2(config-if)#exit
-SW2(config)#interface fastEthernet 0/3
-SW2(config-if)#switchport mode access
-SW2(config-if)#switchport access vlan 20
-SW2(config-if)#exit
-SW2(config)#end
-SW2#write memory` }
-  ],
-  configNotes: [
-    "Postes : PC1, PC2 et PC3 en DHCP (Desktop > IP Configuration > DHCP). PC4 en IP fixe avec la PANNE 5 : adresse 192.168.20.10, masque 255.255.255.0, passerelle 192.168.20.254 (au lieu de 192.168.20.1).",
-    "Les lignes « ! PANNE » sont des commentaires : IOS les ignore, elles n’apparaissent pas dans le running-config. Les élèves ne les voient donc pas.",
-    "Conseil : enregistrez le fichier .pkt une fois les pannes en place, avant de le distribuer. Mots de passe : cisco."
-  ],
   tests: [
     { titre: "Diagnostic côté switchs", lignes: `SW1#show vlan brief
 SW1#show interfaces trunk
@@ -356,87 +251,29 @@ C:\\>tracert 192.168.20.10` }
     "show ip dhcp binding : PC1 et PC3 en 192.168.10.x, PC2 en 192.168.20.x.",
     "Depuis PC1 : ping vers 192.168.20.10 (PC4) réussi. tracert montre 2 sauts : 192.168.10.1 puis 192.168.20.10."
   ],
-  depannage: {
-    entetes: ["N°", "Difficulté", "Symptôme observé (au moment où on traite la panne)", "Diagnostic", "Cause", "Solution"],
-    lignes: [
-      ["1", "★★", "PC3 en 169.254.x.x (pas de DHCP). PC4 ne joint personne. Tout le côté SW2 est isolé.", "SW2#show interfaces trunk → aucun trunk. SW2#show interfaces gi0/1 switchport → « Operational Mode: static access ».", "Le lien SW2 Gi0/1 vers SW1 est en mode access : les trames étiquetées VLAN 10 et 20 ne passent pas.", "SW2 Gi0/1 : switchport mode trunk"],
-      ["2", "★", "PC2 (RH) obtient une adresse mais ne joint pas PC4, qui est pourtant du même service.", "SW1#show vlan brief → Fa0/3 est dans la ligne du VLAN 10 COMPTA.", "Le port de PC2 est affecté au mauvais VLAN.", "SW1 Fa0/3 : switchport access vlan 20"],
-      ["3", "★★★", "Les postes de la Compta (PC1, PC3) reçoivent des adresses en 192.168.20.x, et PC2 (RH) n’obtient plus rien (169.254).", "R1#show interfaces g0/0.10 → « Vlan ID 20 ». R1#show interfaces g0/0.20 → « Vlan ID 10 ».", "Les numéros dot1Q sont inversés : le VLAN 10 arrive sur la sous-interface 192.168.20.1, le VLAN 20 sur 192.168.10.1.", "Supprimer et recréer les deux sous-interfaces avec encapsulation dot1Q 10 sur .10 et dot1Q 20 sur .20"],
-      ["4", "★★", "PC2 (RH) est maintenant correct, mais PC1 et PC3 (Compta) restent en 169.254.", "R1#show ip dhcp binding → aucune adresse 192.168.10.x. R1#show running-config → pool COMPTA en network 192.168.100.0.", "Le pool COMPTA ne correspond pas au réseau de la sous-interface 192.168.10.1 : le routeur ne trouve pas de pool pour le VLAN 10.", "Pool COMPTA : network 192.168.10.0 255.255.255.0, puis renouveler le DHCP sur PC1 et PC3"],
-      ["5", "★", "PC4 pingue PC2 et 192.168.20.1, mais aucun poste de la Compta.", "C:\\>ipconfig sur PC4 → passerelle 192.168.20.254.", "La passerelle de PC4 est fausse : les paquets vers les autres réseaux partent vers une adresse qui n’existe pas.", "PC4 : passerelle 192.168.20.1 (Desktop > IP Configuration)"]
-    ]
-  },
-  reparations: [
-    { titre: "Panne 1 — remettre le trunk sur SW2", lignes: `SW2>enable
-SW2#configure terminal
-SW2(config)#interface gigabitEthernet 0/1
-SW2(config-if)#switchport mode trunk
-SW2(config-if)#end
-SW2#show interfaces trunk
-SW2#write memory` },
-    { titre: "Panne 2 — remettre PC2 dans le VLAN 20 (SW1)", lignes: `SW1>enable
-SW1#configure terminal
-SW1(config)#interface fastEthernet 0/3
-SW1(config-if)#switchport access vlan 20
-SW1(config-if)#end
-SW1#show vlan brief
-SW1#write memory` },
-    { titre: "Panne 3 — corriger l’encapsulation dot1Q sur R1", lignes: `! IOS refuse que deux sous-interfaces utilisent le meme VLAN :
-! on les supprime puis on les recree proprement
-R1>enable
-R1#configure terminal
-R1(config)#no interface gigabitEthernet 0/0.10
-R1(config)#no interface gigabitEthernet 0/0.20
-R1(config)#interface gigabitEthernet 0/0.10
-R1(config-subif)#encapsulation dot1Q 10
-R1(config-subif)#ip address 192.168.10.1 255.255.255.0
-R1(config-subif)#exit
-R1(config)#interface gigabitEthernet 0/0.20
-R1(config-subif)#encapsulation dot1Q 20
-R1(config-subif)#ip address 192.168.20.1 255.255.255.0
-R1(config-subif)#end
-R1#show interfaces gigabitEthernet 0/0.10
-R1#write memory` },
-    { titre: "Panne 4 — corriger le pool DHCP COMPTA sur R1", lignes: `R1#configure terminal
-R1(config)#ip dhcp pool COMPTA
-R1(dhcp-config)#no network 192.168.100.0 255.255.255.0
-R1(dhcp-config)#network 192.168.10.0 255.255.255.0
-R1(dhcp-config)#end
-R1#write memory
-! Sur PC1 et PC3 : IP Configuration, passer en Static puis en DHCP
-R1#show ip dhcp binding` },
-    { titre: "Panne 5 — corriger la passerelle de PC4", lignes: `! Desktop > IP Configuration (Static)
-! Default Gateway : 192.168.20.1 au lieu de 192.168.20.254
-C:\\>ipconfig
-C:\\>ping 192.168.10.1` }
-  ],
-  depannageNotes: [
-    "Ordre conseillé : du bas vers le haut (switchs, puis routeur, puis DHCP, puis poste). Les étoiles indiquent la difficulté, pas l’ordre.",
-    "Pannes en cascade : tant que la panne 3 n’est pas corrigée, réparer la panne 2 fait passer PC2 en 169.254. Ce n’est pas une erreur de l’élève : c’est la panne suivante qui apparaît. À faire remarquer en classe !",
-    "Barème possible sur 20 : 2 points par panne trouvée, 1 point par panne corrigée et vérifiée, 5 points pour le tableau complété et rédigé proprement."
-  ],
   qcm: [
-    { q: "Un PC affiche l’adresse 169.254.12.7. Qu’est-ce que cela signifie ?", o: ["Il a reçu son adresse du serveur DHCP", "Il n’a reçu aucune réponse DHCP et s’est donné une adresse automatique (APIPA)", "Il est configuré en adresse IP fixe", "Il a reçu une adresse publique"], r: 1, e: "169.254.x.x est la plage APIPA : le poste n’a pas obtenu de bail DHCP. On cherche alors un problème de VLAN, de trunk ou de pool DHCP." },
-    { q: "Quelle commande, sur SW2, montre si Gi0/1 fonctionne en trunk ?", o: ["show vlan brief", "show ip route", "show ip dhcp binding", "show interfaces trunk"], r: 3, e: "show interfaces trunk liste les ports en trunk et les VLAN qu’ils transportent. show vlan brief n’affiche que les ports d’accès." },
-    { q: "Le port Gi0/1 de SW2 est en « switchport mode access ». Quelle est la conséquence ?", o: ["Les trames des VLAN 10 et 20 ne passent plus entre SW1 et SW2", "Tous les VLAN passent normalement", "Le câble est coupé physiquement", "Le routeur perd ses adresses IP"], r: 0, e: "Un port d’accès n’appartient qu’à un seul VLAN (ici le VLAN 1) : les trames étiquetées 10 et 20 envoyées par SW1 sont rejetées." },
-    { q: "Quelle commande remet PC2 (port Fa0/3 de SW1) dans le VLAN RH ?", o: ["switchport mode trunk", "encapsulation dot1Q 20", "switchport access vlan 20", "vlan 20 name RH"], r: 2, e: "En mode interface du switch, switchport access vlan 20 affecte le port au VLAN 20. encapsulation dot1Q est une commande de routeur." },
-    { q: "Dans « show vlan brief », le port Fa0/3 apparaît sur la ligne du VLAN 10. Que peut-on conclure ?", o: ["Le port est en trunk", "Le port est un port d’accès du VLAN 10", "Le port est désactivé", "Le VLAN 10 n’existe pas"], r: 1, e: "show vlan brief liste les ports d’accès de chaque VLAN. Un port trunk n’apparaît pas dans ce tableau." },
-    { q: "« R1#show interfaces gigabitEthernet 0/0.10 » affiche « Vlan ID 20 ». Où est le problème ?", o: ["L’interface est éteinte", "Le masque est faux", "L’encapsulation ne correspond pas au VLAN prévu pour cette sous-interface", "Le serveur DHCP est arrêté"], r: 2, e: "La sous-interface .10 devrait étiqueter le VLAN 10. Elle reçoit ici le trafic du VLAN 20 : les numéros dot1Q sont inversés." },
-    { q: "Sur un routeur, le numéro d’une sous-interface (.10) fixe-t-il le VLAN ?", o: ["Oui, .10 correspond toujours au VLAN 10", "Oui, à condition que le switch soit en trunk", "Non, c’est l’adresse IP qui fixe le VLAN", "Non, c’est la commande encapsulation dot1Q qui fixe le VLAN"], r: 3, e: "Le .10 n’est qu’un nom choisi pour être lisible. Seule la commande encapsulation dot1Q indique le VLAN traité, d’où la panne 3." },
-    { q: "Pourquoi supprime-t-on puis recrée-t-on les deux sous-interfaces pour corriger l’inversion ?", o: ["IOS refuse que deux sous-interfaces d’une même interface utilisent le même numéro de VLAN", "Pour remettre le DHCP à zéro", "Parce que Packet Tracer ne sait pas modifier une sous-interface", "Parce qu’il faut aussi recréer le trunk"], r: 0, e: "Si on tape encapsulation dot1Q 10 sur .10 alors que .20 l’utilise encore, IOS refuse. Recréer les deux évite le conflit." },
-    { q: "Le pool COMPTA contient « network 192.168.100.0 ». Que se passe-t-il pour les PC du VLAN 10 ?", o: ["Ils reçoivent des adresses 192.168.100.x", "Ils ne reçoivent aucune adresse : aucun pool ne correspond au réseau de l’interface 192.168.10.1", "Ils reçoivent des adresses du pool RH", "Rien, ça fonctionne quand même"], r: 1, e: "Le routeur choisit le pool dont le réseau contient l’adresse de l’interface qui reçoit la demande. Pas de correspondance, donc pas de bail : 169.254." },
-    { q: "Quelle commande affiche les adresses distribuées par le serveur DHCP du routeur ?", o: ["show ip dhcp binding", "show vlan brief", "show interfaces trunk", "show mac address-table"], r: 0, e: "show ip dhcp binding affiche les baux : adresse IP attribuée et adresse MAC du client." },
-    { q: "PC4 (192.168.20.10, passerelle 192.168.20.254) pingue PC2 mais aucun PC de la Compta. Cause la plus probable ?", o: ["Câble débranché", "Mauvais VLAN sur le port de PC4", "Passerelle par défaut incorrecte", "Pool DHCP RH faux"], r: 2, e: "PC4 joint son propre réseau, donc câble et VLAN sont bons. Pour sortir de son réseau, il passe par la passerelle, qui doit être 192.168.20.1." },
-    { q: "Quelle méthode de dépannage applique-t-on dans ce TP ?", o: ["Modifier plusieurs réglages en même temps pour gagner du temps", "Effacer la configuration et tout refaire", "Commencer par le routeur car c’est l’appareil le plus important", "Partir des couches basses (câbles, VLAN, trunk) vers les couches hautes, en testant après chaque correction"], r: 3, e: "La méthode ascendante évite de corriger au hasard. Tester après chaque correction permet de voir apparaître les pannes cachées." },
-    { q: "À quoi sert la norme 802.1Q ?", o: ["À ajouter dans la trame une étiquette avec le numéro de VLAN", "À attribuer des adresses IP automatiquement", "À chiffrer les échanges", "À calculer le meilleur chemin entre routeurs"], r: 0, e: "802.1Q insère une étiquette (tag) de 4 octets qui permet au trunk de transporter plusieurs VLAN sur un seul câble." },
-    { q: "Un switch 2960 travaille principalement à quelle couche du modèle OSI ?", o: ["Couche 1 — physique", "Couche 3 — réseau", "Couche 2 — liaison de données", "Couche 7 — application"], r: 2, e: "Le switch commute les trames grâce aux adresses MAC : c’est la couche 2. Le routeur travaille en couche 3 avec les adresses IP." },
-    { q: "Dans quel ordre se déroulent les échanges DHCP ?", o: ["Offer, Discover, Ack, Request", "Request, Offer, Discover, Ack", "Discover, Request, Offer, Ack", "Discover, Offer, Request, Ack"], r: 3, e: "Le client cherche (Discover), le serveur propose (Offer), le client demande (Request), le serveur confirme (Ack) : c’est DORA." },
-    { q: "Quel protocole utilise la commande ping ?", o: ["TCP", "ICMP", "DHCP", "ARP"], r: 1, e: "ping envoie des messages ICMP Echo Request et attend des Echo Reply." },
-    { q: "Le masque /24 s’écrit :", o: ["255.255.255.0", "255.255.0.0", "255.255.255.252", "255.0.0.0"], r: 0, e: "/24 signifie 24 bits à 1, soit trois octets à 255 : 255.255.255.0." },
-    { q: "Parmi ces adresses, laquelle est une adresse privée ?", o: ["8.8.8.8", "193.50.12.4", "192.168.20.10", "172.32.1.1"], r: 2, e: "Les plages privées sont 10.0.0.0/8, 172.16.0.0/12 (172.16 à 172.31) et 192.168.0.0/16. 172.32.1.1 est hors de la plage." },
-    { q: "Sur un PC Packet Tracer, quelle commande affiche l’adresse IP et la passerelle ?", o: ["show ip interface brief", "ping", "tracert", "ipconfig"], r: 3, e: "ipconfig s’utilise sur le PC (Command Prompt). show ip interface brief est une commande Cisco du routeur ou du switch." },
-    { q: "Quel câble relie un PC à un switch ?", o: ["Câble croisé", "Câble droit", "Câble série DCE", "Câble console"], r: 1, e: "Un PC et un switch sont des équipements de types différents : on utilise un câble droit." }
-  ]
+    {"q": "Un PC affiche l’adresse 169.254.12.7. Qu’est-ce que cela signifie ?", "o": ["Il a reçu son adresse du serveur DHCP", "Il n’a reçu aucune réponse DHCP et s’est donné une adresse automatique (APIPA)", "Il est configuré en adresse IP fixe", "Il a reçu une adresse publique"]},
+    {"q": "Quelle commande, sur SW2, montre si Gi0/1 fonctionne en trunk ?", "o": ["show vlan brief", "show ip route", "show ip dhcp binding", "show interfaces trunk"]},
+    {"q": "Le port Gi0/1 de SW2 est en « switchport mode access ». Quelle est la conséquence ?", "o": ["Les trames des VLAN 10 et 20 ne passent plus entre SW1 et SW2", "Tous les VLAN passent normalement", "Le câble est coupé physiquement", "Le routeur perd ses adresses IP"]},
+    {"q": "Quelle commande remet PC2 (port Fa0/3 de SW1) dans le VLAN RH ?", "o": ["switchport mode trunk", "encapsulation dot1Q 20", "switchport access vlan 20", "vlan 20 name RH"]},
+    {"q": "Dans « show vlan brief », le port Fa0/3 apparaît sur la ligne du VLAN 10. Que peut-on conclure ?", "o": ["Le port est en trunk", "Le port est un port d’accès du VLAN 10", "Le port est désactivé", "Le VLAN 10 n’existe pas"]},
+    {"q": "« R1#show interfaces gigabitEthernet 0/0.10 » affiche « Vlan ID 20 ». Où est le problème ?", "o": ["L’interface est éteinte", "Le masque est faux", "L’encapsulation ne correspond pas au VLAN prévu pour cette sous-interface", "Le serveur DHCP est arrêté"]},
+    {"q": "Sur un routeur, le numéro d’une sous-interface (.10) fixe-t-il le VLAN ?", "o": ["Oui, .10 correspond toujours au VLAN 10", "Oui, à condition que le switch soit en trunk", "Non, c’est l’adresse IP qui fixe le VLAN", "Non, c’est la commande encapsulation dot1Q qui fixe le VLAN"]},
+    {"q": "Pourquoi supprime-t-on puis recrée-t-on les deux sous-interfaces pour corriger l’inversion ?", "o": ["IOS refuse que deux sous-interfaces d’une même interface utilisent le même numéro de VLAN", "Pour remettre le DHCP à zéro", "Parce que Packet Tracer ne sait pas modifier une sous-interface", "Parce qu’il faut aussi recréer le trunk"]},
+    {"q": "Le pool COMPTA contient « network 192.168.100.0 ». Que se passe-t-il pour les PC du VLAN 10 ?", "o": ["Ils reçoivent des adresses 192.168.100.x", "Ils ne reçoivent aucune adresse : aucun pool ne correspond au réseau de l’interface 192.168.10.1", "Ils reçoivent des adresses du pool RH", "Rien, ça fonctionne quand même"]},
+    {"q": "Quelle commande affiche les adresses distribuées par le serveur DHCP du routeur ?", "o": ["show ip dhcp binding", "show vlan brief", "show interfaces trunk", "show mac address-table"]},
+    {"q": "PC4 (192.168.20.10, passerelle 192.168.20.254) pingue PC2 mais aucun PC de la Compta. Cause la plus probable ?", "o": ["Câble débranché", "Mauvais VLAN sur le port de PC4", "Passerelle par défaut incorrecte", "Pool DHCP RH faux"]},
+    {"q": "Quelle méthode de dépannage applique-t-on dans ce TP ?", "o": ["Modifier plusieurs réglages en même temps pour gagner du temps", "Effacer la configuration et tout refaire", "Commencer par le routeur car c’est l’appareil le plus important", "Partir des couches basses (câbles, VLAN, trunk) vers les couches hautes, en testant après chaque correction"]},
+    {"q": "À quoi sert la norme 802.1Q ?", "o": ["À ajouter dans la trame une étiquette avec le numéro de VLAN", "À attribuer des adresses IP automatiquement", "À chiffrer les échanges", "À calculer le meilleur chemin entre routeurs"]},
+    {"q": "Un switch 2960 travaille principalement à quelle couche du modèle OSI ?", "o": ["Couche 1 — physique", "Couche 3 — réseau", "Couche 2 — liaison de données", "Couche 7 — application"]},
+    {"q": "Dans quel ordre se déroulent les échanges DHCP ?", "o": ["Offer, Discover, Ack, Request", "Request, Offer, Discover, Ack", "Discover, Request, Offer, Ack", "Discover, Offer, Request, Ack"]},
+    {"q": "Quel protocole utilise la commande ping ?", "o": ["TCP", "ICMP", "DHCP", "ARP"]},
+    {"q": "Le masque /24 s’écrit :", "o": ["255.255.255.0", "255.255.0.0", "255.255.255.252", "255.0.0.0"]},
+    {"q": "Parmi ces adresses, laquelle est une adresse privée ?", "o": ["8.8.8.8", "193.50.12.4", "192.168.20.10", "172.32.1.1"]},
+    {"q": "Sur un PC Packet Tracer, quelle commande affiche l’adresse IP et la passerelle ?", "o": ["show ip interface brief", "ping", "tracert", "ipconfig"]},
+    {"q": "Quel câble relie un PC à un switch ?", "o": ["Câble croisé", "Câble droit", "Câble série DCE", "Câble console"]}
+  ],
+  cle: "MTMwMjEyMzAxMDIzMDIzMTAyMzE="
 };
 /* =============================================================== */
 
@@ -494,12 +331,6 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
 })();
 
 /* Configuration CLI */
-(function () {
-  const s = P("config"); s.append(el("h2", "", "Configuration CLI"));
-  s.append(el("div", "note", "Chaque commande est précédée de son prompt. Le bouton « Copier » ne copie que les commandes, sans les prompts."));
-  TP.configs.forEach(c => s.append(code(c.appareil, c.lignes, hue("config"))));
-  (TP.configNotes || []).forEach(n => s.append(el("div", "note", n)));
-})();
 
 /* Vérifications */
 (function () {
@@ -520,17 +351,6 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
   s.append(table(TP.fiche));
 })();
 
-/* Corrigé du dépannage */
-(function () {
-  const s = P("depannage"); s.append(el("h2", "", "Corrigé du dépannage"));
-  s.append(el("div", "note", "Onglet réservé au professeur. Les pannes sont numérotées dans l’ordre de traitement conseillé."));
-  s.append(el("h3", "", "Tableau symptôme / cause / solution"));
-  s.append(table(TP.depannage));
-  s.append(el("h3", "", "Commandes de réparation"));
-  TP.reparations.forEach(r => s.append(code(r.titre, r.lignes, hue("depannage"))));
-  (TP.depannageNotes || []).forEach(n => s.append(el("div", "note", n)));
-})();
-
 /* QCM */
 (function () {
   const s = P("qcm"); s.append(el("h2", "", "QCM — " + TP.qcm.length + " questions"));
@@ -549,23 +369,15 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
     let ok = 0;
     TP.qcm.forEach((q, i) => {
       const ch = document.querySelector('input[name="q' + i + '"]:checked');
-      const good = ch && Number(ch.value) === q.r; if (good) ok++;
+      const good = ch && ch.value === atob(TP.cle)[i]; if (good) ok++;
       cards[i].classList.toggle("ok", !!good); cards[i].classList.toggle("ko", !good);
     });
-    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — explications dans l’onglet Corrigé";
+    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — le corrigé est chez ton professeur";
   };
   s.append(btn, sc);
 })();
 
 /* Corrigé */
-(function () {
-  const s = P("corrige"); s.append(el("h2", "", "Corrigé du QCM"));
-  const g = el("p", "grille", TP.qcm.map((q, i) => (i + 1) + "-" + L[q.r]).join("  ·  ")); s.append(g);
-  TP.qcm.forEach((q, i) => {
-    const c = el("div", "q"); c.append(el("p", "", (i + 1) + ". " + q.q));
-    c.append(el("div", "", "Réponse " + L[q.r] + " — " + q.o[q.r])); c.append(el("div", "note", q.e)); s.append(c);
-  });
-})();
 
 /* Onglets */
 const panels = Array.from(document.querySelectorAll("section.panel")), nav = P("tabs");

@@ -194,10 +194,8 @@ ul.obj{padding-left:20px}
   </section>
 
   <section class="panel" id="adressage" data-label="🔢 Adressage"       data-h="160"></section>
-  <section class="panel" id="config"    data-label="⌨️ Config CLI"       data-h="270"></section>
   <section class="panel" id="tests"     data-label="✅ Vérifications"    data-h="340"></section>
   <section class="panel" id="qcm"       data-label="📝 QCM"              data-h="45"></section>
-  <section class="panel" id="corrige"   data-label="🔑 Corrigé"          data-h="0"></section>
 </main>
 
 <script>
@@ -261,137 +259,6 @@ const TP = {
   },
   /* Chaque ligne de CLI : prompt complet + commande. Les lignes qui commencent par ! sont des commentaires.
      Le rôle de chaque commande s’écrit après « ;; » en fin de ligne. */
-  configs: [
-    { appareil: "R1 — routeur de la Maison (Cisco 2911)", lignes: `! Base
-Router>enable ;; Passe du mode utilisateur (>) au mode privilégié (#), nécessaire pour configurer.
-Router#configure terminal ;; Entre en configuration globale pour modifier le routeur.
-Router(config)#hostname R1 ;; Nomme le routeur R1 ; le prompt change dès la ligne suivante.
-R1(config)#no ip domain-lookup ;; Évite l’attente quand on se trompe de commande (le routeur ne cherche plus un nom DNS).
-! LAN Maison (liaison L1)
-R1(config)#interface gigabitEthernet 0/0 ;; Sélectionne l’interface reliée à SW1, côté réseau de la Maison.
-R1(config-if)#description LAN Maison ;; Note à quoi sert l’interface (simple documentation).
-R1(config-if)#ip address 192.168.0.1 255.255.255.0 ;; Donne à R1 l’adresse qui sert de passerelle aux machines de la Maison.
-R1(config-if)#ip nat inside ;; Déclare cette interface « côté réseau privé » pour le NAT.
-R1(config-if)#no shutdown ;; Active l’interface (désactivée par défaut sur un routeur).
-R1(config-if)#exit ;; Remonte en configuration globale.
-! Liaison série vers Internet (liaison L4)
-R1(config)#interface serial 0/0/0 ;; Sélectionne le port série relié à R2 (côté DTE : R1 ne fournit pas l’horloge).
-R1(config-if)#description Vers Internet R2 ;; Documente la liaison.
-R1(config-if)#ip address 100.0.0.1 255.255.255.252 ;; Adresse de R1 sur le réseau 100.0.0.0/30 ; c’est aussi l’adresse « publique » utilisée par le NAT.
-R1(config-if)#ip nat outside ;; Déclare cette interface « côté Internet » pour le NAT.
-R1(config-if)#no shutdown ;; Active l’interface série.
-R1(config-if)#exit ;; Retour en configuration globale.
-! Routage dynamique RIP
-R1(config)#router rip ;; Active le protocole RIP : R1 échange ses routes avec ses voisins.
-R1(config-router)#version 2 ;; Choisit RIP v2, qui transmet les masques (indispensable pour les réseaux /30).
-R1(config-router)#no auto-summary ;; Empêche RIP de regrouper les réseaux en classes : les vraies adresses /30 sont annoncées.
-R1(config-router)#network 100.0.0.0 ;; Annonce le réseau de la liaison L4 ; le LAN privé de la Maison n’est volontairement pas annoncé.
-R1(config-router)#exit ;; Retour en configuration globale.
-! NAT/PAT et redirection de port
-R1(config)#access-list 1 permit 192.168.0.0 0.0.0.255 ;; Liste des adresses à traduire : tout le réseau 192.168.0.0/24 (masque inversé).
-R1(config)#ip nat inside source list 1 interface serial 0/0/0 overload ;; PAT : les machines de la Maison partagent l’adresse de Se0/0/0, chacune reconnue par son numéro de port.
-R1(config)#ip nat inside source static tcp 192.168.0.10 80 100.0.0.1 9090 ;; Redirection de port : ce qui arrive sur 100.0.0.1:9090 est envoyé au serveur web 192.168.0.10, port 80.
-R1(config)#end ;; Revient directement en mode privilégié (#).
-R1#write memory ;; Enregistre la configuration pour qu’elle survive à un redémarrage.` },
-
-    { appareil: "R2 — routeur Internet (Cisco 2911)", lignes: `! Base
-Router>enable ;; Passe en mode privilégié.
-Router#configure terminal ;; Entre en configuration globale.
-Router(config)#hostname R2 ;; Nomme le routeur R2.
-R2(config)#no ip domain-lookup ;; Évite les attentes DNS en cas de faute de frappe.
-! Liaison vers R1 (liaison L4)
-R2(config)#interface serial 0/0/0 ;; Sélectionne le port série relié à R1.
-R2(config-if)#description Vers Maison R1 ;; Documente la liaison.
-R2(config-if)#ip address 100.0.0.2 255.255.255.252 ;; Seconde adresse utilisable du réseau 100.0.0.0/30.
-R2(config-if)#clock rate 64000 ;; R2 est côté DCE du câble série : il fournit l’horloge, sinon la liaison reste en panne.
-R2(config-if)#no shutdown ;; Active l’interface.
-R2(config-if)#exit ;; Retour en configuration globale.
-! Liaison vers R3 (liaison L5)
-R2(config)#interface serial 0/0/1 ;; Sélectionne le second port série, relié à R3.
-R2(config-if)#description Vers Lycee R3 ;; Documente la liaison.
-R2(config-if)#ip address 101.0.0.1 255.255.255.252 ;; Première adresse utilisable du réseau 101.0.0.0/30.
-R2(config-if)#clock rate 64000 ;; R2 est aussi côté DCE de ce câble : il fournit l’horloge.
-R2(config-if)#no shutdown ;; Active l’interface.
-R2(config-if)#exit ;; Retour en configuration globale.
-! Routage dynamique RIP
-R2(config)#router rip ;; Active RIP sur R2 : il relaie les routes entre R1 et R3.
-R2(config-router)#version 2 ;; Utilise RIP v2 (masques transmis).
-R2(config-router)#no auto-summary ;; Annonce les réseaux /30 tels quels.
-R2(config-router)#network 100.0.0.0 ;; Annonce le réseau de la liaison L4.
-R2(config-router)#network 101.0.0.0 ;; Annonce le réseau de la liaison L5.
-R2(config-router)#end ;; Revient en mode privilégié.
-R2#write memory ;; Enregistre la configuration.` },
-
-    { appareil: "R3 — routeur du Lycée (Cisco 2911)", lignes: `! Base
-Router>enable ;; Passe en mode privilégié.
-Router#configure terminal ;; Entre en configuration globale.
-Router(config)#hostname R3 ;; Nomme le routeur R3.
-R3(config)#no ip domain-lookup ;; Évite les attentes DNS en cas de faute de frappe.
-! LAN Lycée (liaison L6)
-R3(config)#interface gigabitEthernet 0/0 ;; Sélectionne l’interface reliée à SW2, côté réseau du Lycée.
-R3(config-if)#description LAN Lycee ;; Documente l’interface.
-R3(config-if)#ip address 172.20.0.1 255.255.0.0 ;; Adresse de R3 : passerelle des PC du Lycée (masque /16).
-R3(config-if)#ip nat inside ;; Déclare cette interface « côté réseau privé » pour le NAT.
-R3(config-if)#no shutdown ;; Active l’interface.
-R3(config-if)#exit ;; Retour en configuration globale.
-! Liaison série vers Internet (liaison L5)
-R3(config)#interface serial 0/0/0 ;; Sélectionne le port série relié à R2 (côté DTE : pas de clock rate).
-R3(config-if)#description Vers Internet R2 ;; Documente la liaison.
-R3(config-if)#ip address 101.0.0.2 255.255.255.252 ;; Adresse de R3 sur le réseau 101.0.0.0/30 ; c’est l’adresse utilisée par le NAT.
-R3(config-if)#ip nat outside ;; Déclare cette interface « côté Internet » pour le NAT.
-R3(config-if)#no shutdown ;; Active l’interface série.
-R3(config-if)#exit ;; Retour en configuration globale.
-! Routage dynamique RIP
-R3(config)#router rip ;; Active RIP sur R3.
-R3(config-router)#version 2 ;; Utilise RIP v2.
-R3(config-router)#no auto-summary ;; Annonce les réseaux /30 tels quels.
-R3(config-router)#network 101.0.0.0 ;; Annonce la liaison L5 ; le LAN privé du Lycée n’est pas annoncé.
-R3(config-router)#exit ;; Retour en configuration globale.
-! NAT/PAT
-R3(config)#access-list 1 permit 172.20.0.0 0.0.255.255 ;; Liste des adresses à traduire : tout le réseau 172.20.0.0/16 (masque inversé).
-R3(config)#ip nat inside source list 1 interface serial 0/0/0 overload ;; PAT : les PC du Lycée partagent l’adresse 101.0.0.2 de Se0/0/0.
-R3(config)#end ;; Revient en mode privilégié.
-R3#write memory ;; Enregistre la configuration.` },
-
-    { appareil: "SW1 — switch de la Maison (Cisco 2960)", lignes: `! Base
-Switch>enable ;; Passe en mode privilégié.
-Switch#configure terminal ;; Entre en configuration globale.
-Switch(config)#hostname SW1 ;; Nomme le switch SW1.
-SW1(config)#no ip domain-lookup ;; Évite les attentes DNS en cas de faute de frappe.
-! Description des ports (liaisons L1, L2, L3)
-SW1(config)#interface fastEthernet 0/1 ;; Sélectionne le port relié à R1.
-SW1(config-if)#description Vers R1 Gi0/0 ;; Documente le port (liaison L1).
-SW1(config-if)#exit ;; Retour en configuration globale.
-SW1(config)#interface fastEthernet 0/2 ;; Sélectionne le port relié au serveur web.
-SW1(config-if)#description Vers SRV-WEB ;; Documente le port (liaison L2).
-SW1(config-if)#exit ;; Retour en configuration globale.
-SW1(config)#interface fastEthernet 0/3 ;; Sélectionne le port relié à PC-M1.
-SW1(config-if)#description Vers PC-M1 ;; Documente le port (liaison L3).
-SW1(config-if)#end ;; Revient en mode privilégié.
-SW1#write memory ;; Enregistre la configuration.` },
-
-    { appareil: "SW2 — switch du Lycée (Cisco 2960)", lignes: `! Base
-Switch>enable ;; Passe en mode privilégié.
-Switch#configure terminal ;; Entre en configuration globale.
-Switch(config)#hostname SW2 ;; Nomme le switch SW2.
-SW2(config)#no ip domain-lookup ;; Évite les attentes DNS en cas de faute de frappe.
-! Description des ports (liaisons L6, L7, L8)
-SW2(config)#interface fastEthernet 0/1 ;; Sélectionne le port relié à R3.
-SW2(config-if)#description Vers R3 Gi0/0 ;; Documente le port (liaison L6).
-SW2(config-if)#exit ;; Retour en configuration globale.
-SW2(config)#interface fastEthernet 0/2 ;; Sélectionne le port relié à PC-L1.
-SW2(config-if)#description Vers PC-L1 ;; Documente le port (liaison L7).
-SW2(config-if)#exit ;; Retour en configuration globale.
-SW2(config)#interface fastEthernet 0/3 ;; Sélectionne le port relié à PC-L2.
-SW2(config-if)#description Vers PC-L2 ;; Documente le port (liaison L8).
-SW2(config-if)#end ;; Revient en mode privilégié.
-SW2#write memory ;; Enregistre la configuration.` }
-  ],
-  configNotes: [
-    "PC et serveur (pas de CLI Cisco) : onglet Desktop > IP Configuration, avec les valeurs du tableau « Adresses des appareils ». Sur SRV-WEB, activer aussi le service HTTP (onglet Services > HTTP).",
-    "Packet Tracer : pour avoir des ports série sur un 2911, éteindre le routeur et y glisser un module HWIC-2T dans un slot libre, puis le rallumer. Les ports s’appellent alors Serial0/0/0 et Serial0/0/1.",
-    "Les switchs 2960 fonctionnent sans configuration : celle donnée ici se limite au nom et à la documentation des ports."
-  ],
   tests: [
     { titre: "Contrôles sur R1", lignes: `R1#show ip interface brief ;; Liste les interfaces avec leur adresse IP et leur état : Gi0/0 et Se0/0/0 doivent être « up / up ».
 R1#show ip route ;; Table de routage : réseaux connectés (C) et une route R vers 101.0.0.0/30 via 100.0.0.2, apprise par RIP.
@@ -404,33 +271,34 @@ C:\\>ping 100.0.0.1 ;; Sur PC-L1 : 4 réponses de R1, donc le Lycée atteint la 
 C:\\>ping 192.168.0.10 ;; Sur PC-L1 : échec attendu (délai dépassé), car 192.168.0.10 est une adresse privée non routée.
 C:\\>ping 101.0.0.2 ;; Sur PC-M1 : 4 réponses de R3, preuve que le NAT de R1 laisse sortir la Maison.` }
   ],
+  conseils: ["PC et serveur (pas de CLI Cisco) : onglet Desktop > IP Configuration, avec les valeurs du tableau « Adresses des appareils ». Sur SRV-WEB, activer aussi le service HTTP (onglet Services > HTTP).", "Packet Tracer : pour avoir des ports série sur un 2911, éteindre le routeur et y glisser un module HWIC-2T dans un slot libre, puis le rallumer. Les ports s’appellent alors Serial0/0/0 et Serial0/0/1."],
   testsNotes: [
     "Test final : sur PC-L1, Desktop > Web Browser, saisir http://100.0.0.1:9090 → la page du serveur web de la Maison s’affiche (redirection du port 9090 vers le port 80 de SRV-WEB).",
     "Si le test web échoue : vérifier le service HTTP sur SRV-WEB, la commande static de R1 et les routes RIP (show ip route sur R3)."
   ],
-  /* 20 questions : r = index (0=A, 1=B, 2=C, 3=D) de la bonne réponse. */
   qcm: [
-    { q: "Sur R1, quel est le rôle du NAT/PAT ?", o: ["Chiffrer les échanges entre la Maison et Internet", "Remplacer les adresses privées du LAN par l’adresse de l’interface de sortie", "Attribuer automatiquement une adresse IP aux PC", "Choisir le meilleur chemin vers le Lycée"], r: 1, e: "Les adresses privées 192.168.0.0/24 ne sont pas routables sur Internet : le NAT les traduit en l’adresse de Se0/0/0. Le chiffrement relève d’un VPN, l’attribution d’adresses du DHCP, le choix du chemin du routage." },
-    { q: "Dans « ip nat inside source list 1 interface serial 0/0/0 overload », que permet « overload » ?", o: ["Désactiver temporairement le NAT", "Doubler le débit de la liaison série", "Faire partager une même adresse à plusieurs machines, distinguées par leur port (PAT)", "Autoriser tout le trafic entrant sans condition"], r: 2, e: "« overload » active le PAT : toutes les machines du LAN sortent avec la même adresse IP, chacune reconnue par son numéro de port source." },
-    { q: "Quelle commande déclare Gi0/0 de R1 comme interface du côté réseau privé ?", o: ["ip nat inside", "ip nat outside", "ip nat pool", "ip nat source"], r: 0, e: "« inside » désigne le côté privé (Gi0/0), « outside » le côté Internet (Se0/0/0). « pool » et « source » ne se tapent pas sous cette forme en mode interface." },
-    { q: "Le prompt « R1(config-router)# » indique que l’on est en mode :", o: ["configuration d’interface", "configuration globale", "configuration de la ligne console", "configuration d’un protocole de routage"], r: 3, e: "(config-router) apparaît après « router rip » ou « router ospf » : on configure alors le protocole de routage." },
-    { q: "Sur la liaison série R1–R2, où faut-il saisir « clock rate 64000 » ?", o: ["Sur R1, côté DTE", "Sur R2, côté DCE", "Sur les deux routeurs", "Sur SW1"], r: 1, e: "L’horloge est fournie par le côté DCE du câble série, ici R2. Sur R1 (DTE) la commande est inutile." },
-    { q: "Le réseau de la liaison L4 est 100.0.0.0/30. Combien d’adresses sont utilisables par des équipements ?", o: ["1", "4", "2", "254"], r: 2, e: "Un /30 compte 4 adresses dont l’adresse réseau (100.0.0.0) et l’adresse de diffusion (100.0.0.3) : il reste 2 adresses, 100.0.0.1 et 100.0.0.2." },
-    { q: "Pourquoi RIP n’annonce-t-il pas les réseaux 192.168.0.0/24 et 172.20.0.0/16 ?", o: ["Les adresses privées ne sont pas routées sur Internet : le NAT les masque", "RIP ne gère pas les masques /24 et /16", "Les switchs bloquent les annonces RIP", "Ces réseaux n’ont pas de passerelle"], r: 0, e: "Les LAN restent cachés derrière le NAT ; seules les liaisons série 100.0.0.0/30 et 101.0.0.0/30 sont annoncées. RIP v2 sait très bien transmettre les masques." },
-    { q: "Sur R3, comment une route apprise par RIP apparaît-elle dans « show ip route » ?", o: ["Avec la lettre C", "Avec la lettre S", "Avec la lettre O", "Avec la lettre R"], r: 3, e: "R = RIP. C = réseau connecté, S = route statique, O = OSPF." },
-    { q: "Depuis PC-L1, quelle adresse saisir dans le navigateur pour consulter le serveur web de la Maison ?", o: ["http://192.168.0.10", "http://101.0.0.2:80", "http://100.0.0.1:9090", "http://172.20.0.1:9090"], r: 2, e: "On vise l’adresse de R1 (100.0.0.1) sur le port 9090, redirigé vers 192.168.0.10:80. 192.168.0.10 est privée donc injoignable, 101.0.0.2 et 172.20.0.1 sont les adresses de R3." },
-    { q: "Quelle commande redirige le port 9090 de R1 vers le port 80 du serveur web ?", o: ["ip nat inside source static tcp 192.168.0.10 80 100.0.0.1 9090", "ip route 192.168.0.10 255.255.255.255 100.0.0.1", "access-list 9090 permit tcp any any", "ip helper-address 192.168.0.10"], r: 0, e: "Le NAT statique avec ports associe 100.0.0.1:9090 (côté Internet) à 192.168.0.10:80 (serveur). Une route ou une ACL ne traduisent pas les ports, et helper-address sert au relais DHCP." },
-    { q: "PC-L1 ne peut pas faire de ping vers 192.168.0.10. Pourquoi est-ce normal ?", o: ["Le câble entre SW2 et PC-L1 est croisé", "192.168.0.10 est une adresse privée non routée entre les sites", "RIP est désactivé sur R3", "Le port 80 du serveur est fermé"], r: 1, e: "Les adresses privées de la Maison ne sont pas annoncées ni routées vers le Lycée : seul le NAT de R1 expose le serveur, par le port 9090. Un ping n’utilise pas de port TCP." },
-    { q: "Quel câble relie R1 (Gi0/0) à SW1 (Fa0/1) ?", o: ["Croisé", "Série DCE", "Console", "Droit"], r: 3, e: "Routeur ↔ switch : câble droit. Le croisé relie des équipements de même type, le série relie deux routeurs par leurs ports série, le console sert à l’administration." },
-    { q: "À quelle couche du modèle OSI travaille un routeur ?", o: ["Couche 1 (physique)", "Couche 2 (liaison)", "Couche 3 (réseau)", "Couche 4 (transport)"], r: 2, e: "Le routeur lit les adresses IP, qui appartiennent à la couche 3. Le switch travaille en couche 2 avec les adresses MAC." },
-    { q: "Quelle adresse appartient à une plage privée (RFC 1918) ?", o: ["100.0.0.1", "172.20.0.10", "8.8.8.8", "193.0.0.1"], r: 1, e: "172.16.0.0 à 172.31.255.255 est privé. Les autres sont des adresses publiques : celles de la liaison 100.0.0.0 simulent Internet dans ce TP." },
-    { q: "Quel est le port par défaut du protocole HTTP ?", o: ["80", "21", "22", "443"], r: 0, e: "HTTP = 80. 21 = FTP, 22 = SSH, 443 = HTTPS. C’est pour cela que la redirection vise le port 80 du serveur." },
-    { q: "Le ping repose sur quel protocole ?", o: ["ARP", "DNS", "DHCP", "ICMP"], r: 3, e: "Le ping envoie des messages ICMP (echo request / echo reply). ARP associe IP et MAC, DNS traduit les noms, DHCP distribue les adresses." },
-    { q: "À quoi sert la passerelle par défaut d’un PC ?", o: ["À sortir du réseau local vers d’autres réseaux", "À attribuer son adresse IP au PC", "À traduire les noms en adresses IP", "À relier deux switchs entre eux"], r: 0, e: "Le PC envoie à sa passerelle (ici l’interface du routeur) tout paquet destiné à un autre réseau." },
-    { q: "Combien de bits comporte une adresse MAC ?", o: ["32", "64", "48", "128"], r: 2, e: "Une adresse MAC compte 48 bits (6 octets). 32 bits = IPv4, 128 bits = IPv6." },
-    { q: "Quelle commande Windows affiche l’adresse IP, le masque et la passerelle d’un PC ?", o: ["tracert", "ipconfig", "netstat", "show ip route"], r: 1, e: "ipconfig affiche la configuration IP. tracert montre le chemin, netstat les connexions, et show ip route est une commande de routeur Cisco." },
-    { q: "Quel protocole faut-il préférer à Telnet pour administrer un routeur à distance ?", o: ["FTP", "HTTP", "TFTP", "SSH"], r: 3, e: "SSH chiffre les échanges, y compris le mot de passe, alors que Telnet les envoie en clair." }
-  ]
+    {"q": "Sur R1, quel est le rôle du NAT/PAT ?", "o": ["Chiffrer les échanges entre la Maison et Internet", "Remplacer les adresses privées du LAN par l’adresse de l’interface de sortie", "Attribuer automatiquement une adresse IP aux PC", "Choisir le meilleur chemin vers le Lycée"]},
+    {"q": "Dans « ip nat inside source list 1 interface serial 0/0/0 overload », que permet « overload » ?", "o": ["Désactiver temporairement le NAT", "Doubler le débit de la liaison série", "Faire partager une même adresse à plusieurs machines, distinguées par leur port (PAT)", "Autoriser tout le trafic entrant sans condition"]},
+    {"q": "Quelle commande déclare Gi0/0 de R1 comme interface du côté réseau privé ?", "o": ["ip nat inside", "ip nat outside", "ip nat pool", "ip nat source"]},
+    {"q": "Le prompt « R1(config-router)# » indique que l’on est en mode :", "o": ["configuration d’interface", "configuration globale", "configuration de la ligne console", "configuration d’un protocole de routage"]},
+    {"q": "Sur la liaison série R1–R2, où faut-il saisir « clock rate 64000 » ?", "o": ["Sur R1, côté DTE", "Sur R2, côté DCE", "Sur les deux routeurs", "Sur SW1"]},
+    {"q": "Le réseau de la liaison L4 est 100.0.0.0/30. Combien d’adresses sont utilisables par des équipements ?", "o": ["1", "4", "2", "254"]},
+    {"q": "Pourquoi RIP n’annonce-t-il pas les réseaux 192.168.0.0/24 et 172.20.0.0/16 ?", "o": ["Les adresses privées ne sont pas routées sur Internet : le NAT les masque", "RIP ne gère pas les masques /24 et /16", "Les switchs bloquent les annonces RIP", "Ces réseaux n’ont pas de passerelle"]},
+    {"q": "Sur R3, comment une route apprise par RIP apparaît-elle dans « show ip route » ?", "o": ["Avec la lettre C", "Avec la lettre S", "Avec la lettre O", "Avec la lettre R"]},
+    {"q": "Depuis PC-L1, quelle adresse saisir dans le navigateur pour consulter le serveur web de la Maison ?", "o": ["http://192.168.0.10", "http://101.0.0.2:80", "http://100.0.0.1:9090", "http://172.20.0.1:9090"]},
+    {"q": "Quelle commande redirige le port 9090 de R1 vers le port 80 du serveur web ?", "o": ["ip nat inside source static tcp 192.168.0.10 80 100.0.0.1 9090", "ip route 192.168.0.10 255.255.255.255 100.0.0.1", "access-list 9090 permit tcp any any", "ip helper-address 192.168.0.10"]},
+    {"q": "PC-L1 ne peut pas faire de ping vers 192.168.0.10. Pourquoi est-ce normal ?", "o": ["Le câble entre SW2 et PC-L1 est croisé", "192.168.0.10 est une adresse privée non routée entre les sites", "RIP est désactivé sur R3", "Le port 80 du serveur est fermé"]},
+    {"q": "Quel câble relie R1 (Gi0/0) à SW1 (Fa0/1) ?", "o": ["Croisé", "Série DCE", "Console", "Droit"]},
+    {"q": "À quelle couche du modèle OSI travaille un routeur ?", "o": ["Couche 1 (physique)", "Couche 2 (liaison)", "Couche 3 (réseau)", "Couche 4 (transport)"]},
+    {"q": "Quelle adresse appartient à une plage privée (RFC 1918) ?", "o": ["100.0.0.1", "172.20.0.10", "8.8.8.8", "193.0.0.1"]},
+    {"q": "Quel est le port par défaut du protocole HTTP ?", "o": ["80", "21", "22", "443"]},
+    {"q": "Le ping repose sur quel protocole ?", "o": ["ARP", "DNS", "DHCP", "ICMP"]},
+    {"q": "À quoi sert la passerelle par défaut d’un PC ?", "o": ["À sortir du réseau local vers d’autres réseaux", "À attribuer son adresse IP au PC", "À traduire les noms en adresses IP", "À relier deux switchs entre eux"]},
+    {"q": "Combien de bits comporte une adresse MAC ?", "o": ["32", "64", "48", "128"]},
+    {"q": "Quelle commande Windows affiche l’adresse IP, le masque et la passerelle d’un PC ?", "o": ["tracert", "ipconfig", "netstat", "show ip route"]},
+    {"q": "Quel protocole faut-il préférer à Telnet pour administrer un routeur à distance ?", "o": ["FTP", "HTTP", "TFTP", "SSH"]}
+  ],
+  cle: "MTIwMzEyMDMyMDEzMjEwMzAyMTM="
 };
 
 const L = ["A", "B", "C", "D"];
@@ -483,6 +351,7 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
   TP.enonce.forEach(t => s.append(el("p", "", t)));
   s.append(el("h3", "", "Objectifs")); const ul = el("ul", "obj"); TP.objectifs.forEach(o => ul.append(el("li", "", o))); s.append(ul);
   s.append(el("h3", "", "Matériel")); const um = el("ul", "obj"); TP.materiel.forEach(o => um.append(el("li", "", o))); s.append(um);
+  s.append(el("h3", "", "Conseils pour Packet Tracer")); TP.conseils.forEach(o => s.append(el("div", "note", o)));
 })();
 
 (function () {
@@ -493,12 +362,6 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
   if (TP.flux) { s.append(el("h3", "", "Politique de filtrage (matrice des flux)")); s.append(table(TP.flux)); }
 })();
 
-(function () {
-  const s = P("config"); s.append(el("h2", "", "Configuration CLI"));
-  s.append(el("div", "note", "Chaque commande est précédée de son prompt et suivie de son rôle (ligne ↳). Le bouton « Copier » ne copie que les commandes, sans prompts ni explications."));
-  TP.configs.forEach(c => s.append(code(c.appareil, c.lignes, hue("config"))));
-  (TP.configNotes || []).forEach(n => s.append(el("div", "note", n)));
-})();
 
 (function () {
   const s = P("tests"); s.append(el("h2", "", "Vérifications et tests"));
@@ -523,22 +386,14 @@ P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
     let ok = 0;
     TP.qcm.forEach((q, i) => {
       const ch = document.querySelector('input[name="q' + i + '"]:checked');
-      const good = ch && Number(ch.value) === q.r; if (good) ok++;
+      const good = ch && ch.value === atob(TP.cle)[i]; if (good) ok++;
       cards[i].classList.toggle("ok", !!good); cards[i].classList.toggle("ko", !good);
     });
-    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — explications dans l’onglet Corrigé";
+    sc.textContent = "Score : " + ok + " / " + TP.qcm.length + " — le corrigé est chez ton professeur";
   };
   s.append(btn, sc);
 })();
 
-(function () {
-  const s = P("corrige"); s.append(el("h2", "", "Corrigé du QCM"));
-  const g = el("p", "grille", TP.qcm.map((q, i) => (i + 1) + "-" + L[q.r]).join("  ·  ")); s.append(g);
-  TP.qcm.forEach((q, i) => {
-    const c = el("div", "q"); c.append(el("p", "", (i + 1) + ". " + q.q));
-    c.append(el("div", "", "Réponse " + L[q.r] + " — " + q.o[q.r])); c.append(el("div", "note", q.e)); s.append(c);
-  });
-})();
 
 const panels = Array.from(document.querySelectorAll("section.panel")), nav = P("tabs");
 panels.forEach((p, i) => {
