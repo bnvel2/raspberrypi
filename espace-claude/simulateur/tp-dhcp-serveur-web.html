@@ -36,8 +36,8 @@ nav button.on,.dd.on>.dbtn{background:var(--abg);color:var(--a);font-weight:500}
 .dd.open .menu{display:block}
 .menu button{display:block;width:100%;text-align:left}
 main{max-width:960px;margin:auto;padding:24px 16px 48px}
-h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px}
-h2{font-size:1.3rem;margin:28px 0 8px}
+h1,h2.pt{font-size:1.9rem;line-height:1.2;margin:0 0 8px}
+h2,h3.st{font-size:1.3rem;margin:28px 0 8px}
 p{max-width:70ch}
 .mut{color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
@@ -90,14 +90,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 </section>
 
 <section class="page" id="contexte" hidden>
-<h1>Contexte et objectifs</h1>
+<h2 class="pt">Contexte et objectifs</h2>
 <p>Une petite entreprise possède deux sites reliés par une liaison point à point entre deux routeurs. Sur le site A, un serveur DHCP distribue les adresses aux postes. Sur le site B se trouvent un serveur Web et un serveur DNS. Votre mission : construire la maquette, la configurer, puis prouver qu’elle fonctionne.</p>
-<h2>Objectifs</h2>
+<h3 class="st">Objectifs</h3>
 <ul><li>Configurer un serveur DHCP (pool, passerelle, DNS).</li><li>Configurer deux routeurs et le routage statique entre deux réseaux.</li><li>Configurer un serveur Web et un serveur DNS.</li><li>Tester et diagnostiquer avec <code>ping</code>, <code>ipconfig</code> et le navigateur.</li><li>Observer un échange DHCP en mode Simulation.</li></ul>
 </section>
 
 <section class="page" id="adressage" hidden>
-<h1>Matériel et adressage</h1>
+<h2 class="pt">Matériel et adressage</h2>
 <p>Matériel : 2 routeurs 2911 (ou 1941), 2 switchs 2960, 3 postes (PC0, PC1, Laptop), 3 serveurs (DHCP, Web, DNS). Câbles droits partout, câble croisé entre R1 et R2.</p>
 <table><tr><th>Équipement</th><th>Interface</th><th>Adresse IP</th><th>Masque</th><th>Passerelle</th></tr>
 <tr><td>R1</td><td>G0/0 (LAN A)</td><td>192.168.10.1</td><td>255.255.255.0</td><td>–</td></tr>
@@ -111,7 +111,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 </section>
 
 <section class="page" id="travail" hidden>
-<h1>Travail demandé</h1>
+<h2 class="pt">Travail demandé</h2>
 <div class="tabset">
 <div class="tabs" role="tablist">
 <button data-tab="ta" aria-selected="true">A Montage</button><button data-tab="tb">B Routeurs</button><button data-tab="tc">C Serveurs</button><button data-tab="td">D Clients</button><button data-tab="te">E Tests</button><button data-tab="tf">F Simulation</button><button data-tab="tg">G Dépannage</button></div>
@@ -121,12 +121,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 <div class="panel" id="td" hidden><p class="mut">10 minutes</p><ul><li>Sur chaque poste : Desktop, IP Configuration, DHCP.</li><li>Relevez adresse, masque, passerelle et DNS de PC0, PC1 et Laptop.</li><li><b>Question D1</b> : les trois adresses sont-elles identiques ? Pourquoi ?</li></ul></div>
 <div class="panel" id="te" hidden><p class="mut">20 minutes</p><ul><li>Depuis PC0 : ping de la passerelle, de 10.0.0.2, puis du serveur Web.</li><li>Navigateur : <code>http://172.16.0.10</code> puis <code>http://www.monsite.local</code>.</li><li>Sur R1 : <code>show ip route</code> et <code>show ip interface brief</code>. Recopiez la ligne de la route vers le LAN B.</li><li>Faites valider la maquette par l’enseignant.</li></ul></div>
 <div class="panel" id="tf" hidden><p class="mut">15 minutes</p><ul><li>Mode Simulation, filtres DHCP puis HTTP (et DNS).</li><li>Faites redemander son adresse à un poste (Static puis DHCP).</li><li>Complétez le tableau des quatre messages DHCP : nom, IP source, IP destination.</li><li><b>Question F1</b> : pourquoi le premier message est-il envoyé en diffusion ?</li></ul></div>
-<div class="panel" id="tg" hidden><p class="mut">10 minutes</p><ul><li>L’enseignant introduit une panne dans votre maquette.</li><li>Décrivez : symptôme observé, tests effectués, cause trouvée, correction apportée.</li></ul><h2>Questions de synthèse</h2><ol><li>Que se passe-t-il si on supprime la route statique sur R2 ?</li><li>Comment un routeur choisit-il où envoyer un paquet destiné à 172.16.0.10 ?</li><li>Pourquoi la plage DHCP commence-t-elle à 192.168.10.10 ?</li><li>Quel est l’intérêt du DNS ?</li></ol></div>
+<div class="panel" id="tg" hidden><p class="mut">10 minutes</p><ul><li>L’enseignant introduit une panne dans votre maquette.</li><li>Décrivez : symptôme observé, tests effectués, cause trouvée, correction apportée.</li></ul><h3 class="st">Questions de synthèse</h3><ol><li>Que se passe-t-il si on supprime la route statique sur R2 ?</li><li>Comment un routeur choisit-il où envoyer un paquet destiné à 172.16.0.10 ?</li><li>Pourquoi la plage DHCP commence-t-elle à 192.168.10.10 ?</li><li>Quel est l’intérêt du DNS ?</li></ol></div>
 </div></div>
 </section>
 
 <section class="page" id="grille" hidden>
-<h1>Grille d’évaluation</h1>
+<h2 class="pt">Grille d’évaluation</h2>
 <table><tr><th>Compétence</th><th>Critère</th><th>Points</th></tr>
 <tr><td>Montage</td><td>Équipements corrects, nommés et câblés</td><td>2</td></tr>
 <tr><td>Routeurs</td><td>Interfaces configurées et actives</td><td>2</td></tr>
@@ -143,7 +143,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 </section>
 
 <section class="page" id="schema" hidden>
-<h1>Schéma de la maquette</h1>
+<h2 class="pt">Schéma de la maquette</h2>
 <svg width="100%" viewBox="0 0 680 320" role="img" aria-label="LAN A avec trois postes, un switch et un serveur DHCP, relié par R1 et R2 au LAN B avec un switch, un serveur Web et un serveur DNS">
 <style>.la{fill:var(--abg);stroke:var(--a)}.lb{fill:var(--pbg);stroke:var(--p)}.d{fill:var(--card);stroke:var(--bd)}.r{fill:var(--bd);stroke:var(--mut)}.t{font-size:14px;font-weight:500;fill:var(--fg)}.s{font-size:12px;fill:var(--mut)}.l{stroke:var(--mut);stroke-width:1.5}.m{text-anchor:middle;dominant-baseline:central}.h{dominant-baseline:central}</style>
 <rect class="la" x="20" y="30" width="194" height="266" rx="16"/><text class="t h" x="36" y="54">LAN A</text><text class="s h" x="36" y="72">192.168.10.0/24</text>
@@ -161,7 +161,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 </section>
 
 <section class="page" id="qcm" hidden>
-<h1>QCM</h1>
+<h2 class="pt">QCM</h2>
 <p class="mut">Huit questions, une seule bonne réponse chacune. Le score s’affiche à la fin.</p>
 <div id="quiz"></div>
 <button class="btn" id="check">Corriger</button> <button class="btn alt" id="reset">Recommencer</button>
