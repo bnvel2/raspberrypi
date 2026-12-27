@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimRéseau Serveur V2 : simulateur réseau pour Windows</title>
+<meta name="description" content="Simulateur réseau pédagogique pour Windows, sans installation : Ethernet, VLAN, routage IP, NAT/PAT, DHCP, DNS et Web. Ouvre les fichiers .xml du CERTA.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/simreseau-serveur.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="SimRéseau Serveur V2 : simulateur réseau pour Windows">
+<meta property="og:description" content="Simulateur réseau pédagogique pour Windows, sans installation : Ethernet, VLAN, routage IP, NAT/PAT, DHCP, DNS et Web. Ouvre les fichiers .xml du CERTA.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/simreseau-serveur.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+</head>
+<body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil</a><a href="../index.html#logiciel">Tous les logiciels</a></div>
+<header><h1>SimRéseau Serveur V2 : simulateur réseau pour Windows</h1></header>
+<main>
+  <p>Réécriture du « Simulateur réseau » v2 de Pierre Loisel (Réseau CERTA), sans le bug de Windows 11 qui posait plusieurs PC ou switchs à la fois. Conception avec stations à une ou plusieurs cartes réseau, routeurs (2 à 4 cartes), hubs, switchs et Internet. Quatre modes : Conception, Ethernet (hub, switch, collisions CSMA/CD, VLAN, trunk 802.1q, spanning tree), IP (ARP, routage, router-on-a-stick avec sous-interfaces 802.1Q, ping, Internet) et Transport (ports TCP/UDP, NAT/PAT, filtrage).</p>
+  <h2>Télécharger</h2>
+  <div class="grid">
+    <a class="card dl" href="SimreseauServeurV2.zip" download><b>SimRéseau Serveur V2 — avec DHCP, DNS et Web (Windows, .zip)</b><span>SimreseauServeurV2.zip · 6 Mo · à décompresser · conseillé si le navigateur bloque le .exe</span></a>
+    <a class="card dl" href="SimreseauServeurV2.exe" download><b>SimRéseau Serveur V2 — fichier .exe direct</b><span>SimreseauServeurV2.exe · 12 Mo · Windows 10/11 64 bits · sans installation</span></a>
+  </div>
+  <h2>Installation et utilisation</h2>
+  <ol class="steps">
+    <li>Cliquer sur la carte ci-dessus pour télécharger <code>SimreseauServeurV2.exe</code>.</li>
+    <li>Double-cliquer sur le fichier : aucune installation, aucun framework .NET nécessaire.</li>
+    <li>Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé).</li>
+    <li>Menu Fichier › Exemples pour démarrer, ou Fichier › Ouvrir pour reprendre un réseau <code>.xml</code> de l’ancien simulateur CERTA.</li>
+  </ol>
+  <p class="note">Le programme n'est pas signé numériquement : Chrome ou Windows Defender peuvent le signaler à tort comme dangereux (faux positif fréquent avec les petits logiciels non signés). Préférez le .zip ; si Chrome bloque quand même, ouvrez chrome://downloads puis « Conserver le fichier dangereux ». Le programme ne fait aucune connexion réseau réelle : tout est simulé.</p>
+  <p class="note">Sur GitHub, le fichier se télécharge aussi depuis le dossier <code>espace-claude/logiciel/</code> (bouton « Download raw file »).</p>
+</main>
+</body>
+</html>

@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Calculatrice IPv4</title>
+<title>Calculatrice IPv4 : réseau, masque et plage d’hôtes</title>
+<meta name="description" content="Calculatrice d’adressage IPv4 en ligne : adresse réseau, masque, diffusion et plage d’hôtes à partir d’une adresse et d’un CIDR, avec le binaire.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/calculatrice-ipv4.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Calculatrice IPv4 : réseau, masque et plage d’hôtes">
+<meta property="og:description" content="Calculatrice d’adressage IPv4 en ligne : adresse réseau, masque, diffusion et plage d’hôtes à partir d’une adresse et d’un CIDR, avec le binaire.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/calculatrice-ipv4.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#667085;--ac:#2f6fed;--bd:#e3e8f2;--net:#2f6fed;--host:#e0693a;--ok:#eaf1ff;--err:#c0392b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -36,8 +47,10 @@ td.bin{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;white-space:n
 .leg{margin-top:12px;font-size:.85rem;color:var(--mut)}
 #res{display:none}
 </style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
 </head>
 <body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <main>
 <h1>Calculatrice d’adressage IPv4</h1>
 <p class="sub">Entrez une adresse IPv4 et son masque pour obtenir les adresses clés du réseau.</p>

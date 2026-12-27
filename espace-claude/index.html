@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espace Claude — Simulateur, Logiciel &amp; Home Assistant</title>
+<title>TP Cisco Packet Tracer et outils réseau – Bac pro CIEL</title>
+<meta name="description" content="TP Cisco Packet Tracer avec corrigés (VLAN, DHCP, NAT, pare-feu), simulateurs réseau en ligne, calculatrice IPv4 et logiciels gratuits pour le bac pro CIEL.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="TP Cisco Packet Tracer et outils réseau – Bac pro CIEL">
+<meta property="og:description" content="TP Cisco Packet Tracer avec corrigés (VLAN, DHCP, NAT, pare-feu), simulateurs réseau en ligne, calculatrice IPv4 et logiciels gratuits pour le bac pro CIEL.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
 @media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
@@ -28,13 +39,13 @@ h2{margin:18px 0 8px}
 .guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
 .guide h2{color:var(--b)}
 pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
-code{font-family:ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
 .warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
 </style>
 </head>
 <body>
-<header><h1>Espace Claude</h1><p>Travaux réalisés avec Claude : informatique et réseaux (bac pro CIEL), domotique Home Assistant.</p></header>
+<header><h1>TP Cisco Packet Tracer et outils réseau – Bac pro CIEL</h1><p>Espace Claude : travaux pratiques, simulateurs et logiciels réalisés avec Claude, et guide Home Assistant.</p></header>
 <nav role="tablist">
   <button id="t-sim" class="on" role="tab">🖥️ Simulateur</button>
   <button id="t-log" role="tab">💾 Logiciel</button>
@@ -47,7 +58,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
   <div class="grid">
     <a class="card" href="simulateur/lab-vlan-router-on-a-stick.html"><b>Lab VLAN — router-on-a-stick</b><span>Trunk et routage inter-VLAN sur un seul lien.</span></a>
     <a class="card" href="simulateur/tp-2-sous-reseaux-2-vlans.html"><b>TP 2 sous-réseaux, 2 VLAN</b><span>Découpage et segmentation.</span></a>
-    <a class="card" href="simulateur/tp-dhcp-serveur-web.html"><b>TP DHCP et serveur web</b><span>Service DHCP et serveur HTTP.</span></a>
+    <a class="card" href="simulateur/tp-dhcp-serveur-web.html"><b>TP DHCP et serveur Web : version complète</b><span>Sujet, schéma, QCM et corrigé.</span></a>
     <a class="card" href="simulateur/tp-box-dhcp-nat.html"><b>TP box : DHCP et NAT</b><span>Une box simulée avec DHCP et PAT.</span></a>
     <a class="card" href="simulateur/tp-nat-pat-rip.html"><b>TP NAT, PAT et RIP</b><span>Traduction d’adresses et routage dynamique.</span></a>
     <a class="card" href="simulateur/tp-pare-feu-asa-dmz.html"><b>TP pare-feu ASA 5506-X</b><span>LAN, DMZ, Internet : zones, NAT et ACL.</span></a>
@@ -64,7 +75,19 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
   </div>
 </section>
 <section id="p-log" hidden>
-  <h2>Logiciels Windows</h2>
+  <h2>Présentation et mode d’emploi</h2>
+  <div class="grid">
+    <a class="card dl" href="logiciel/cybernas.html"><b>CyberNAS</b><span>Jeu pédagogique de cybersécurité façon PIX pour le bac pro CIEL : 8 compétences, 5 niveaux, note sur 20 et espace professeur. Windows et Linux.</span></a>
+    <a class="card dl" href="logiciel/simreseau-serveur.html"><b>SimRéseau Serveur</b><span>Simulateur réseau pédagogique pour Windows, sans installation : Ethernet, VLAN, routage IP, NAT/PAT, DHCP, DNS et Web. Ouvre les fichiers .xml du CERTA.</span></a>
+    <a class="card dl" href="logiciel/bastion.html"><b>Bastion</b><span>Pare-feu personnel à interface web inspiré de Look ’n’ Stop : règles ordonnées, filtrage par application, journal et profils. Windows et Linux.</span></a>
+    <a class="card dl" href="logiciel/scanner-reseau-total.html"><b>Scanner Réseau Total</b><span>Scanner réseau pour Windows et Linux : adresses IP et MAC, fabricant, type d’appareil, ports ouverts, impression, PDF et export CSV.</span></a>
+    <a class="card dl" href="logiciel/protolab.html"><b>ProtoLab</b><span>Atelier d’électronique façon Fritzing : plaque d’essai, schéma, circuit imprimé, autoroutage et simulation Arduino Uno, Nano et ESP32. Windows et Linux.</span></a>
+    <a class="card dl" href="logiciel/sd-rescue.html"><b>SD Rescue</b><span>Outil Windows pour carte SD : effacement complet, test écriture/lecture, détection des fausses cartes et formatage FAT16, FAT32 ou exFAT.</span></a>
+    <a class="card dl" href="logiciel/coche-ffmpeg.html"><b>Coche FFmpeg</b><span>Convertir et retoucher des vidéos en cochant des cases, sans ligne de commande. Interface graphique pour FFmpeg, sous Windows et Linux.</span></a>
+    <a class="card dl" href="logiciel/ffmpeg-reduire-videos.html"><b>FFmpeg : réduire des vidéos</b><span>Réduire la taille de vidéos trop lourdes sous Windows avec FFmpeg et un script PowerShell : passage en 720p H.264, étape par étape.</span></a>
+    <a class="card dl" href="logiciel/cielgrab.html"><b>CielGrab</b><span>Équivalent de ClipGrab pour Linux Mint et Ubuntu : enregistrer des vidéos en MP4 ou MP3, suivre une chaîne et télécharger une playlist.</span></a>
+  </div>
+  <h2>Téléchargements Windows</h2>
   <div class="grid">
     <a class="card dl" href="logiciel/CyberNAS-windows.zip" download><b>CyberNAS — jeu de cybersécurité façon PIX, bac pro CIEL (Windows, .zip)</b><span>CyberNAS-windows.zip · 5,8 Mo · CyberNAS.exe + LISEZ-MOI · Windows 10/11 64 bits · sans installation · à placer sur le NAS</span></a>
     <a class="card dl" href="logiciel/CyberNAS.exe" download><b>CyberNAS — fichier .exe direct</b><span>CyberNAS.exe · 12 Mo · Windows 10/11 64 bits · sans installation</span></a>
@@ -82,7 +105,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="https://github.com/storytold/deckcraft/releases" target="_blank" rel="noopener"><b>DeckCraft — présentations libres, équivalent de PowerPoint (Windows)</b><span>lien vers la page officielle du projet ArtCraft · installeur .msi Windows 64 bits · logiciel tiers open source</span></a>
   </div>
   <p class="note">WordCraft, GridCraft et DeckCraft ne sont pas écrits par Claude pour ce site : les liens mènent aux versions publiées par le projet ArtCraft (github.com/storytold), sous licence MIT ou Apache 2.0, toujours à jour. Ils sont expérimentaux : tester sur des copies de documents.</p>
-  <h2>Logiciels Linux</h2>
+  <h2>Téléchargements Linux</h2>
   <div class="grid">
     <a class="card dl" href="logiciel/CyberNAS-linux.tar.gz" download><b>CyberNAS — version Linux</b><span>CyberNAS-linux.tar.gz · 6,7 Mo · Linux Mint 22 / Ubuntu 24.04 · lanceur lancer.sh, menu via installer-menu.sh</span></a>
     <a class="card dl" href="logiciel/bastion-linux.zip" download><b>Bastion — pare-feu personnel (Linux)</b><span>bastion-linux.zip · 0,1 Mo · Python 3 + nftables · lanceur lancer_linux.sh · sudo</span></a>
@@ -94,113 +117,11 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/protolabv4-linux.zip" download><b>ProtoLab v4 — électronique + Arduino Uno / Nano / ESP32 (Linux)</b><span>protolabv4-linux.zip · 0,16 Mo · Linux / Raspberry Pi OS · lanceur installer.sh</span></a>
     <a class="card dl" href="logiciel/installer-scanner-reseau-total.sh" download><b>Scanner Réseau Total v2 — inventaire du réseau à imprimer (Linux)</b><span>installer-scanner-reseau-total.sh · 0,6 Mo · Linux Mint / Ubuntu / Debian · impression et PDF, historique, export CSV · icône sur le bureau · à lancer avec « bash installer-scanner-reseau-total.sh », il demande le mot de passe</span></a>
   </div>
-  <h2>CyberNAS</h2>
-  <p>Jeu pédagogique pour découvrir les notions de cybersécurité du bac pro CIEL, avec une progression façon PIX : 8 compétences de 5 niveaux (hygiène numérique et mots de passe, menaces et attaques, hameçonnage, cadre légal et acteurs, protection des données, services réseau sécurisés, pare-feu et filtrage avec les ACL Cisco en Terminale, gestion d’incidents). Les questions s’adaptent à la classe (2nde, 1re, Tle). Chaque élève se connecte avec son pseudo et son mot de passe et retrouve sa progression d’une séance à l’autre, sur n’importe quel poste. Dans le parcours évalué, une bonne réponse rapporte +0,25 point sur 20 et une erreur en retire 0,25. Au-dessus de chaque question, le bouton « Aide x.y » ouvre la bonne section du cours. L’espace professeur (code CIEL) affiche notes et niveaux, réinitialise un mot de passe oublié, signale en rouge un compte modifié à la main et exporte les résultats en CSV. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/cybernas">dossier cybernas</a>.</p>
-  <ol class="steps">
-    <li>Décompresser <code>CyberNAS-windows.zip</code> dans un dossier partagé du NAS (par exemple <code>\\NAS\CyberNAS</code>).</li>
-    <li>Donner aux élèves le droit d’écrire dans ce dossier : les comptes sont créés dans le sous-dossier <code>comptes</code>, un fichier par élève.</li>
-    <li>Les élèves lancent <code>CyberNAS.exe</code> directement depuis le partage (raccourci ou lecteur réseau), sans le copier sur leur poste. Sous Linux : monter le partage puis lancer <code>lancer.sh</code>. Si la fenêtre ne s’ouvre pas sous Windows : « Lancer en mode OpenGL.bat ».</li>
-  </ol>
-  <h2>SimRéseau</h2>
-  <p>Réécriture du « Simulateur réseau » v2 de Pierre Loisel (Réseau CERTA), sans le bug de Windows 11 qui posait plusieurs PC ou switchs à la fois. Conception avec stations à une ou plusieurs cartes réseau, routeurs (2 à 4 cartes), hubs, switchs et Internet. Quatre modes : Conception, Ethernet (hub, switch, collisions CSMA/CD, VLAN, trunk 802.1q, spanning tree), IP (ARP, routage, router-on-a-stick avec sous-interfaces 802.1Q, ping, Internet) et Transport (ports TCP/UDP, NAT/PAT, filtrage).</p>
-  <ol class="steps">
-    <li>Cliquer sur la carte ci-dessus pour télécharger <code>SimreseauServeurV2.exe</code>.</li>
-    <li>Double-cliquer sur le fichier : aucune installation, aucun framework .NET nécessaire.</li>
-    <li>Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé).</li>
-    <li>Menu Fichier › Exemples pour démarrer, ou Fichier › Ouvrir pour reprendre un réseau <code>.xml</code> de l’ancien simulateur CERTA.</li>
-  </ol>
-  <p class="note">Le programme n'est pas signé numériquement : Chrome ou Windows Defender peuvent le signaler à tort comme dangereux (faux positif fréquent avec les petits logiciels non signés). Préférez le .zip ; si Chrome bloque quand même, ouvrez chrome://downloads puis « Conserver le fichier dangereux ». Le programme ne fait aucune connexion réseau réelle : tout est simulé.</p>
-  <p class="note">Sur GitHub, le fichier se télécharge aussi depuis le dossier <code>espace-claude/logiciel/</code> (bouton « Download raw file »).</p>
-  <h2>Bastion</h2>
-  <p>Pare-feu personnel à interface web, inspiré de Look 'n' Stop : règles ordonnées (sens, TCP/UDP/ICMP, IP, ports, adresse MAC), filtrage par application sous Windows et par compte sous Linux, bibliothèque de règles, zones de confiance, journal, profils, mot de passe, et un menu Aide avec des exemples de ports ouverts ou fermés et d’applications autorisées ou bloquées. Il pilote le pare-feu du système (Pare-feu Windows ou nftables) avec confirmation et retour arrière automatique. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/bastion-pare-feu">dossier bastion-pare-feu</a>.</p>
-  <ol class="steps">
-    <li>Télécharger l’archive de son système (carte « Bastion » ci-dessus) et la décompresser.</li>
-    <li>Windows : double-clic sur <code>lancer_windows.bat</code>. Linux : <code>./lancer_linux.sh</code>. Python 3 est nécessaire (et <code>nftables</code> sous Linux).</li>
-    <li>L’interface s’ouvre dans le navigateur. Sans droits administrateur, elle démarre en mode simulation (rien n’est appliqué).</li>
-  </ol>
-  <p class="note warn">Un pare-feu mal réglé peut couper la connexion : après « Appliquer », il faut « Confirmer » sous 30 secondes, sinon l’ancien état revient seul. Testé sous Linux ; les commandes Windows sont générées mais n’ont pas encore été essayées sur un vrai Windows.</p>
-  <h2>FFmpeg et réduction de vidéos</h2>
-  <p>FFmpeg est le convertisseur vidéo/audio libre de référence. Le script <code>reduire-videos-noel.ps1</code> s’en sert pour réduire des vidéos trop lourdes (par exemple les enregistrements d’une caméra IP) : passage en 1280×720, H.264 qualité CRF 23, 30 images/s, son AAC 128 kb/s. Un fichier de 2,5 Go descend en général à 200–400 Mo. Les vidéos réduites sont créées dans un sous-dossier <code>720p</code> ; chaque original converti avec succès est envoyé à la Corbeille.</p>
-  <ol class="steps">
-    <li>Télécharger <code>ffmpeg-win64.zip</code> et le décompresser dans <code>C:\ffmpeg</code> (ou mettre <code>ffmpeg.exe</code> dans <code>Téléchargements\ffmpeg\</code>).</li>
-    <li>Télécharger <code>reduire-videos-noel.ps1</code> dans Téléchargements.</li>
-    <li>Dans PowerShell : <code>powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\reduire-videos-noel.ps1" -Dossier "C:\chemin\des\videos"</code> (ajouter <code>-GarderOriginaux</code> pour ne rien supprimer).</li>
-  </ol>
-  <p class="note">FFmpeg n’est pas écrit par Claude : c’est la version Windows 64 bits officielle compilée par le projet BtbN/FFmpeg-Builds (github.com/BtbN/FFmpeg-Builds), sous licence GPL (texte complet dans <code>LICENSE.txt</code>). Le code source est disponible sur ffmpeg.org.</p>
-  <h2>SD Rescue</h2>
-  <p>Outil de réparation de cartes SD à interface graphique : effacement de chaque secteur (0x00 ou 0xFF), test intégral écriture/relecture qui détecte les secteurs défectueux et les fausses cartes (comme H2testw), diagnostic en lecture seule, suppression de la protection en écriture logicielle, puis partition MBR alignée sur 4 Mo et formatage selon la norme SD (FAT16, FAT32 ou exFAT avec la bonne taille de cluster). Seuls les supports amovibles sont proposés et il faut taper EFFACER pour confirmer. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/sd-rescue">dossier sd-rescue</a>.</p>
-  <ol class="steps">
-    <li>Cliquer sur la carte « SD Rescue » ci-dessus, puis décompresser l’archive.</li>
-    <li>Double-cliquer sur <code>Lancer-SDRescue.bat</code> et accepter la demande d’administrateur. Si Windows bloque le fichier : clic droit › Propriétés › « Débloquer ».</li>
-    <li>Choisir la carte, le mode d’effacement, puis « Effacer et formater la carte ».</li>
-  </ol>
-  <p class="note warn">Toutes les données de la carte sont effacées définitivement. Un vrai formatage « bas niveau » d’usine est impossible à travers un lecteur de cartes : l’outil fait le plus proche possible. Pas encore essayé sur un vrai Windows : commencer par le bouton « Diagnostic » (lecture seule) sur une carte sans données importantes.</p>
-  <h2>CielGrab</h2>
-  <p>Équivalent de ClipGrab pour Linux : on colle le lien donné par YouTube (bouton « Partager »), on choisit le format (vidéo MP4 en meilleure qualité, 1080p, 720p ou 480p, ou audio MP3 / M4A) et le dossier d’enregistrement, puis « Télécharger ». Plusieurs liens peuvent s’enchaîner, une playlist entière peut être téléchargée, et un fichier existant n’est jamais écrasé. Le moteur yt-dlp s’installe tout seul au premier lancement et se met à jour par un bouton. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/cielgrab">dossier cielgrab</a>.</p>
-  <ol class="steps">
-    <li>Cliquer sur la carte « CielGrab » ci-dessus, puis double-cliquer sur <code>cielgrab_1.1_all.deb</code> et choisir « Installer le paquet » (ou <code>sudo apt install ./cielgrab_1.1_all.deb</code>).</li>
-    <li>Lancer CielGrab depuis le menu (Son et vidéo). Au premier démarrage, il installe son moteur (1 à 2 minutes, connexion Internet nécessaire).</li>
-    <li>Si un téléchargement échoue un jour, cliquer sur « Mettre à jour le moteur » : YouTube change souvent son fonctionnement.</li>
-  </ol>
-  <p class="note">Si YouTube répond « Sign in to confirm you’re not a bot », choisir dans « Connexion » le navigateur où l’on est connecté à YouTube (Firefox par défaut). Le réglage est partagé avec l’abonnement automatique et le téléchargeur de chaîne (fichier <code>~/.config/cielgrab/navigateur</code>).</p>
-  <h3>Les N dernières vidéos d’une chaîne</h3>
-  <p>Installer une fois <code>installer-telechargeur-chaine.sh</code> (dossier cielgrab du dépôt), puis ouvrir <code>page-chaine.html</code> : coller le lien de la chaîne, choisir le nombre de vidéos et cliquer sur « Télécharger ». Les vidéos vont dans <code>~/Vidéos/&lt;nom de la chaîne&gt;</code>. En terminal : <code>cielgrab-chaine "https://www.youtube.com/@chaine" 6</code>.</p>
-  <h3>Abonnement automatique à une chaîne</h3>
-  <p>Le script <code>cielgrab-abonnement.sh</code> surveille une chaîne YouTube : toutes les heures (et 5 minutes après le démarrage du PC), les nouvelles vidéos sont téléchargées en MP4 (1080p max) dans <code>~/Vidéos/&lt;nom de la chaîne&gt;</code>, avec la date de publication en début de nom, et une notification s’affiche. Les vidéos déjà en ligne au moment de l’abonnement ne sont pas téléchargées. Le PC doit être allumé, session ouverte.</p>
-  <ol class="steps">
-    <li>Télécharger le script (carte ci-dessus), puis dans un terminal : <code>bash cielgrab-abonnement.sh "https://www.youtube.com/@nomdelachaine"</code> (lien de la chaîne, pas d’une vidéo ; un dossier peut être ajouté à la fin).</li>
-    <li>Voir les chaînes suivies et la prochaine vérification : <code>bash cielgrab-abonnement.sh --liste</code>. Journal : <code>~/.config/cielgrab/abonnements.log</code>.</li>
-    <li>Arrêter : <code>bash cielgrab-abonnement.sh --desinstaller</code> (les vidéos déjà téléchargées sont conservées).</li>
-  </ol>
-  <h2>ProtoLab v4</h2>
-  <p>Atelier d’électronique inspiré de Fritzing : trois vues synchronisées (plaque d’essai, schéma, circuit imprimé), 69 composants avec dessin réaliste, symbole et empreinte physique en mm. <b>Autoroutage</b> (Ctrl+R) : pistes du circuit imprimé sur 2 couches avec vias et isolement de 0,3 mm, fils du schéma orthogonaux, placement automatique des composants si nécessaire. Polarités visibles (LED : patte longue = +, méplat = −, repères + / − ; noms des pattes des transistors). Le simulateur temporel allume les LED, fait tourner le moteur et signale les erreurs (LED grillée, résistance qui fume, condensateur inversé, transistor claqué). <b>Typon et implantation</b> : après routage, vue typon cuivre dessous, typon cuivre dessus (miroir) et plan d’implantation, impression à l’échelle 1:1. <b>Export au format Proteus</b> : fichiers CADCAM Gerber (Top/Bottom Copper, Solder Resist, Silk Screen, Mechanical 1), perçage Excellon, Pick and Place, BOM et PDF des typons, réunis dans un ZIP. Carte simple face avec straps automatiques. Netlist SPICE. <b>Cartes programmables Arduino Uno, Nano et ESP32 DevKit</b> : éditeur de programme avec vérification de la syntaxe en français, téléversement, moniteur série, et bibliothèques simulées avec leurs composants (LCD LiquidCrystal / I2C, OLED SSD1306, DHT11/22, DS18B20, AHT10, servomoteur, Wire, WiFi simulé sur ESP32). Une vingtaine d’exemples prêts à simuler ; à l’ouverture, démonstration d’un <b>NE555 monostable</b> déclenché par bouton, déjà routé et en simulation. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/protolab">dossier protolab</a> (version Windows en Go dans <code>source-windows</code>).</p>
-  <ol class="steps">
-    <li><b>Windows 10 / 11</b> : décompresser <code>protolabv4.zip</code> et double-cliquer sur <code>protolabv4.exe</code>. Au premier lancement, si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même ».</li>
-    <li><b>Linux</b> : décompresser <code>protolabv4-linux.zip</code>, puis dans le dossier <code>protolab</code> lancer <code>./installer.sh</code> (sans droits administrateur). ProtoLab apparaît dans le menu Éducation et se lance avec la commande <code>protolab</code>.</li>
-    <li>Choisir un exemple (menu Exemples), cliquer sur « Lancer la simulation », puis dans les vues Schéma et Circuit imprimé sur « Autoroutage ».</li>
-  </ol>
-  <p class="note">Essai direct dans le navigateur (une fois GitHub Pages activé) : <a href="logiciel/protolab/protolab.html">ouvrir ProtoLab</a>. Le programme des cartes Arduino et ESP32 s’écrit dans l’onglet « Programme Arduino » et s’exécute pendant la simulation.</p>
-  <h2>Scanner Réseau Total v2</h2>
-  <p>Inventaire des appareils d’un réseau : adresse IP, adresse MAC, fabricant, nom, type d’appareil et ports ouverts, avec comparaison au scan précédent, impression, enregistrement en PDF et export CSV.</p>
-  <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation.</p>
-  <ol class="steps">
-    <li><b>Windows</b> : télécharger <code>ScannerReseauTotal.exe</code> et double-cliquer dessus. Si « Windows a protégé votre ordinateur » s’affiche : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé).</li>
-    <li><b>Linux</b> : télécharger <code>installer-scanner-reseau-total.sh</code>, ouvrir un terminal dans le dossier du téléchargement et lancer <code>bash installer-scanner-reseau-total.sh</code> (le mot de passe est demandé).</li>
-    <li>Dans le logiciel, choisir le réseau, puis « Lancer le scan ».</li>
-  </ol>
 </section>
 <section id="p-ha" hidden>
-  <div class="guide" id="ha-guide">
-    <h2>Piloter Home Assistant avec Claude : mise en route</h2>
-    <p>Objectif : permettre à Claude Desktop de lire l’état de la maison et de commander les appareils que vous choisissez, grâce à l’intégration officielle « Model Context Protocol Server » de Home Assistant.</p>
-    <h2>1. Prérequis</h2>
-    <ul><li>Home Assistant à jour (HA OS, Container ou autre), accessible depuis l’ordinateur.</li><li>Claude Desktop et Node.js installés sur l’ordinateur (pour <code>npx</code>).</li><li>L’assistant « Assist » actif : c’est lui qui décide ce que Claude peut voir.</li></ul>
-    <h2>2. Activer l’intégration</h2>
-    <ol><li>Paramètres → Appareils et services → Ajouter une intégration → <b>Model Context Protocol Server</b>.</li><li>Choisir l’assistant (Assist) qui sera exposé.</li><li>Valider : le serveur répond ensuite sur <code>/api/mcp</code> (anciennes versions : <code>/mcp_server/sse</code>).</li></ol>
-    <h2>3. Choisir les appareils exposés</h2>
-    <p>Paramètres → Assistants vocaux → onglet « Exposer » : n’exposez que le nécessaire (lumières, prises, capteurs). Ce que vous n’exposez pas reste invisible pour Claude.</p>
-    <h2>4. Créer un jeton d’accès</h2>
-    <p>Profil (en bas à gauche) → Sécurité → « Jetons d’accès de longue durée » → Créer. Copiez-le tout de suite : il ne sera plus affiché.</p>
-    <p class="note warn"><b>Secret :</b> le jeton donne accès à votre maison. Ne le publiez jamais (ni dans GitHub, ni dans une capture d’écran).</p>
-    <h2>5. Brancher Claude Desktop</h2>
-    <p>Réglages → Développeur → Modifier la configuration, puis ajouter (remplacer l’adresse et le jeton par les vôtres) :</p>
-<pre>{
-  "mcpServers": {
-    "home-assistant": {
-      "command": "npx",
-      "args": [
-        "-y", "mcp-remote",
-        "http://ADRESSE_DE_HOME_ASSISTANT:8123/api/mcp",
-        "--header", "Authorization: Bearer VOTRE_JETON"
-      ]
-    }
-  }
-}</pre>
-    <p>Redémarrez Claude Desktop. Les outils Home Assistant apparaissent dans la conversation.</p>
-    <h2>6. Premiers essais</h2>
-    <ul><li>« Quelles lumières sont allumées ? »</li><li>« Éteins la lumière du salon. »</li><li>« Quelle est la température dans la chambre depuis ce matin ? »</li></ul>
-    <h2>7. Bonnes pratiques</h2>
-    <ul><li>Commencez par des appareils sans risque (lumières, prises) ; évitez d’exposer serrures, alarme ou portail.</li><li>Gardez Home Assistant sur le réseau local ; pour un accès distant, utilisez un VPN plutôt qu’une ouverture de port.</li><li>En cas de doute sur le jeton : supprimez-le dans le profil et créez-en un autre.</li></ul>
+  <h2>Guide Home Assistant</h2>
+  <div class="grid">
+    <a class="card" style="border-left-color:var(--b)" href="home-assistant/piloter-home-assistant-avec-claude.html"><b>Piloter Home Assistant avec Claude : mise en route</b><span>Relier Claude Desktop à Home Assistant avec l’intégration Model Context Protocol Server : prérequis, appareils exposés, jeton d’accès et configuration.</span></a>
   </div>
 </section>
 </main>

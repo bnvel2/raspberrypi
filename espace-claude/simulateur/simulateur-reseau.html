@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulateur réseau</title>
+<title>Simulateur réseau en ligne : Ethernet, IP et NAT</title>
+<meta name="description" content="Simulateur réseau interactif dans le navigateur : construire une topologie et observer Ethernet, ARP, le routage IP, le NAT/PAT et le filtrage.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/simulateur-reseau.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Simulateur réseau en ligne : Ethernet, IP et NAT">
+<meta property="og:description" content="Simulateur réseau interactif dans le navigateur : construire une topologie et observer Ethernet, ARP, le routage IP, le NAT/PAT et le filtrage.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/simulateur-reseau.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>*{box-sizing:border-box}
 html,body{margin:0;height:100%;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2833;background:#eef1f5}
 #app{display:flex;flex-direction:column;height:100vh;min-height:560px}
@@ -68,9 +79,12 @@ select,input[type=text],input[type=number],textarea{font:inherit;padding:4px 6px
 .choices{display:flex;flex-direction:column;gap:4px;padding:6px 10px}.btn.ch{text-align:left;font-size:12px;padding:4px 8px}
 .fb{margin:2px 10px 4px;padding:3px 8px;border-radius:4px;font-size:12px}.fb.ok{background:#d5f5e3;color:#1e8449}.fb.bad{background:#fadbd8;color:#a93226}
 [hidden]{display:none!important}</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+<style>.pres{max-width:900px;margin:0 auto;padding:18px 20px;font-size:16px;line-height:1.6}</style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><header><h1>Simulateur réseau</h1></header></div>
+<section class="pres"><h2>À quoi sert ce simulateur réseau ?</h2><p>Ce simulateur gratuit fonctionne dans le navigateur, sans installation. On y dessine un réseau, puis on observe le trajet des trames et des paquets : Ethernet et ARP, adressage et routage IP, NAT/PAT et filtrage. Il est destiné aux élèves de bac pro CIEL.</p><p>Pour les VLAN, le DHCP, le DNS et la console de commandes, voir <a href="simreseau.html">SimRéseau</a>. Pour s’exercer sur du matériel Cisco, voir les <a href="../index.html">TP Packet Tracer</a>.</p></section>
 <script>/* Moteur du simulateur réseau : modèle, Ethernet, ARP, IP, routage, NAT/PAT, filtrage */
 (function (root) {
 'use strict';
@@ -1884,6 +1898,7 @@ function init() {
     el('button', { class: 'btn', onclick: newNetwork }, ['Nouveau']), el('button', { class: 'btn', onclick: importDialog }, ['Ouvrir…']), el('button', { class: 'btn', onclick: exportDialog }, ['Enregistrer…']),
     el('button', { class: 'btn', onclick: imageDialog }, ['Schéma (image)']), el('button', { class: 'btn', onclick: optionsDialog }, ['⚙ Options']), el('button', { class: 'btn', onclick: example }, ['Exemple'])]);
   const stage = el('div', { id: 'stage' }, [svg, demoLayer, el('div', { id: 'toasts' })]);
+  root.replaceChildren();
   root.append(el('header', {}, [el('h1', {}, ['Simulateur réseau']), modes, file]), bar, stage, el('div', { id: 'hint' }), el('div', { class: 'bottom' }, [el('div', { id: 'frameWrap' }, [el('div', { class: 'lab' }, ['Trame / paquet en cours']), el('div', { id: 'frame' })]), el('div', { id: 'logWrap' }, [el('div', { class: 'lab' }, ['Journal']), el('div', { id: 'log' })])]), menuEl, modalRoot);
   try { const o = localStorage.getItem('simres.options'); if (o) Object.assign(M.options, JSON.parse(o)); } catch (e) { /* ignoré */ }
   let loaded = false;
@@ -1896,5 +1911,6 @@ window.SimUI = { init, get model() { return M; }, setMode, launch, SIM, example,
 document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 </body>
 </html>

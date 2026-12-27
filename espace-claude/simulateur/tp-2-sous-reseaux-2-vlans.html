@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TP Cisco : 2 sous-réseaux, 2 VLANs</title>
+<title>TP Cisco : 2 sous-réseaux, 2 VLAN (découpage en /17)</title>
+<meta name="description" content="TP Cisco Packet Tracer : découper le réseau 172.16.0.0/16 en deux /17, créer deux VLAN et configurer routeur, switch et PC. Niveau bac pro CIEL.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/tp-2-sous-reseaux-2-vlans.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="TP Cisco : 2 sous-réseaux, 2 VLAN (découpage en /17)">
+<meta property="og:description" content="TP Cisco Packet Tracer : découper le réseau 172.16.0.0/16 en deux /17, créer deux VLAN et configurer routeur, switch et PC. Niveau bac pro CIEL.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/tp-2-sous-reseaux-2-vlans.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#fff;--fg:#1f2430;--mut:#5b6270;--card:#f4f5f8;--code:#eef0f4;--bd:#d6d9e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181d;--fg:#e8eaf0;--mut:#9aa1b1;--card:#20232b;--code:#262a33;--bd:#3a3f4b;color-scheme:dark}}
@@ -49,8 +60,10 @@ code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padd
 .p2{fill:var(--bg);stroke:#5b52c4;stroke-width:1.5}
 .sI{fill:var(--fg);font-size:12px;font-weight:500}
 </style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
 </head>
 <body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <main>
 <h1>TP Cisco : 2 sous-réseaux, 2 VLANs</h1>
 <p class="sub">Réseau 172.16.0.0/16 découpé en deux /17 (masque 255.255.128.0), routeur relié au switch par deux câbles</p>
@@ -248,5 +261,6 @@ document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on"
 T.forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
 show("a");
 </script>
+<div class="fil" role="navigation" aria-label="Autres TP"><a href="../simulateur/lab-vlan-router-on-a-stick.html">← Lab VLAN et router-on-a-stick</a><a class="fin" href="../simulateur/tp-dhcp-serveur-web.html">TP suivant : TP DHCP et serveur Web (version complète) →</a></div>
 </body>
 </html>

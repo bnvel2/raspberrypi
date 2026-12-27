@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SimRéseau — Simulateur réseau pédagogique</title>
+<title>SimRéseau : simulateur réseau en ligne pour le bac pro CIEL</title>
+<meta name="description" content="Simulateur réseau gratuit dans le navigateur : VLAN, routage, pare-feu, DHCP, DNS, serveur Web, ping et capture de trames. Conçu pour le bac pro CIEL.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/simreseau.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="SimRéseau : simulateur réseau en ligne pour le bac pro CIEL">
+<meta property="og:description" content="Simulateur réseau gratuit dans le navigateur : VLAN, routage, pare-feu, DHCP, DNS, serveur Web, ping et capture de trames. Conçu pour le bac pro CIEL.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/simreseau.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --bg:#0f172a; --panel:#1e293b; --panel2:#273549; --line:#334155;
@@ -106,6 +117,7 @@
   .toast.show{opacity:1}
   .pill{font-size:10.5px;padding:6px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);line-height:1.5}
 </style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
 </head>
 <body>
 <header>
@@ -988,5 +1000,6 @@ if(!devices.length)loadExample();else render();
 window.addEventListener('keydown',e=>{if((e.key==='Delete')&&selected&&mode==='design'&&document.activeElement.tagName!=='INPUT'){delDevice(selected);}});
 window.addEventListener('resize',renderWires);
 </script>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 </body>
 </html>

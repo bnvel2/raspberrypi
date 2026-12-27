@@ -3,7 +3,7 @@
 Travaux réalisés avec Claude pour le bac pro CIEL.
 
 Page d'accueil : `index.html`, à trois onglets (Simulateur, Logiciel, Home Assistant).
-Pour la consulter en ligne : activer GitHub Pages sur la branche `main`, puis ouvrir `/espace-claude/`.
+En ligne : https://bnvel2.github.io/raspberrypi/espace-claude/
 
 ## simulateur/
 

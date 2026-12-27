@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réduire des vidéos en 720p avec FFmpeg sous Windows</title>
+<meta name="description" content="Réduire la taille de vidéos trop lourdes sous Windows avec FFmpeg et un script PowerShell : passage en 720p H.264, étape par étape.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/ffmpeg-reduire-videos.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Réduire des vidéos en 720p avec FFmpeg sous Windows">
+<meta property="og:description" content="Réduire la taille de vidéos trop lourdes sous Windows avec FFmpeg et un script PowerShell : passage en 720p H.264, étape par étape.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/ffmpeg-reduire-videos.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+</head>
+<body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil</a><a href="../index.html#logiciel">Tous les logiciels</a></div>
+<header><h1>Réduire des vidéos en 720p avec FFmpeg sous Windows</h1></header>
+<main>
+  <p>FFmpeg est le convertisseur vidéo/audio libre de référence. Le script <code>reduire-videos-noel.ps1</code> s’en sert pour réduire des vidéos trop lourdes (par exemple les enregistrements d’une caméra IP) : passage en 1280×720, H.264 qualité CRF 23, 30 images/s, son AAC 128 kb/s. Un fichier de 2,5 Go descend en général à 200–400 Mo. Les vidéos réduites sont créées dans un sous-dossier <code>720p</code> ; chaque original converti avec succès est envoyé à la Corbeille.</p>
+  <h2>Télécharger</h2>
+  <div class="grid">
+    <a class="card dl" href="ffmpeg-win64.zip" download><b>FFmpeg — codec et convertisseur vidéo/audio (Windows)</b><span>ffmpeg-win64.zip · 65 Mo · Windows 10/11 64 bits · ffmpeg.exe + licence GPL · logiciel tiers open source</span></a>
+    <a class="card dl" href="reduire-videos-noel.ps1" download><b>Réduire des vidéos en 720p (Windows)</b><span>reduire-videos-noel.ps1 · 4 Ko · script PowerShell · 1280×720 H.264 · originaux envoyés à la Corbeille · nécessite FFmpeg</span></a>
+  </div>
+  <h2>Installation et utilisation</h2>
+  <ol class="steps">
+    <li>Télécharger <code>ffmpeg-win64.zip</code> et le décompresser dans <code>C:\ffmpeg</code> (ou mettre <code>ffmpeg.exe</code> dans <code>Téléchargements\ffmpeg\</code>).</li>
+    <li>Télécharger <code>reduire-videos-noel.ps1</code> dans Téléchargements.</li>
+    <li>Dans PowerShell : <code>powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\reduire-videos-noel.ps1" -Dossier "C:\chemin\des\videos"</code> (ajouter <code>-GarderOriginaux</code> pour ne rien supprimer).</li>
+  </ol>
+  <p class="note">FFmpeg n’est pas écrit par Claude : c’est la version Windows 64 bits officielle compilée par le projet BtbN/FFmpeg-Builds (github.com/BtbN/FFmpeg-Builds), sous licence GPL (texte complet dans <code>LICENSE.txt</code>). Le code source est disponible sur ffmpeg.org.</p>
+</main>
+</body>
+</html>

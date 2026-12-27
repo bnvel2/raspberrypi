@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner Réseau Total : inventaire réseau Windows et Linux</title>
+<meta name="description" content="Scanner réseau pour Windows et Linux : adresses IP et MAC, fabricant, type d’appareil, ports ouverts, impression, PDF et export CSV.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/scanner-reseau-total.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Scanner Réseau Total : inventaire réseau Windows et Linux">
+<meta property="og:description" content="Scanner réseau pour Windows et Linux : adresses IP et MAC, fabricant, type d’appareil, ports ouverts, impression, PDF et export CSV.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/scanner-reseau-total.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+</head>
+<body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil</a><a href="../index.html#logiciel">Tous les logiciels</a></div>
+<header><h1>Scanner Réseau Total : inventaire réseau Windows et Linux</h1></header>
+<main>
+  <p>Inventaire des appareils d’un réseau : adresse IP, adresse MAC, fabricant, nom, type d’appareil et ports ouverts, avec comparaison au scan précédent, impression, enregistrement en PDF et export CSV.</p>
+  <h2>Télécharger</h2>
+  <div class="grid">
+    <a class="card dl" href="ScannerReseauTotal.exe" download><b>Scanner Réseau Total v2 — inventaire du réseau à imprimer (Windows)</b><span>ScannerReseauTotal.exe · 1,2 Mo · Windows 10/11 · un seul fichier, sans installation · impression et PDF, historique, export CSV</span></a>
+    <a class="card dl" href="installer-scanner-reseau-total.sh" download><b>Scanner Réseau Total v2 — inventaire du réseau à imprimer (Linux)</b><span>installer-scanner-reseau-total.sh · 0,6 Mo · Linux Mint / Ubuntu / Debian · impression et PDF, historique, export CSV · icône sur le bureau · à lancer avec « bash installer-scanner-reseau-total.sh », il demande le mot de passe</span></a>
+  </div>
+  <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation.</p>
+  <h2>Installation et utilisation</h2>
+  <ol class="steps">
+    <li><b>Windows</b> : télécharger <code>ScannerReseauTotal.exe</code> et double-cliquer dessus. Si « Windows a protégé votre ordinateur » s’affiche : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé).</li>
+    <li><b>Linux</b> : télécharger <code>installer-scanner-reseau-total.sh</code>, ouvrir un terminal dans le dossier du téléchargement et lancer <code>bash installer-scanner-reseau-total.sh</code> (le mot de passe est demandé).</li>
+    <li>Dans le logiciel, choisir le réseau, puis « Lancer le scan ».</li>
+  </ol>
+</main>
+</body>
+</html>

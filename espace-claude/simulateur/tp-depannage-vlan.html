@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TP dépannage — VLAN et router-on-a-stick (5 pannes)</title>
+<title>TP dépannage VLAN et router-on-a-stick : 5 pannes</title>
+<meta name="description" content="TP de dépannage Cisco Packet Tracer : diagnostiquer et corriger 5 pannes de VLAN, trunk, encapsulation dot1Q, DHCP et passerelle. Bac pro CIEL.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/tp-depannage-vlan.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="TP dépannage VLAN et router-on-a-stick : 5 pannes">
+<meta property="og:description" content="TP de dépannage Cisco Packet Tracer : diagnostiquer et corriger 5 pannes de VLAN, trunk, encapsulation dot1Q, DHCP et passerelle. Bac pro CIEL.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/tp-depannage-vlan.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --bg:#f4f6fb;--card:#ffffff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;
@@ -62,15 +73,17 @@ ul.obj{padding-left:20px}
 #score{font-weight:700;margin-left:12px}
 .grille{font-family:ui-monospace,Menlo,Consolas,monospace;word-spacing:6px}
 </style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
 </head>
 <body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <header class="top">
-  <h1 id="titre"></h1>
-  <p id="soustitre"></p>
+  <h1 id="titre">TP dépannage — VLAN et router-on-a-stick (5 pannes)</h1>
+  <p id="soustitre">Cisco Packet Tracer · niveau bac pro CIEL · ticket d’incident, diagnostic, corrigé CLI</p>
 </header>
 <nav id="tabs" role="tablist" aria-label="Sections du TP"></nav>
 <main>
-  <section class="panel" id="enonce"   data-label="📘 Énoncé"          data-h="215"></section>
+  <section class="panel" id="enonce"   data-label="📘 Énoncé"          data-h="215"><h2>Énoncé du TP</h2><p>L’entreprise DATANORD a deux services : la Comptabilité (VLAN 10) et les Ressources humaines (VLAN 20). Les postes sont répartis sur deux switchs SW1 et SW2. Le routeur R1 assure le routage inter-VLAN en router-on-a-stick et distribue les adresses IP par DHCP. Le poste PC4 du responsable RH a une adresse fixe.</p><p>Vendredi soir, un stagiaire a « optimisé » la configuration du réseau. Lundi matin, le service informatique reçoit le ticket ci-dessous. Vous êtes le technicien d’astreinte : vous devez retrouver les pannes, les corriger, vérifier, puis documenter votre intervention.</p><h3>Objectifs</h3><ul class="obj"><li>Lire un ticket d’incident et reformuler les symptômes</li><li>Appliquer une méthode de dépannage du bas vers le haut (câblage, VLAN, trunk, routeur, DHCP, poste)</li><li>Utiliser les commandes de diagnostic : show vlan brief, show interfaces trunk, show interfaces, show ip dhcp binding, ipconfig, ping</li><li>Corriger chaque panne en CLI et vérifier après chaque correction</li><li>Compléter le tableau symptôme / cause / solution</li></ul></section>
 
   <!-- ===== SCHÉMA : remplacer le SVG d’exemple par la topologie du TP ===== -->
   <section class="panel" id="schema"   data-label="🗺️ Schéma"          data-h="28">
@@ -461,11 +474,11 @@ function P(id) { return document.getElementById(id); }
 function hue(id) { return P(id).dataset.h; }
 
 /* En-tête */
-document.title = TP.titre; P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
+P("titre").textContent = TP.titre; P("soustitre").textContent = TP.sousTitre;
 
 /* Énoncé */
 (function () {
-  const s = P("enonce"); s.append(el("h2", "", "Énoncé du TP"));
+  const s = P("enonce"); s.replaceChildren(); s.append(el("h2", "", "Énoncé du TP"));
   TP.enonce.forEach(t => s.append(el("p", "", t)));
   s.append(el("h3", "", "Objectifs")); const ul = el("ul", "obj"); TP.objectifs.forEach(o => ul.append(el("li", "", o))); s.append(ul);
   s.append(el("h3", "", "Matériel")); const um = el("ul", "obj"); TP.materiel.forEach(o => um.append(el("li", "", o))); s.append(um);
@@ -568,5 +581,6 @@ function show(i, noHash) {
 function fromHash() { const k = panels.findIndex(p => "#" + p.id === location.hash); show(k < 0 ? 0 : k, true); }
 window.addEventListener("hashchange", fromHash); fromHash();
 </script>
+<div class="fil" role="navigation" aria-label="Autres TP"><a href="../simulateur/tp-pare-feu-asa-dmz.html">← TP pare-feu ASA</a></div>
 </body>
 </html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberNAS : jeu de cybersécurité pour le bac pro CIEL</title>
+<meta name="description" content="Jeu pédagogique de cybersécurité façon PIX pour le bac pro CIEL : 8 compétences, 5 niveaux, note sur 20 et espace professeur. Windows et Linux.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/cybernas.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="CyberNAS : jeu de cybersécurité pour le bac pro CIEL">
+<meta property="og:description" content="Jeu pédagogique de cybersécurité façon PIX pour le bac pro CIEL : 8 compétences, 5 niveaux, note sur 20 et espace professeur. Windows et Linux.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/cybernas.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+</head>
+<body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil</a><a href="../index.html#logiciel">Tous les logiciels</a></div>
+<header><h1>CyberNAS : jeu de cybersécurité pour le bac pro CIEL</h1></header>
+<main>
+  <p>Jeu pédagogique pour découvrir les notions de cybersécurité du bac pro CIEL, avec une progression façon PIX : 8 compétences de 5 niveaux (hygiène numérique et mots de passe, menaces et attaques, hameçonnage, cadre légal et acteurs, protection des données, services réseau sécurisés, pare-feu et filtrage avec les ACL Cisco en Terminale, gestion d’incidents). Les questions s’adaptent à la classe (2nde, 1re, Tle). Chaque élève se connecte avec son pseudo et son mot de passe et retrouve sa progression d’une séance à l’autre, sur n’importe quel poste. Dans le parcours évalué, une bonne réponse rapporte +0,25 point sur 20 et une erreur en retire 0,25. Au-dessus de chaque question, le bouton « Aide x.y » ouvre la bonne section du cours. L’espace professeur (code CIEL) affiche notes et niveaux, réinitialise un mot de passe oublié, signale en rouge un compte modifié à la main et exporte les résultats en CSV. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/cybernas">dossier cybernas</a>.</p>
+  <h2>Télécharger</h2>
+  <div class="grid">
+    <a class="card dl" href="CyberNAS-windows.zip" download><b>CyberNAS — jeu de cybersécurité façon PIX, bac pro CIEL (Windows, .zip)</b><span>CyberNAS-windows.zip · 5,8 Mo · CyberNAS.exe + LISEZ-MOI · Windows 10/11 64 bits · sans installation · à placer sur le NAS</span></a>
+    <a class="card dl" href="CyberNAS.exe" download><b>CyberNAS — fichier .exe direct</b><span>CyberNAS.exe · 12 Mo · Windows 10/11 64 bits · sans installation</span></a>
+    <a class="card dl" href="CyberNAS-linux.tar.gz" download><b>CyberNAS — version Linux</b><span>CyberNAS-linux.tar.gz · 6,7 Mo · Linux Mint 22 / Ubuntu 24.04 · lanceur lancer.sh, menu via installer-menu.sh</span></a>
+  </div>
+  <h2>Installation et utilisation</h2>
+  <ol class="steps">
+    <li>Décompresser <code>CyberNAS-windows.zip</code> dans un dossier partagé du NAS (par exemple <code>\\NAS\CyberNAS</code>).</li>
+    <li>Donner aux élèves le droit d’écrire dans ce dossier : les comptes sont créés dans le sous-dossier <code>comptes</code>, un fichier par élève.</li>
+    <li>Les élèves lancent <code>CyberNAS.exe</code> directement depuis le partage (raccourci ou lecteur réseau), sans le copier sur leur poste. Sous Linux : monter le partage puis lancer <code>lancer.sh</code>. Si la fenêtre ne s’ouvre pas sous Windows : « Lancer en mode OpenGL.bat ».</li>
+  </ol>
+</main>
+</body>
+</html>

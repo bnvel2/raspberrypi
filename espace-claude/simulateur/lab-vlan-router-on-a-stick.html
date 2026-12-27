@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lab Packet Tracer : VLAN, trunk, router-on-a-stick, DHCP</title>
+<meta name="description" content="Lab Cisco Packet Tracer guidé en 7 étapes : créer deux VLAN, un trunk 802.1Q, le routage inter-VLAN (router-on-a-stick) et le DHCP sur le routeur.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/lab-vlan-router-on-a-stick.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Lab Packet Tracer : VLAN, trunk, router-on-a-stick, DHCP">
+<meta property="og:description" content="Lab Cisco Packet Tracer guidé en 7 étapes : créer deux VLAN, un trunk 802.1Q, le routage inter-VLAN (router-on-a-stick) et le DHCP sur le routeur.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/lab-vlan-router-on-a-stick.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#fff;--fg:#1f1e1d;--mu:#5f5e5a;--bd:#d3d1c7;--pre:#f1efe8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1e1d;--fg:#f1efe8;--mu:#b4b2a9;--bd:#444441;--pre:#2c2c2a}}
@@ -32,8 +43,10 @@ code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--pre);paddi
 small{font-size:12px}
 [hidden]{display:none!important}
 </style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
 </head>
 <body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <h1>Lab Packet Tracer : VLAN, trunk, router-on-a-stick, DHCP</h1>
 <p class="sub">Parcours en 7 étapes : suivez les onglets de gauche à droite.</p>
 <div class="tabs" id="tabs"></div>
@@ -257,5 +270,6 @@ document.getElementById("pv").onclick=function(){go(cur-1)};
 document.getElementById("nx").onclick=function(){go(cur+1)};
 go(0);
 </script>
+<div class="fil" role="navigation" aria-label="Autres TP"><a class="fin" href="../simulateur/tp-2-sous-reseaux-2-vlans.html">TP suivant : TP 2 sous-réseaux, 2 VLAN →</a></div>
 </body>
 </html>

@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Calculateur d’énergie électrique</title>
+<title>Calculateur d’énergie électrique : kWh et coût</title>
+<meta name="description" content="Calculer l’énergie consommée par un appareil électrique et son coût en euros à partir de sa puissance, de sa durée d’utilisation et du prix du kWh.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/calculateur-energie.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Calculateur d’énergie électrique : kWh et coût">
+<meta property="og:description" content="Calculer l’énergie consommée par un appareil électrique et son coût en euros à partir de sa puissance, de sa durée d’utilisation et du prix du kWh.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/calculateur-energie.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#5d6779;--line:#dde3ee;--accent:#2563eb;--a2:#e8f0ff;--ok:#0f766e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -30,8 +41,10 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .note{color:var(--muted);font-size:.8rem;margin-top:10px}
 .err{color:#dc2626;font-size:.85rem;min-height:1.2em;margin-top:8px}
 </style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
 </head>
 <body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil : TP et outils réseau</a></div>
 <main>
 <h1>⚡ Énergie électrique et coût</h1>
 <p class="sub">Entrez la puissance, le prix du kWh et la durée d’utilisation.</p>
