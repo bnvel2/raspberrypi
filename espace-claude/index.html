@@ -76,8 +76,6 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/CocheFFmpeg-Windows.zip" download><b>Coche FFmpeg — convertir et retoucher des vidéos en cochant des cases (Windows)</b><span>CocheFFmpeg-Windows.zip · 54 Mo · Windows 10/11 64 bits · CocheFFmpeg.exe autonome, FFmpeg inclus (GPL v3) · sans installation</span></a>
     <a class="card dl" href="logiciel/reduire-videos-noel.ps1" download><b>Réduire des vidéos en 720p (Windows)</b><span>reduire-videos-noel.ps1 · 4 Ko · script PowerShell · 1280×720 H.264 · originaux envoyés à la Corbeille · nécessite FFmpeg</span></a>
     <a class="card dl" href="logiciel/protolabv4.zip" download><b>ProtoLab v4 — électronique + Arduino Uno / Nano / ESP32 (Windows)</b><span>protolabv4.zip · 2,7 Mo · Windows 10 / 11 · protolabv4.exe autonome, sans installation</span></a>
-    <a class="card dl" href="logiciel/ciel-scanv2.zip" download><b>ciel-scan v2 — archive .zip (conseillée si le navigateur bloque le .exe)</b><span>ciel-scanv2.zip · 0,3 Mo · contient ciel-scanv2.exe et LISEZMOI.md · Windows 64 bits</span></a>
-    <a class="card dl" href="logiciel/ciel-scanv2.exe" download><b>ciel-scan v2 — scanner réseau + vulnérabilités des ports ouverts (Windows)</b><span>ciel-scanv2.exe · 0,7 Mo · Windows 64 bits · ligne de commande · sans installation</span></a>
     <a class="card dl" href="https://github.com/storytold/wordcraft/releases" target="_blank" rel="noopener"><b>WordCraft — traitement de texte libre, équivalent de Word (Windows)</b><span>lien vers la page officielle du projet ArtCraft · installeur .msi Windows 64 bits · logiciel tiers open source</span></a>
     <a class="card dl" href="https://github.com/storytold/gridcraft/releases" target="_blank" rel="noopener"><b>GridCraft — tableur libre, équivalent d’Excel (Windows)</b><span>lien vers la page officielle du projet ArtCraft · installeur .msi Windows 64 bits · logiciel tiers open source</span></a>
     <a class="card dl" href="https://github.com/storytold/deckcraft/releases" target="_blank" rel="noopener"><b>DeckCraft — présentations libres, équivalent de PowerPoint (Windows)</b><span>lien vers la page officielle du projet ArtCraft · installeur .msi Windows 64 bits · logiciel tiers open source</span></a>
@@ -93,7 +91,6 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/installer-coche-ffmpeg.sh" download><b>Coche FFmpeg — convertir et retoucher des vidéos en cochant des cases (Linux)</b><span>installer-coche-ffmpeg.sh · 0,1 Mo · Linux Mint / Ubuntu / Debian · à lancer avec « bash installer-coche-ffmpeg.sh », sans sudo · entrée de menu</span></a>
     <a class="card dl" href="logiciel/coche-ffmpeg.deb" download><b>Coche FFmpeg — paquet .deb (Linux)</b><span>coche-ffmpeg.deb · 0,04 Mo · Linux Mint / Ubuntu / Debian · « sudo apt install ./coche-ffmpeg.deb » · entrée de menu</span></a>
     <a class="card dl" href="logiciel/protolabv4-linux.zip" download><b>ProtoLab v4 — électronique + Arduino Uno / Nano / ESP32 (Linux)</b><span>protolabv4-linux.zip · 0,16 Mo · Linux / Raspberry Pi OS · lanceur installer.sh</span></a>
-    <a class="card dl" href="logiciel/installer-ciel-scan.sh" download><b>ciel-scan v3 — scanner réseau avec interface graphique (Linux)</b><span>installer-ciel-scan.sh · 1,1 Mo · Linux Mint / Ubuntu / Debian 64 bits · icône sur le bureau · à lancer avec « bash installer-ciel-scan.sh », sans sudo</span></a>
     <a class="card dl" href="logiciel/installer-scanner-reseau-total.sh" download><b>Scanner Réseau Total v2 — inventaire du réseau à imprimer (Linux)</b><span>installer-scanner-reseau-total.sh · 0,6 Mo · Linux Mint / Ubuntu / Debian · impression et PDF, historique, export CSV · icône sur le bureau · à lancer avec « bash installer-scanner-reseau-total.sh », il demande le mot de passe</span></a>
   </div>
   <h2>CyberNAS</h2>
@@ -162,20 +159,14 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <li>Choisir un exemple (menu Exemples), cliquer sur « Lancer la simulation », puis dans les vues Schéma et Circuit imprimé sur « Autoroutage ».</li>
   </ol>
   <p class="note">Essai direct dans le navigateur (une fois GitHub Pages activé) : <a href="logiciel/protolab/protolab.html">ouvrir ProtoLab</a>. Le programme des cartes Arduino et ESP32 s’écrit dans l’onglet « Programme Arduino » et s’exécute pendant la simulation.</p>
-  <h2>ciel-scan v2</h2>
-  <p>Scanner réseau écrit en Rust pour le bac pro CIEL, sur le modèle des scanners d’administration : balayage d’une plage d’adresses (ping), ports TCP ouverts avec un tableau des vulnérabilités connues (risque, CVE) et des solutions pour chaque port, nom DNS, adresse MAC et fabricant, SNMP v2c, dossiers partagés Windows, réveil à distance (Wake-on-LAN) et export CSV. Le code est écrit de zéro à partir des protocoles publics et se lit en classe : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/ciel-scan">code source et README</a>.</p>
-  <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation. Par défaut, le programme refuse les adresses publiques.</p>
+  <h2>Scanner Réseau Total v2</h2>
+  <p>Inventaire des appareils d’un réseau : adresse IP, adresse MAC, fabricant, nom, type d’appareil et ports ouverts, avec comparaison au scan précédent, impression, enregistrement en PDF et export CSV.</p>
+  <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation.</p>
   <ol class="steps">
-    <li>Cliquer sur la carte « ciel-scan v2 » ci-dessus pour télécharger <code>ciel-scanv2.exe</code>.</li>
-    <li>C’est un programme en ligne de commande : un double-clic ouvre puis ferme aussitôt la fenêtre. Ouvrir PowerShell dans le dossier du téléchargement (Maj + clic droit › « Ouvrir dans le terminal »).</li>
-    <li>Lancer une commande, en adaptant l’adresse du réseau :</li>
+    <li>Télécharger <code>installer-scanner-reseau-total.sh</code> avec la carte ci-dessus.</li>
+    <li>Ouvrir un terminal dans le dossier du téléchargement et lancer <code>bash installer-scanner-reseau-total.sh</code> (le mot de passe est demandé).</li>
+    <li>Ouvrir « Scanner Réseau Total » depuis le bureau, choisir le réseau, puis « Lancer le scan ».</li>
   </ol>
-  <pre>.\ciel-scanv2.exe scan 192.168.1.0/24
-.\ciel-scanv2.exe scan 192.168.1.1-50 --ports 22,80,443,3389 --csv resultat.csv
-.\ciel-scanv2.exe scan 192.168.1.0/24 --ports etendu
-.\ciel-scanv2.exe wol AA:BB:CC:DD:EE:FF --diffusion 192.168.1.255
-.\ciel-scanv2.exe --help</pre>
-  <p>Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé). Pour afficher le fabricant de toutes les cartes réseau, ajouter <code>--oui oui.csv</code> avec la base publique de l’IEEE.</p>
 </section>
 <section id="p-ha" hidden>
   <div class="guide" id="ha-guide">

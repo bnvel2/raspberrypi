@@ -16,7 +16,6 @@ Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
 |---|---|---|
 | CyberNAS — jeu de cybersécurité façon PIX, à installer sur le NAS | `CyberNAS-windows.zip`, `CyberNAS.exe`, `CyberNAS-linux.tar.gz` | `cybernas/` |
 | SimRéseau Serveur V2 — simulateur réseau avec DHCP, DNS et Web | `SimreseauServeurV2.zip`, `SimreseauServeurV2.exe` | — |
-| ciel-scan — scanner réseau + vulnérabilités des ports ouverts | v2 Windows : `ciel-scanv2.zip`, `ciel-scanv2.exe` ; v3 Linux avec interface graphique : `installer-ciel-scan.sh` | `ciel-scan/` |
 | Scanner Réseau Total v2 — inventaire du réseau, impression et PDF (Linux) | `installer-scanner-reseau-total.sh` | `scanner-reseau-total/` |
 | Bastion — pare-feu personnel Windows / Linux | `bastion-windows.zip`, `bastion-linux.zip`, `installer-bastion.sh` (Linux, icône sur le bureau) | `bastion-pare-feu/` |
 | ProtoLab v4 — atelier d'électronique façon Fritzing + Arduino | `protolabv4.zip` (Windows), `protolabv4-linux.zip` | `protolab/` |
@@ -26,7 +25,7 @@ Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
 | Coche FFmpeg 1.1 — interface à cocher pour ffmpeg | `CocheFFmpeg-Windows.zip`, `installer-coche-ffmpeg.sh` et `coche-ffmpeg.deb` (Linux) | `coche-ffmpeg/` |
 | Réduction de vidéos en 720p (script PowerShell, utilise FFmpeg) | `reduire-videos-noel.ps1` | — |
 
-Les anciennes versions (ciel-scan.exe, SimreseauV4.exe) ont été retirées ; elles restent dans l'historique Git.
+Les anciennes versions (ciel-scan v1 à v3, SimreseauV4.exe) ont été retirées ; elles restent dans l'historique Git.
 
 WordCraft, GridCraft et DeckCraft (projet ArtCraft, logiciels tiers) ne sont plus stockés ici : la page renvoie vers leurs pages officielles
 (github.com/storytold/wordcraft, gridcraft, deckcraft).
