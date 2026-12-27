@@ -20,6 +20,7 @@ Ressources gratuites pour le bac pro CIEL (Cybersécurité, Informatique et rés
 - [SimRéseau : simulateur réseau en ligne pour le bac pro CIEL](https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/simreseau.html)
 - [Simulateur réseau en ligne : Ethernet, IP et NAT](https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/simulateur-reseau.html)
 - [Commande ip sous Linux : options, exemples et exercices](https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/commande-ip.html)
+- [Commande tracert : options, simulation et exercices](https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/commande-tracert.html)
 - [Calculatrice IPv4 : réseau, masque et plage d’hôtes](https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/calculatrice-ipv4.html)
 - [Calculateur d’énergie électrique : kWh et coût](https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/calculateur-energie.html)
 

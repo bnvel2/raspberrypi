@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Commande tracert : options, simulation et exercices</title>
+<meta name="description" content="Options de tracert (Windows) et traceroute (Linux) : construire la commande, suivre le trajet saut par saut, diagnostiquer six pannes. Exercices corrigés.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/commande-tracert.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Commande tracert : options, simulation et exercices">
+<meta property="og:description" content="Options de tracert (Windows) et traceroute (Linux) : construire la commande, suivre le trajet saut par saut, diagnostiquer six pannes. Exercices corrigés.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/simulateur/commande-tracert.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--up:#12365b;--line:#2b5580;--ink:#f3f8fd;--soft:#b9cfe4;--sky:#8fd3ff;--pink:#ff7fa3;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.4vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.deep{background:var(--deep)}
+h1,h2,h3,p{margin:0}h1{font-weight:300;font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em}
+h2{font-weight:300;font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin-bottom:8px}h3{font-size:16px;font-weight:700}
+p{max-width:70ch}.soft{color:var(--soft)}
+code,pre,.mono{font-family:var(--mono)}code{font-size:.92em;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--sky)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0a2540;font-weight:700}
+button:disabled{opacity:.45;cursor:default}.go{background:var(--sky);border-color:var(--sky);color:#0a2540;font-weight:700}
+input[type=text]{width:100%;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:var(--mono)}
+input[aria-invalid=true]{border-color:var(--pink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}}
+</style>
+</head>
+<body>
+<style>
+.head{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}.head p{max-width:48ch}
+#cmd{display:flex;flex-wrap:wrap;gap:10px 8px;margin:clamp(18px,2.6vw,30px) 0 0}
+#cmd b{font:600 clamp(18px,2.7vw,30px)/1.15 var(--mono);padding:9px 13px;border-radius:8px;border:2px solid var(--line);overflow-wrap:anywhere}
+#cmd .option{background:var(--sky);border-color:var(--sky);color:#0a2540}#cmd .cible{background:var(--pink);border-color:var(--pink);color:#0a2540}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:14px}#msg{color:var(--pink);font-weight:500}
+#path{list-style:none;margin:clamp(22px,3vw,36px) 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#path li{display:grid;justify-items:center;gap:5px;text-align:center;position:relative;font-size:14px;line-height:1.3;padding:0 4px}
+#path li+li::before{content:"";position:absolute;right:calc(50% + 34px);width:calc(100% - 68px);top:31px;border-top:3px solid var(--line)}
+#path li.on::before{border-color:var(--sky)}#path li.mute::before{border-top-style:dashed;border-color:var(--pink)}
+#path svg{width:64px;height:64px;color:var(--line)}#path .on svg{color:var(--sky)}#path .mute svg{color:var(--pink)}#path .now svg{color:var(--ink)}
+#path span{overflow-wrap:anywhere;color:var(--soft)}#path strong{font-weight:700}
+#say{min-height:3.2em;margin-top:18px;font-size:17px}
+@media(max-width:700px){#path{grid-auto-flow:row;gap:20px}#path li{grid-template-columns:48px 1fr;justify-items:start;text-align:left;column-gap:14px;align-items:center;gap:0 14px}#path svg{width:48px;height:48px;grid-row:span 2}#path li+li::before{right:auto;left:26px;width:0;height:20px;top:-20px;border-top:0;border-left:3px solid var(--line)}#path li.on::before{border-color:var(--sky)!important}#path li.mute::before{border-left-style:dashed}}
+</style>
+<header class="band deep"><div class="in">
+<p style="margin-bottom:18px"><a href="../index.html" style="color:var(--sky)">← Accueil : TP et outils réseau</a></p>
+<div class="head"><h1>Les options de tracert</h1><p class="soft">Règle la commande, puis suis le paquet routeur par routeur. Le trajet est simulé : rien n’est envoyé sur le réseau.</p></div>
+<div id="cmd" aria-live="polite"></div>
+<p class="soft" style="margin-top:12px"><span id="othl"></span> <code id="oth"></code></p>
+<ol id="path"></ol>
+<p id="say" role="status"></p>
+<div class="bar"><button id="next" class="go">Saut suivant</button><button id="all">Tout le trajet</button><button id="zero">Revenir au départ</button><button id="copy">Copier la commande</button><span id="msg" role="status"></span></div>
+</div></header>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}.ctl,.res{display:grid;gap:24px;align-content:start}.ctl h3,.res h3{margin-bottom:9px}
+.fld{display:grid;gap:5px;align-content:start;font-weight:500}.fld small{font-weight:400;color:var(--soft);font-size:14px}.fld small.ko{color:var(--pink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:9px 0;cursor:pointer;min-height:44px}.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--sky)}.chk code{color:var(--sky);font-weight:600}
+#why{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px}#why dt{font:600 15px/1.6 var(--mono);color:var(--sky);overflow-wrap:anywhere;max-width:13em}#why dd{margin:0}
+#out{background:var(--deep);border-radius:10px;padding:16px;font-size:14px;line-height:1.55;max-height:460px;overflow:auto}
+.note{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band"><div class="in work">
+<div class="ctl">
+<div><h3>Système</h3><div class="row" id="sys"></div></div>
+<div><h3>État du réseau</h3><div class="row" id="sc"></div></div>
+<label class="fld" for="tg">Destination<input type="text" id="tg" autocapitalize="off" autocomplete="off" spellcheck="false"><small id="e-tg"></small></label>
+<div><h3>Options</h3><div id="ck"></div></div>
+<div class="two" id="nums"></div>
+<div id="lin"></div>
+</div>
+<div class="res">
+<div><h3>Ce que veut dire chaque mot</h3><dl id="why"></dl></div>
+<div><h3 id="ot">Ce que le terminal affiche</h3><pre id="out" tabindex="0"></pre></div>
+<div><h3>Diagnostic</h3><p id="diag"></p></div>
+<p class="note soft" id="wait"></p>
+</div>
+</div></section>
+
+<section class="band deep"><div class="in"><h2>Toutes les options de tracert</h2>
+<p class="soft" style="margin-bottom:14px">Windows accepte le tiret ou la barre : <code>-d</code> ou <code>/d</code>. Attention aux majuscules pour <code>-R</code> et <code>-S</code>.</p>
+<table class="stack"><thead><tr><th>Windows</th><th>Linux</th><th>Effet</th><th>Par défaut</th></tr></thead><tbody id="ref"></tbody></table></div></section>
+
+<section class="band"><div class="in"><h2>En plus, sous Linux</h2>
+<p class="soft" style="margin-bottom:14px"><code>tracert</code> envoie des messages ICMP. <code>traceroute</code> envoie par défaut de l’UDP, et peut changer de protocole.</p>
+<table class="stack"><thead><tr><th>Option</th><th>Effet</th><th>Exemple</th></tr></thead><tbody id="ref2"></tbody></table></div></section>
+
+<style>.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px clamp(24px,4vw,48px);margin-top:18px}.read code{color:var(--sky);display:block;margin-bottom:4px;font-size:16px;font-weight:600}</style>
+<section class="band deep"><div class="in"><h2>Lire le résultat</h2><div class="read">
+<p><code>12 ms  11 ms  12 ms</code>Trois essais par routeur, donc trois temps aller-retour.</p>
+<p><code>&lt;1 ms</code>Moins d’une milliseconde : un équipement tout proche, comme ta box.</p>
+<p><code>*</code>Aucune réponse avant la fin du délai d’attente.</p>
+<p><code>* * *, puis la suite répond</code>Ce routeur ne répond pas aux tests, mais il transmet. Ce n’est pas une panne.</p>
+<p><code>* * * jusqu’à la fin</code>Le trafic est bloqué ou perdu juste après le dernier routeur affiché, à l’aller ou au retour.</p>
+<p><code>Le temps bondit et reste haut</code>La liaison qui précède ce routeur est lente. Si seul ce routeur est lent, c’est sans conséquence.</p>
+</div></div></section>
+
+<style>#ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px clamp(24px,4vw,56px);margin-top:20px}#ex form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--line)}#ex label{grid-column:1/-1;font-weight:500}#ex output{grid-column:1/-1;min-height:1.5em}#ex .ok{color:var(--sky);font-weight:700}#ex .ko{color:var(--pink);font-weight:500}
+@media(max-width:600px){#ex form{grid-template-columns:1fr 1fr}#ex input{grid-column:1/-1}}</style>
+<section class="band"><div class="in"><h2>À toi : retrouve la commande</h2><p class="soft">La destination est toujours <code>8.8.8.8</code>. <strong id="score"></strong></p><div id="ex"></div></div></section>
+</main>
+<footer class="band deep"><div class="in soft"><p>Les noms et les adresses de la simulation sont réservés à la documentation. Le texte exact affiché par Windows varie un peu selon sa version. Aide complète : <code>tracert</code> sans rien sous Windows, <code>man traceroute</code> sous Linux.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=[{n:'box.lan',a:'192.168.1.1',b:'2001:db8:1::1',t:.6,l:'Box'},{n:'',a:'10.20.0.1',b:'2001:db8:20::1',t:8,l:'Routeur 2'},{n:'coeur1.exemple.net',a:'203.0.113.9',b:'2001:db8:30::9',t:14,l:'Routeur 3'},{n:'bord.exemple.net',a:'203.0.113.41',b:'2001:db8:30::41',t:19,l:'Routeur 4'},{n:'',a:'198.51.100.80',b:'2001:db8:80::80',t:21,l:'Destination'}];
+const SC={ok:['Tout va bien','Le trajet est complet : 4 routeurs, puis la destination.'],muet:['Un routeur muet','Le routeur 3 affiche des étoiles, mais les suivants répondent : il transmet le trafic et ignore seulement les tests. Rien à réparer.'],lent:['Liaison lente','Le temps passe de 14 à plus de 600 ms au routeur 4 et reste haut ensuite : la liaison entre les routeurs 3 et 4 est lente (satellite, par exemple). Essaie un délai d’attente de 500 ms : les réponses arrivent trop tard et deviennent des étoiles.'],coupe:['Coupure après le routeur 2','Plus rien après le routeur 2 : la panne est juste derrière lui, ou bien il manque une route de retour. Réduis le nombre de sauts pour ne pas attendre jusqu’au trentième.'],boucle:['Boucle de routage','Les routeurs 3 et 4 se renvoient le paquet jusqu’à épuisement du TTL. Leurs tables de routage se contredisent : compare leurs routes vers la destination.'],feu:['Pare-feu qui bloque l’UDP','La destination est joignable, mais son pare-feu jette l’UDP. tracert (ICMP) arrive au bout ; traceroute s’arrête avant, sauf avec -I (ICMP) ou -T (TCP).']};
+const D={win:{h:30,w:4000},lin:{h:30,w:5}};
+const init=()=>({sys:'win',sc:'muet',tg:'www.exemple.net',d:true,fam:'',h:'',w:'1000',q:'',f:'',pr:'',k:99,ex:{},ok:{}});
+let S=init();
+const ip4=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>+n<256),ip6=v=>{if(!/^[0-9a-f:]+$/i.test(v)||!v.includes(':')||/:::/.test(v)||(v.match(/::/g)||[]).length>1)return false;const p=v.split(':');return p.every(x=>x.length<5)&&(v.includes('::')?p.length<=8:p.length==8)},host=v=>v.length<254&&/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i.test(v)&&!/^[\d.]+$/.test(v);
+const int=(v,a,b)=>/^\d+$/.test(v)&&+v>=a&&+v<=b;
+function errs(){const e={},w=S.sys=='win';if(!ip4(S.tg)&&!ip6(S.tg)&&!host(S.tg))e.tg='Écris un nom, comme www.exemple.net, ou une adresse IP valide.';else if(S.fam=='-4'&&ip6(S.tg))e.tg='Cette adresse est en IPv6 : elle ne va pas avec -4.';else if(S.fam=='-6'&&ip4(S.tg))e.tg='Cette adresse est en IPv4 : elle ne va pas avec -6.';
+ if(S.h&&!int(S.h,1,255))e.h='Entre 1 et 255.';if(S.w&&!int(S.w,1,60000))e.w='Entre 1 et 60000 ms.';if(!w){if(S.q&&!int(S.q,1,10))e.q='Entre 1 et 10.';if(S.f&&(!int(S.f,1,255)||+S.f>+(S.h||30)))e.f='Entre 1 et le nombre de sauts.'}return e}
+function tok(sys){const w=sys=='win',T=[];
+ if(!w&&S.pr)T.push(['sudo','','Souvent nécessaire pour choisir un autre protocole que l’UDP.']);
+ T.push([w?'tracert':'traceroute','',w?'Suit le trajet d’un paquet sous Windows (ICMP).':'Suit le trajet d’un paquet sous Linux (UDP par défaut).']);
+ if(S.fam)T.push([S.fam,'option','Impose '+(S.fam=='-4'?'IPv4':'IPv6')+'.']);
+ if(!w&&S.pr)T.push([S.pr,'option',S.pr=='-I'?'Envoie de l’ICMP, comme Windows.':'Envoie des demandes de connexion TCP vers le port 80.']);
+ if(S.d)T.push([w?'-d':'-n','option','N’affiche que les adresses, sans chercher les noms : bien plus rapide.']);
+ if(S.h)T.push([(w?'-h ':'-m ')+S.h,'option','S’arrête au bout de '+S.h+' saut'+(+S.h>1?'s':'')+' au lieu de 30.']);
+ if(S.w)T.push([(w?'-w '+S.w:'-w '+(+S.w/1000)),'option',w?'Attend chaque réponse '+S.w+' ms au lieu de 4000.':'Attend au plus '+String(+S.w/1000).replace('.',',')+' s au lieu de 5. Ici, l’unité est la seconde.']);
+ if(!w&&S.f)T.push(['-f '+S.f,'option','Commence au saut '+S.f+'.']);if(!w&&S.q)T.push(['-q '+S.q,'option',S.q+' essai'+(+S.q>1?'s':'')+' par routeur au lieu de 3.']);
+ T.push([S.tg,'cible',ip4(S.tg)||ip6(S.tg)?'L’adresse à atteindre.':'Le nom à atteindre, traduit en adresse par le DNS.']);return T}
+const txt=T=>T.map(t=>t[0]).join(' ');
+function sim(){const w=S.sys=='win',v6=S.fam=='-6'||ip6(S.tg),max=+(S.h||30),to=S.w?+S.w:w?4000:5000,q=w?3:+(S.q||3),R=[];
+ for(let t=w?1:+(S.f||1);t<=max;t++){let i=Math.min(t,5)-1,mute=false;if(S.sc=='boucle'&&t>2)i=t%2?2:3;if(S.sc=='coupe'&&t>2)mute=true;if(S.sc=='muet'&&t==3)mute=true;const end=i==4;if(S.sc=='feu'&&end&&!w&&!S.pr)mute=true;
+  const n=N[i];let b=n.t+(S.sc=='lent'&&i>2?610:0)+(S.sc=='boucle'&&t>4?(t-4)*5:0);const m=[];for(let k=0;k<q;k++){const x=b*(1+[0,-.04,.03,.01,-.02,.05,0,.02,-.01,.04][k]);m.push(mute||x>to?null:x)}
+  const seen=m.some(x=>x!==null),addr=end?(ip4(S.tg)||ip6(S.tg)?S.tg:v6?n.b:n.a):v6?n.b:n.a;R.push({t,i,m,seen,end,addr,name:end?(host(S.tg)?S.tg:''):n.n,cut:!seen&&(mute?'mute':'slow')});if(end&&seen)break}
+ return R}
+function out(R,k){const w=S.sys=='win',v6=S.fam=='-6'||ip6(S.tg),nm=host(S.tg)&&!ip4(S.tg),ta=nm?(v6?N[4].b:N[4].a):S.tg,max=S.h||30,L=[];
+ if(w){L.push('C:\\>'+txt(tok('win')),'',nm?`Détermination de l’itinéraire vers ${S.tg} [${ta}]`:`Détermination de l’itinéraire vers ${ta} avec un maximum de ${max} sauts`);if(nm)L.push(`avec un maximum de ${max} sauts :`);L.push('');
+  for(const r of R.slice(0,k))L.push(String(r.t).padStart(3)+r.m.map(x=>x===null?'     *   ':(x<1?'<1 ms':Math.round(x)+' ms').padStart(9)).join('')+'  '+(r.seen?(!S.d&&r.name?`${r.name} [${r.addr}]`:r.addr):'Délai d’attente de la demande dépassé.'));if(k>=R.length)L.push('','Itinéraire déterminé.')}
+ else{L.push('$ '+txt(tok('lin')),`traceroute to ${S.tg} (${ta}), ${max} hops max, ${v6?80:60} byte packets`);for(const r of R.slice(0,k)){let h=0;L.push(String(r.t).padStart(2)+'  '+r.m.map(x=>{if(x===null)return'*';const a=h++?'':(S.d?r.addr:`${r.name||r.addr} (${r.addr})`)+'  ';return a+x.toFixed(3)+' ms'}).join(r.seen?'  ':' '))}}
+ return L.join('\n')}
+const ICO={pc:'<rect x="9" y="12" width="46" height="31" rx="3"/><path d="M24 52h16M32 43v9"/>',r:'<circle cx="32" cy="32" r="22"/><path d="M19 28h22l-6-6M45 37H23l6 6"/>',s:'<rect x="15" y="8" width="34" height="48" rx="3"/><path d="M15 24h34M15 40h34M22 16h.1M22 32h.1M22 48h.1"/>'};
+const ico=k=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const btn=(id,k,v,l,on)=>`<button id="${id}" data-${k}="${E(v)}" aria-pressed="${!!on}">${l}</button>`;
+function ctl(){const w=S.sys=='win';
+ $('sys').innerHTML=btn('y-w','sys','win','Windows <code>tracert</code>',w)+btn('y-l','sys','lin','Linux <code>traceroute</code>',!w);
+ $('sc').innerHTML=Object.entries(SC).map(([k,v])=>btn('c-'+k,'sc',k,v[0],S.sc==k)).join('');
+ $('ck').innerHTML=`<label class="chk"><input type="checkbox" id="d" ${S.d?'checked':''}><span><code>${w?'-d':'-n'}</code> Ne pas chercher les noms</span></label><div class="row" style="margin-top:8px">${[['','IP automatique'],['-4','IPv4 <code>-4</code>'],['-6','IPv6 <code>-6</code>']].map((f,i)=>btn('v-'+i,'fam',f[0],f[1],S.fam==f[0])).join('')}</div>`;
+ const f=(k,l,h,ph)=>`<label class="fld" for="n-${k}">${l}<input type="text" inputmode="numeric" id="n-${k}" data-n="${k}" value="${E(S[k])}" placeholder="${ph}" autocomplete="off"><small id="e-${k}" data-h="${E(h)}"></small></label>`;
+ $('nums').innerHTML=f('h',`Sauts maximum`,w?'Option -h':'Option -m','30')+f('w','Délai d’attente (ms)',w?'Option -w, en millisecondes':'Option -w, convertie en secondes',w?'4000':'5000')+(w?'':f('q','Essais par routeur','Option -q','3')+f('f','Premier saut','Option -f','1'));
+ $('lin').innerHTML=w?'':`<h3>Protocole</h3><div class="row">${[['','UDP'],['-I','ICMP <code>-I</code>'],['-T','TCP <code>-T</code>']].map((p,i)=>btn('p-'+i,'pr',p[0],p[1],S.pr==p[0])).join('')}</div>`;
+ if(document.activeElement!=$('tg'))$('tg').value=S.tg;show()}
+let R=[];
+function show(){const e=errs(),bad=Object.keys(e).length,w=S.sys=='win',T=tok(S.sys);
+ for(const k of['tg','h','w','q','f']){const m=$('e-'+k),i=k=='tg'?$('tg'):$('n-'+k);if(!m)continue;m.textContent=e[k]||m.dataset.h||'';m.className=e[k]?'ko':'';i.setAttribute('aria-invalid',!!e[k])}
+ $('cmd').innerHTML=T.map(t=>`<b class="${t[1]}">${E(t[0])}</b>`).join('');$('why').innerHTML=T.map(t=>`<dt>${E(t[0])}</dt><dd>${E(t[2])}</dd>`).join('');
+ $('othl').textContent=w?'Sous Linux :':'Sous Windows :';$('oth').textContent=txt(tok(w?'lin':'win'));
+ for(const b of['next','all','zero','copy'])$(b).disabled=!!bad;
+ if(bad){R=[];$('msg').textContent='Une valeur est à corriger.';$('out').textContent='';$('path').innerHTML='';$('say').textContent='';$('diag').textContent='';$('wait').textContent='';return}
+ $('msg').textContent='';R=sim();S.k=Math.max(0,Math.min(S.k,R.length));const k=S.k,cur=R[k-1],st={};R.slice(0,k).forEach(r=>{if(st[r.i]!='on')st[r.i]=r.seen?'on':'mute'});
+ $('path').innerHTML=`<li class="on">${ico('pc')}<strong>Ton PC</strong><span>départ</span></li>`+N.map((n,i)=>{const r=R.slice(0,k).filter(x=>x.i==i),l=r[r.length-1],c=S.sc=='coupe'&&i>1&&k>2?'mute':st[i]||'';return`<li class="${c}${cur&&cur.i==i&&cur.seen?' now':''}">${ico(i==4?'s':'r')}<strong>${n.l}</strong><span>${l?(l.seen?E(l.addr):'pas de réponse'):'à découvrir'}</span></li>`}).join('');
+ const p=w||S.pr=='-I'?'ICMP':S.pr=='-T'?'TCP':'UDP';
+ $('say').textContent=!cur?'Le premier paquet partira avec un TTL de '+(w?1:S.f||1)+' : il ne pourra franchir aucun routeur de plus.':cur.end&&cur.seen?`TTL ${cur.t} : le paquet ${p} atteint la destination, qui répond. Le trajet est terminé.`:cur.seen?`TTL ${cur.t} : le TTL tombe à 0 sur ${N[cur.i].l=='Box'?'la box':'le '+N[cur.i].l.toLowerCase()}. Il jette le paquet et prévient ton PC (ICMP « temps dépassé »), ce qui révèle son adresse.`:cur.cut=='slow'?`TTL ${cur.t} : la réponse existe, mais elle arrive après le délai d’attente. Le terminal affiche des étoiles.`:`TTL ${cur.t} : aucune réponse avant la fin du délai d’attente. Le terminal affiche des étoiles.`;
+ if(cur&&k==R.length&&!(cur.end&&cur.seen))$('say').textContent+=` Le maximum de ${S.h||30} saut${+(S.h||30)>1?'s':''} est atteint.`;
+ $('next').disabled=$('all').disabled=k>=R.length;$('zero').disabled=!k;
+ $('out').textContent=out(R,k);$('diag').textContent=k<R.length?'Va au bout du trajet pour lire le diagnostic.':SC[S.sc][1]+(S.h&&!(cur.end&&cur.seen)&&['ok','muet','lent'].includes(S.sc)&&+S.h<5?' Ici, la limite de sauts arrête le test avant la destination.':'');
+ const lost=R.slice(0,k).reduce((a,r)=>a+r.m.filter(x=>x===null).length,0),tm=lost*(+(S.w||4000))/1000;
+ $('wait').textContent=w?(lost?`Temps perdu à attendre les ${lost} étoiles : ${tm>=60?Math.floor(tm/60)+' min '+Math.round(tm%60)+' s':String(Math.round(tm*10)/10).replace('.',',')+' s'}. C’est là que -w fait gagner du temps.`:'Aucune étoile, donc aucune attente. Sans -d, Windows chercherait en plus le nom de chaque routeur.'):'Sous Linux, plusieurs sauts sont testés en même temps : les étoiles ralentissent beaucoup moins le résultat.'}
+$('ref').innerHTML=[['-d','-n','N’affiche que les adresses, sans chercher les noms','Noms affichés'],['-h 15','-m 15','Nombre maximum de sauts','30'],['-w 1000','-w 1','Délai d’attente : millisecondes sous Windows, secondes sous Linux','4000 ms / 5 s'],['-4','-4','Force IPv4','Selon le DNS'],['-6','-6','Force IPv6','Selon le DNS'],['-j 10.0.0.1','-g 10.0.0.1','Impose de passer par un routeur (IPv4). Presque toujours bloqué aujourd’hui','Route normale'],['-S adresse','-s adresse','Choisit l’adresse source (IPv6 seulement sous Windows)','Choisie par le système'],['-R','aucune','Teste aussi le chemin de retour (IPv6 seulement)','Aller seul']].map(r=>`<tr><td data-l="Windows"><code>${r[0]}</code></td><td data-l="Linux">${r[1]=='aucune'?r[1]:`<code>${r[1]}</code>`}</td><td data-l="Effet">${r[2]}</td><td data-l="Défaut">${r[3]}</td></tr>`).join('');
+$('ref2').innerHTML=[['-I','ICMP, comme Windows','sudo traceroute -I 8.8.8.8'],['-T','TCP, utile quand un pare-feu bloque le reste','sudo traceroute -T -p 443 8.8.8.8'],['-p','Port de destination','sudo traceroute -T -p 443 8.8.8.8'],['-q','Nombre d’essais par routeur (3 par défaut)','traceroute -q 1 8.8.8.8'],['-f','Commence à un saut donné','traceroute -f 4 8.8.8.8'],['-i','Choisit l’interface réseau','sudo traceroute -i eth0 8.8.8.8'],['--mtu','Cherche le MTU le long du trajet','traceroute --mtu 8.8.8.8'],['-A','Affiche le numéro d’opérateur (AS) de chaque routeur','traceroute -A 8.8.8.8']].map(r=>`<tr><td data-l="Option"><code>${r[0]}</code></td><td data-l="Effet">${r[1]}</td><td data-l="Exemple"><code>${r[2]}</code></td></tr>`).join('');
+const EX=[['Windows : suis le trajet, sans option.','tracert 8.8.8.8'],['Windows : sans chercher les noms.','tracert -d 8.8.8.8'],['Windows : limite à 10 sauts.','tracert -h 10 8.8.8.8'],['Windows : attends chaque réponse 500 ms.','tracert -w 500 8.8.8.8'],['Windows : sans les noms, 15 sauts au plus, délai d’une seconde.','tracert -d -h 15 -w 1000 8.8.8.8'],['Linux : sans chercher les noms.','traceroute -n 8.8.8.8'],['Linux : limite à 10 sauts.','traceroute -m 10 8.8.8.8'],['Linux : utilise l’ICMP, comme Windows.','sudo traceroute -I 8.8.8.8']];
+const parse=s=>{let t=s.trim().replace(/^(C:\\.*?>|\$)\s*/i,'').split(/\s+/),su=false;if(t[0]=='sudo'){su=true;t.shift()}const c=(t.shift()||'').toLowerCase().replace(/\.exe$/,''),o={};let g='';while(t.length){let x=t.shift();if(/^[-\/]./.test(x)){x='-'+x.replace(/^[-\/]+/,'');const m=x.match(/^(-[hwmqfp])(\d.*)$/);if(m)o[m[1]]=m[2];else o[x]=/^-[hwmqfpjgSsi]$/.test(x)?t.shift()||'':true}else g=x}return{su,c,o,g}};
+function judge(i,v){const g=parse(v),w=parse(EX[i][1]);if(g.c!=w.c)return'Il faut utiliser '+w.c+' ici.';if(g.g!=w.g)return'Vérifie la destination, à la fin de la commande.';const a=Object.keys(g.o),b=Object.keys(w.o);for(const k of b)if(!a.includes(k))return a.length<b.length?'Il manque une option.':'Ce n’est pas la bonne option.';if(a.length>b.length)return'Il y a une option en trop.';for(const k of b)if(String(g.o[k])!=String(w.o[k]))return'La valeur de '+k+' n’est pas la bonne.';return''}
+$('ex').innerHTML=EX.map((e,i)=>`<form data-e="${i}"><label for="q${i}">${e[0]}</label><input type="text" id="q${i}" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="go" id="k${i}">Vérifier</button><button type="button" id="r${i}" data-r="${i}">Réponse</button><output id="z${i}"></output></form>`).join('');
+const score=()=>{const n=Object.values(S.ok).filter(Boolean).length;$('score').textContent=n+' sur '+EX.length+(n>1?' réussies.':' réussie.')};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,id=b.id;let full=true;
+ if(d.sys)S.sys=d.sys;else if(d.sc)S.sc=d.sc;else if(d.fam!==undefined)S.fam=d.fam;else if(d.pr!==undefined)S.pr=d.pr;
+ else if(d.r){$('z'+d.r).innerHTML='<code>'+E(EX[d.r][1])+'</code>';return}
+ else if(id=='next'){S.k++;full=false}else if(id=='all'){S.k=999;full=false}else if(id=='zero'){S.k=0;full=false}
+ else if(id=='copy'){const c=txt(tok(S.sys));navigator.clipboard.writeText(c).then(()=>$('msg').textContent='Commande copiée.',()=>$('msg').textContent='Copie refusée : '+c);return}else return;
+ if(full){S.k=999;ctl()}else show();save();const f=$(id);(f&&!f.disabled?f:$(id=='zero'?'next':'zero'))?.focus({preventScroll:true})});
+document.addEventListener('change',ev=>{if(ev.target.id=='d'){S.d=ev.target.checked;ctl();save();$('d').focus({preventScroll:true})}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id=='tg')S.tg=t.value.trim();else if(t.dataset.n)S[t.dataset.n]=t.value.trim();else if(/^q\d+$/.test(t.id)){S.ex[t.id.slice(1)]=t.value;save();return}else return;S.k=999;show();save()});
+document.addEventListener('submit',ev=>{ev.preventDefault();const i=+ev.target.dataset.e,m=judge(i,$('q'+i).value);S.ex[i]=$('q'+i).value;if(!m)S.ok[i]=true;$('z'+i).innerHTML=m?`<span class="ko">${m}</span>`:'<span class="ok">Exact.</span>';score();save()});
+const save=()=>{try{localStorage.setItem('commande-tracert',JSON.stringify(S))}catch(e){}};
+const start=d=>{if(d&&SC[d.sc])S={...init(),...d};for(const i in S.ex)if($('q'+i))$('q'+i).value=S.ex[i];ctl();score()};
+let mem=null;try{mem=JSON.parse(localStorage.getItem('commande-tracert'))}catch(e){}start(mem);
+}
+</script>
+</body>
+</html>
