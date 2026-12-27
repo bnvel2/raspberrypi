@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place disque : widget disque et mémoire pour Linux Mint</title>
+<meta name="description" content="Widget de bureau pour Linux Mint et Ubuntu : place libre du disque, taille des applications, téléchargements et dossiers, et mémoire vive disponible.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/place-disque.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="Place disque : widget disque et mémoire pour Linux Mint">
+<meta property="og:description" content="Widget de bureau pour Linux Mint et Ubuntu : place libre du disque, taille des applications, téléchargements et dossiers, et mémoire vive disponible.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/place-disque.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+</head>
+<body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil</a><a href="../index.html#logiciel">Tous les logiciels</a></div>
+<header><h1>Place disque : widget disque et mémoire pour Linux Mint</h1></header>
+<main>
+  <p>Place disque reste affiché sur le bureau et montre d’un coup d’œil ce qui occupe le disque dur : applications, téléchargements, vidéos, images, musique, documents, corbeille, autres données personnelles et système. Il indique aussi la mémoire vive libre sur le total. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/place-disque">dossier place-disque</a>.</p>
+  <p><img src="../img/place-disque.png" alt="Widget Place disque : place libre du disque, taille de chaque catégorie et mémoire vive libre sur le total" width="356" height="590" style="max-width:100%;height:auto;border-radius:12px"></p>
+  <h2>Télécharger</h2>
+  <div class="grid">
+    <a class="card dl" href="installer-place-disque.sh" download><b>Place disque — place du disque et mémoire vive sur le bureau (Linux)</b><span>installer-place-disque.sh · 0,03 Mo · Linux Mint / Ubuntu / Debian · à lancer avec « bash installer-place-disque.sh », sans sudo · icône sur le bureau · démarrage automatique</span></a>
+  </div>
+  <h2>Installation</h2>
+  <ol class="steps">
+    <li>Télécharger <code>installer-place-disque.sh</code> avec la carte ci-dessus.</li>
+    <li>Dans un terminal : <code>bash ~/Téléchargements/installer-place-disque.sh</code>, sans sudo. Le mot de passe n’est demandé que s’il manque un composant graphique.</li>
+    <li>Le widget s’affiche en haut à droite et revient à chaque ouverture de session.</li>
+  </ol>
+  <h2>Utilisation</h2>
+  <ul class="steps">
+    <li>Un clic sur <b>Applications</b> déplie la liste des plus grosses applications ; un second clic la replie.</li>
+    <li>Un clic sur une autre catégorie ouvre le dossier correspondant.</li>
+    <li>Le widget se déplace en le faisant glisser par son titre, et retient sa position.</li>
+    <li>Les tailles sont recalculées toutes les 30 minutes, ou tout de suite avec le bouton ⟳.</li>
+  </ul>
+  <p class="note">« Applications » comprend aussi une partie de Linux, installée au même endroit. Seul le disque où Linux est installé est mesuré.</p>
+  <p>Pour désinstaller : <code>bash installer-place-disque.sh --desinstaller</code>.</p>
+</main>
+</body>
+</html>

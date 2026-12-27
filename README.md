@@ -31,6 +31,7 @@ Ressources gratuites pour le bac pro CIEL (Cybersécurité, Informatique et rés
 - [ProtoLab : simulateur électronique et Arduino gratuit](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/protolab.html)
 - [SD Rescue : tester et formater une carte SD sous Windows](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/sd-rescue.html)
 - [ecran-rec : enregistrer l’écran en vidéo (Windows, Linux)](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/ecran-rec.html)
+- [Place disque : widget disque et mémoire pour Linux Mint](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/place-disque.html)
 - [Coche FFmpeg : interface graphique pour FFmpeg](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/coche-ffmpeg.html)
 - [Réduire des vidéos en 720p avec FFmpeg sous Windows](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/ffmpeg-reduire-videos.html)
 - [CielGrab : télécharger des vidéos YouTube sous Linux](https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/cielgrab.html)
