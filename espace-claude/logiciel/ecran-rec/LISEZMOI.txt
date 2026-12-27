@@ -1,0 +1,45 @@
+ecran-rec - enregistreur d'écran léger (Windows et Linux)
+=========================================================
+
+  Ctrl+Alt+R : démarrer l'enregistrement  -> bip aigu
+  Ctrl+Alt+S : arrêter l'enregistrement   -> bip grave
+  Ctrl+Alt+Q : quitter ecran-rec
+
+Vidéos en MKV (H.264), lisibles avec VLC ou Films et TV, même si le PC s'arrête en plein enregistrement, à 18 images par seconde, dans Vidéos\ecran-rec.
+Chaque vidéo porte la date et l'heure : ecran-rec_2026-12-19_22-15-00.mkv
+
+--- WINDOWS ---
+1. Décompresse le zip, par exemple dans Documents\Logiciel\ecran-rec
+2. Double-clique sur installer_windows.bat
+   (si Python manque, il l'installe : relance alors le script une 2e fois)
+3. Double-clique sur "Lancer ecran-rec.bat" : une fenêtre noire s'ouvre,
+   laisse-la ouverte (tu peux la réduire), puis utilise les raccourcis.
+4. Facultatif : "Demarrage auto Windows.bat" pour que ecran-rec se lance
+   à chaque ouverture de session.
+
+--- LINUX MINT ---
+1. Décompresse le zip dans ton dossier personnel
+2. Dans un terminal :  cd ~/ecran-rec && bash installer_linux.sh
+3. Lance :  bash lancer_linux.sh   (ensuite il démarre seul à chaque session)
+
+--- RÉGLAGES (config.ini, à ouvrir avec le Bloc-notes) ---
+images_par_seconde = 18
+dossier            = (vide = Vidéos\ecran-rec)
+qualite            = 28   (23 plus beau, 32 plus léger)
+format             = mkv  (ou mp4)
+son                = oui
+peripherique_audio_windows = auto  (le son des haut-parleurs ; "micro" pour le micro)
+
+--- SON SOUS WINDOWS ---
+ecran-rec enregistre directement ce qui sort des haut-parleurs du PC
+(vidéos, musique, appels), sans avoir besoin de « Mixage stéréo ».
+Au démarrage d'un enregistrement, la fenêtre affiche la ligne
+« Son : son du PC (haut-parleurs, 48 kHz) ».
+Si le son reste absent, mets peripherique_audio_windows = micro.
+
+--- LOGICIELS TIERS ---
+FFmpeg (GPL v3)  : https://ffmpeg.org - inclus dans la version Windows,
+                   binaire fourni par le projet imageio-ffmpeg
+imageio-ffmpeg   : https://github.com/imageio/imageio-ffmpeg (BSD)
+pynput (LGPL v3) : https://github.com/moses-palmer/pynput
+six (MIT)        : https://github.com/benjaminp/six

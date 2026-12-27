@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ecran-rec : enregistrer l’écran en vidéo (Windows, Linux)</title>
+<meta name="description" content="Enregistreur d’écran léger et gratuit pour Windows et Linux : image et son du PC, démarrage et arrêt au clavier, vidéos MKV ou MP4 à 18 images par seconde.">
+<link rel="canonical" href="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/ecran-rec.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Espace Claude">
+<meta property="og:title" content="ecran-rec : enregistrer l’écran en vidéo (Windows, Linux)">
+<meta property="og:description" content="Enregistreur d’écran léger et gratuit pour Windows et Linux : image et son du PC, démarrage et arrêt au clavier, vidéos MKV ou MP4 à 18 images par seconde.">
+<meta property="og:url" content="https://bnvel2.github.io/raspberrypi/espace-claude/logiciel/ecran-rec.html">
+<meta property="og:image" content="https://bnvel2.github.io/raspberrypi/espace-claude/img/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#1b2333;--mut:#5a6479;--bd:#d9dfeb;--a:#2f6fdc;--b:#18a0a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#171c28;--txt:#e7ebf3;--mut:#9ba6bb;--bd:#2a3347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1000px;margin:0 auto;padding:24px 20px 6px}
+h1{margin:0 0 4px;font-size:1.7rem}header p{margin:0;color:var(--mut)}
+nav{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px}
+nav button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+#t-sim{--c:var(--a)}#t-ha{--c:var(--b)}#t-log{--c:#7c3aed}
+.card.dl{border-left-color:#7c3aed}
+.steps li{margin:4px 0}
+main{max-width:1000px;margin:14px auto 40px;padding:0 20px}
+section[hidden]{display:none}
+h2{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:14px 16px}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.card b{display:block;margin-bottom:4px}.card span{color:var(--mut);font-size:.92rem}
+.card.ens{border-left-color:#c0392b}
+.guide{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:6px 22px 18px}
+.guide h2{color:var(--b)}
+pre{background:#0f1722;color:#d7e0ee;padding:12px 14px;border-radius:10px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 12%,transparent);padding:8px 12px;border-radius:6px}
+.warn{border-left-color:#e67e22;background:color-mix(in srgb,#e67e22 12%,transparent)}
+</style>
+<style>.fil{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;font:15px/1.5 system-ui,sans-serif}.fil a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fil .fin{margin-left:auto}@media print{.fil{display:none}}</style>
+</head>
+<body>
+<div class="fil" role="navigation" aria-label="Fil d’Ariane"><a href="../index.html">← Accueil</a><a href="../index.html#logiciel">Tous les logiciels</a></div>
+<header><h1>ecran-rec : enregistrer l’écran en vidéo (Windows, Linux)</h1></header>
+<main>
+  <p>ecran-rec enregistre tout ce qui s’affiche à l’écran, avec le son du PC. Il attend en arrière-plan et se pilote entièrement au clavier : un bip aigu signale le début de l’enregistrement, un bip grave la fin. Pratique pour filmer une manipulation Packet Tracer ou préparer un tutoriel. Code source : <a href="https://github.com/bnvel2/raspberrypi/tree/main/espace-claude/logiciel/ecran-rec">dossier ecran-rec</a>.</p>
+  <h2>Télécharger</h2>
+  <div class="grid">
+    <a class="card dl" href="ecran-rec-windows.zip" download><b>ecran-rec — enregistrer l’écran en vidéo avec le son (Windows)</b><span>ecran-rec-windows.zip · 39 Mo · Windows 10/11 64 bits · Python 3 requis · FFmpeg inclus (GPL v3) · lanceur Lancer ecran-rec.bat</span></a>
+    <a class="card dl" href="ecran-rec-linux.zip" download><b>ecran-rec — enregistrer l’écran en vidéo avec le son (Linux)</b><span>ecran-rec-linux.zip · 0,01 Mo · Linux Mint / Ubuntu / Debian · installation avec « bash installer_linux.sh » · démarrage automatique</span></a>
+  </div>
+  <h2>Raccourcis clavier</h2>
+  <ul class="steps">
+    <li><b>Ctrl + Alt + R</b> : démarrer l’enregistrement (bip aigu).</li>
+    <li><b>Ctrl + Alt + S</b> : arrêter l’enregistrement (bip grave).</li>
+    <li><b>Ctrl + Alt + Q</b> : quitter ecran-rec.</li>
+  </ul>
+  <h2>Installation sous Windows</h2>
+  <ol class="steps">
+    <li>Installer Python 3 depuis python.org s’il est absent. Les autres modules et FFmpeg sont fournis dans le zip.</li>
+    <li>Décompresser <code>ecran-rec-windows.zip</code>, puis double-cliquer sur <code>Lancer ecran-rec.bat</code>. Laisser la fenêtre ouverte, elle peut être réduite.</li>
+    <li>Facultatif : <code>Demarrage auto Windows.bat</code> lance ecran-rec à chaque ouverture de session.</li>
+  </ol>
+  <h2>Installation sous Linux Mint, Ubuntu ou Debian</h2>
+  <ol class="steps">
+    <li>Décompresser <code>ecran-rec-linux.zip</code> à son emplacement définitif, par exemple le dossier personnel.</li>
+    <li>Dans un terminal ouvert dans le dossier <code>ecran-rec</code> : <code>bash installer_linux.sh</code> (le mot de passe est demandé).</li>
+    <li>Lancer tout de suite avec <code>bash lancer_linux.sh</code>. Ensuite, ecran-rec démarre seul à chaque session.</li>
+  </ol>
+  <h2>Vidéos et réglages</h2>
+  <p>Les vidéos sont rangées dans le dossier <code>ecran-rec</code> du dossier Vidéos, avec la date et l’heure dans leur nom. Le format MKV reste lisible même si le PC s’arrête en plein enregistrement ; VLC le lit sous Windows et Linux. Le fichier <code>config.ini</code> permet de changer le nombre d’images par seconde, la qualité, le dossier, le format (MKV ou MP4) et de couper le son.</p>
+  <p class="note warn">Avant de filmer un cours ou un appel, prévenir les personnes concernées et obtenir leur accord.</p>
+</main>
+</body>
+</html>

@@ -22,6 +22,7 @@ Les corrigés enseignant sont dans `simulateur/corriges/` et `simulateur/docs/`,
 | SD Rescue — effacement, test et formatage de cartes SD | `sd-rescue.zip` | `sd-rescue/` |
 | CielGrab — téléchargeur de vidéos YouTube (Linux) | `cielgrab_1.1_all.deb`, `cielgrab-abonnement.sh` | `cielgrab/` |
 | FFmpeg — convertisseur vidéo/audio (logiciel tiers, GPL, build BtbN) | `ffmpeg-win64.zip` | ffmpeg.org |
+| ecran-rec — enregistreur d'écran avec le son, piloté au clavier | `ecran-rec-windows.zip`, `ecran-rec-linux.zip` | `ecran-rec/` |
 | Coche FFmpeg 1.1 — interface à cocher pour ffmpeg | `CocheFFmpeg-Windows.zip`, `installer-coche-ffmpeg.sh` et `coche-ffmpeg.deb` (Linux) | `coche-ffmpeg/` |
 | Réduction de vidéos en 720p (script PowerShell, utilise FFmpeg) | `reduire-videos-noel.ps1` | — |
 
