@@ -21,6 +21,9 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: RuntimeCompatibility(WrapNonExceptionThrows = true)]
+[assembly: AssemblyTitle("Scanner Réseau Total")]
+[assembly: AssemblyProduct("Scanner Réseau Total")]
+[assembly: AssemblyDescription("Inventaire des appareils du réseau")]
 [assembly: AssemblyVersion("2.0.0.0")]
 namespace ScannerReseau
 {
@@ -1243,8 +1246,9 @@ namespace ScannerReseau
 			Text = "Scanner Réseau Total";
 			Font = fUi;
 			BackColor = Page;
-			base.ClientSize = new Size(Sc(1500), Sc(820));
-			MinimumSize = new Size(Sc(1000), Sc(560));
+			Rectangle ecran = Screen.PrimaryScreen.WorkingArea;
+			base.ClientSize = new Size(Math.Min(Sc(1500), ecran.Width - 20), Math.Min(Sc(820), ecran.Height - 45));
+			MinimumSize = new Size(Math.Min(Sc(1000), ecran.Width), Math.Min(Sc(560), ecran.Height));
 			base.StartPosition = FormStartPosition.CenterScreen;
 			try
 			{
@@ -1283,6 +1287,12 @@ namespace ScannerReseau
 				if (num3 >= 0 && num3 + 1 < args.Length)
 				{
 					mainForm.LoadCsv(args[num3 + 1]);
+				}
+				int num4 = Array.IndexOf(args, "--essai-impression");
+				if (num4 >= 0 && num4 + 2 < args.Length)
+				{
+					PrintForm.SendWindows(mainForm.BuildReport(), args[num4 + 1], 1, args[num4 + 2]);
+					Environment.Exit(0);
 				}
 				if (args.Contains("--demo-print"))
 				{
@@ -1622,9 +1632,19 @@ namespace ScannerReseau
 			{
 				SetHover(-1);
 			};
+			// Windows interdit de changer la hauteur des lignes pendant qu'une colonne se redimensionne : on le fait juste après.
+			bool pending = false;
 			grid.ColumnWidthChanged += delegate
 			{
-				RecomputeHeights();
+				if (!pending && base.IsHandleCreated)
+				{
+					pending = true;
+					BeginInvoke(new Action(delegate
+					{
+						pending = false;
+						RecomputeHeights();
+					}));
+				}
 			};
 			grid.SelectionChanged += delegate
 			{
@@ -2243,36 +2263,36 @@ namespace ScannerReseau
 				form.MaximizeBox = false;
 				form.MinimizeBox = false;
 				form.ShowInTaskbar = false;
-				form.ClientSize = new Size(440, 124);
+				form.ClientSize = new Size(PrintForm.Sc(440), PrintForm.Sc(124));
 				form.Font = new Font(Plat.Ui, 9.5f);
 				Label label2 = new Label();
 				label2.Text = label;
-				label2.Left = 14;
-				label2.Top = 14;
-				label2.Width = 412;
-				label2.Height = 22;
+				label2.Left = PrintForm.Sc(14);
+				label2.Top = PrintForm.Sc(14);
+				label2.Width = PrintForm.Sc(412);
+				label2.Height = PrintForm.Sc(22);
 				Label label3 = label2;
 				TextBox textBox = new TextBox();
-				textBox.Left = 14;
-				textBox.Top = 40;
-				textBox.Width = 412;
+				textBox.Left = PrintForm.Sc(14);
+				textBox.Top = PrintForm.Sc(40);
+				textBox.Width = PrintForm.Sc(412);
 				textBox.Text = initial ?? "";
 				TextBox textBox2 = textBox;
 				Button button = new Button();
 				button.Text = "OK";
 				button.DialogResult = DialogResult.OK;
-				button.Left = 248;
-				button.Top = 80;
-				button.Width = 84;
-				button.Height = 28;
+				button.Left = PrintForm.Sc(248);
+				button.Top = PrintForm.Sc(80);
+				button.Width = PrintForm.Sc(84);
+				button.Height = PrintForm.Sc(28);
 				Button button2 = button;
 				button = new Button();
 				button.Text = "Annuler";
 				button.DialogResult = DialogResult.Cancel;
-				button.Left = 342;
-				button.Top = 80;
-				button.Width = 84;
-				button.Height = 28;
+				button.Left = PrintForm.Sc(342);
+				button.Top = PrintForm.Sc(80);
+				button.Width = PrintForm.Sc(84);
+				button.Height = PrintForm.Sc(28);
 				Button button3 = button;
 				form.Controls.AddRange(new Control[4] { label3, textBox2, button2, button3 });
 				form.AcceptButton = button2;
@@ -2431,7 +2451,7 @@ namespace ScannerReseau
 		private void LoadCsv(string file)
 		{
 			string[] lines = File.ReadAllLines(file, Encoding.UTF8);
-			List<string> heads = lines[0].TrimStart('\uFEFF').Split(';').ToList();
+			List<string> heads = lines[0].TrimStart(new char[] { '\uFEFF' }).Split(';').ToList();
 			all = new List<Device>();
 			foreach (string line in lines.Skip(1).Where((string l) => l.Length > 2))
 			{

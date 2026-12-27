@@ -1,8 +1,9 @@
 #!/bin/bash
-# Compile le logiciel puis assemble ../installer-scanner-reseau-total.sh (un seul fichier à distribuer).
+# Compile le logiciel, copie ../ScannerReseauTotal.exe (Windows) puis assemble ../installer-scanner-reseau-total.sh (un seul fichier à distribuer).
 set -e
 cd "$(dirname "$0")"
 bash compiler.sh
+cp ScannerReseauTotal.exe ../ScannerReseauTotal.exe
 S=../installer-scanner-reseau-total.sh
 cat > "$S" <<'T'
 #!/bin/bash

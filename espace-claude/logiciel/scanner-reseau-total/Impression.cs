@@ -226,7 +226,7 @@ namespace ScannerReseau
 					{
 						string key = o.Size + "|" + o.Bold;
 						Font f;
-						if (!fonts.TryGetValue(key, out f)) fonts[key] = f = new Font(Plat.Linux ? "Liberation Sans" : "Arial", o.Size * k, o.Bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+						if (!fonts.TryGetValue(key, out f)) fonts[key] = f = new Font(Plat.Linux ? "Liberation Sans" : "Arial", o.Size * k, o.Bold ? FontStyle.Bold : FontStyle.Regular, Plat.Linux ? GraphicsUnit.Pixel : GraphicsUnit.World);
 						g.DrawString(o.Text, f, b, ox + o.X * k, oy + (o.Y - o.Size * 0.905f) * k, StringFormat.GenericTypographic);
 					}
 				}
@@ -347,8 +347,8 @@ namespace ScannerReseau
 	{
 		private readonly List<PrintPageOps> pages;
 		private readonly List<Device> devices;
-		private readonly ComboBox cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 400 };
-		private readonly NumericUpDown copies = new NumericUpDown { Minimum = 1, Maximum = 20, Value = 1, Width = 52 };
+		private readonly ComboBox cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = Sc(400) };
+		private readonly NumericUpDown copies = new NumericUpDown { Minimum = 1, Maximum = 20, Value = 1, Width = Sc(52) };
 		private readonly Label status = new Label { AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
 		private readonly Label pageLbl = new Label { AutoSize = true };
 		private readonly Button bPrint, bRefresh, bPdf, bUnblock, bAdd, bPrev, bNext;
@@ -362,6 +362,15 @@ namespace ScannerReseau
 			public PreviewBox() { DoubleBuffered = true; ResizeRedraw = true; BackColor = Color.FromArgb(120, 128, 138); }
 		}
 
+		private static readonly float ds = Dpi();
+
+		private static float Dpi()
+		{
+			try { using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) return Math.Max(1f, g.DpiX / 96f); } catch { return 1f; }
+		}
+
+		public static int Sc(int v) { return (int)Math.Round(v * ds); }
+
 		private static string PrefFile { get { return Path.Combine(Store.Dir, "imprimante.txt"); } }
 
 		public PrintForm(List<PrintPageOps> p, List<Device> devs)
@@ -370,20 +379,21 @@ namespace ScannerReseau
 			devices = devs;
 			Text = "Impression du scan";
 			Font = new Font(Plat.Ui, 9.5f);
-			ClientSize = new Size(1120, 780);
-			MinimumSize = new Size(900, 500);
+			ClientSize = new Size(Math.Min(Sc(1120), Screen.PrimaryScreen.WorkingArea.Width - 40), Math.Min(Sc(780), Screen.PrimaryScreen.WorkingArea.Height - 60));
+			MinimumSize = new Size(Sc(900), Sc(500));
+			AutoScaleMode = AutoScaleMode.None;
 			StartPosition = FormStartPosition.CenterParent;
 			BackColor = Color.White;
 			bPrint = Btn("Imprimer"); bRefresh = Btn("Actualiser"); bPdf = Btn("Enregistrer en PDF"); bUnblock = Btn("Débloquer"); bAdd = Btn("Ajouter une imprimante réseau"); bPrev = Btn("<"); bNext = Btn(">");
 			bPrint.BackColor = Color.FromArgb(47, 93, 138);
 			bPrint.ForeColor = Color.White;
-			Panel top = new Panel { Dock = DockStyle.Top, Height = 126 };
+			Panel top = new Panel { Dock = DockStyle.Top, Height = Sc(126) };
 			Label l1 = new Label { Text = "Imprimante", AutoSize = true }, l2 = new Label { Text = "Copies", AutoSize = true };
-			Row(14, l1, cb, bRefresh, l2, copies, bPrint);
-			Row(54, bPdf, bUnblock, bAdd, bPrev, pageLbl, bNext);
-			status.SetBounds(14, 94, 1090, 26);
+			Row(Sc(14), l1, cb, bRefresh, l2, copies, bPrint);
+			Row(Sc(54), bPdf, bUnblock, bAdd, bPrev, pageLbl, bNext);
+			status.SetBounds(Sc(14), Sc(94), ClientSize.Width - Sc(28), Sc(26));
 			status.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
-			top.Width = 1120;
+			top.Width = ClientSize.Width;
 			top.Controls.AddRange(new Control[] { l1, cb, bRefresh, l2, copies, bPrint, bPdf, bUnblock, bAdd, bPrev, pageLbl, bNext, status });
 			Controls.Add(box);
 			Controls.Add(top);
@@ -410,21 +420,21 @@ namespace ScannerReseau
 
 		private Button Btn(string t)
 		{
-			Button b = new Button { Text = t, AutoSize = true, FlatStyle = FlatStyle.Flat, Padding = new Padding(8, 2, 8, 2), MinimumSize = new Size(0, 30), BackColor = Color.White };
+			Button b = new Button { Text = t, AutoSize = true, FlatStyle = FlatStyle.Flat, Padding = new Padding(Sc(8), Sc(2), Sc(8), Sc(2)), MinimumSize = new Size(0, Sc(30)), BackColor = Color.White };
 			b.FlatAppearance.BorderColor = Color.FromArgb(184, 193, 204);
 			return b;
 		}
 
 		private void Row(int y, params Control[] cs)
 		{
-			int x = 14;
+			int x = Sc(14);
 			foreach (Control c in cs)
 			{
-				if (c == bPrev) x += 40;
+				if (c == bPrev) x += Sc(40);
 				if (c == pageLbl) pageLbl.Text = "Page 00 / 00";
 				Size z = c is Button || c is Label ? c.PreferredSize : c.Size;
-				c.Location = new Point(x, y + (c is Button ? 0 : c is Label ? 6 : 3));
-				x += z.Width + (c is Button ? 18 : 10);
+				c.Location = new Point(x, y + (c is Button ? 0 : c is Label ? Sc(6) : Sc(3)));
+				x += z.Width + Sc(c is Button ? 18 : 10);
 			}
 		}
 
@@ -547,21 +557,29 @@ namespace ScannerReseau
 		{
 			try
 			{
-				PrintDocument d = new PrintDocument { DocumentName = "Scan réseau" };
-				d.PrinterSettings.PrinterName = name;
+				SendWindows(pages, name, n, null);
+				Say("Document transmis à l'imprimante (" + pages.Count + " page(s)).", false);
+			}
+			catch (Exception ex) { Say("Impression impossible : " + ex.Message, true); }
+		}
+
+		public static void SendWindows(List<PrintPageOps> pages, string printer, int n, string file)
+		{
+			using (PrintDocument d = new PrintDocument { DocumentName = "Scan réseau" })
+			{
+				d.PrinterSettings.PrinterName = printer;
 				d.PrinterSettings.Copies = (short)n;
+				if (file != null) { d.PrinterSettings.PrintToFile = true; d.PrinterSettings.PrintFileName = file; }
+				foreach (PaperSize z in d.PrinterSettings.PaperSizes) if (z.Kind == PaperKind.A4) { d.DefaultPageSettings.PaperSize = z; break; }
 				d.DefaultPageSettings.Landscape = true;
 				int i = 0;
 				d.PrintPage += (s, e) =>
 				{
-					e.Graphics.PageUnit = GraphicsUnit.Display;
 					Report.Paint(e.Graphics, pages[i], -e.PageSettings.HardMarginX, -e.PageSettings.HardMarginY, 100f / 72f);
 					e.HasMorePages = ++i < pages.Count;
 				};
 				d.Print();
-				Say("Document transmis à l'imprimante.", false);
 			}
-			catch (Exception ex) { Say("Impression impossible : " + ex.Message, true); }
 		}
 
 		private void SavePdf()

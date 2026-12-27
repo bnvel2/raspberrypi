@@ -16,7 +16,7 @@ Les énoncés élèves et corrigés enseignant sont dans `simulateur/docs/`.
 |---|---|---|
 | CyberNAS — jeu de cybersécurité façon PIX, à installer sur le NAS | `CyberNAS-windows.zip`, `CyberNAS.exe`, `CyberNAS-linux.tar.gz` | `cybernas/` |
 | SimRéseau Serveur V2 — simulateur réseau avec DHCP, DNS et Web | `SimreseauServeurV2.zip`, `SimreseauServeurV2.exe` | — |
-| Scanner Réseau Total v2 — inventaire du réseau, impression et PDF (Linux) | `installer-scanner-reseau-total.sh` | `scanner-reseau-total/` |
+| Scanner Réseau Total v2 — inventaire du réseau, impression et PDF | `ScannerReseauTotal.exe` (Windows), `installer-scanner-reseau-total.sh` (Linux) | `scanner-reseau-total/` |
 | Bastion — pare-feu personnel Windows / Linux | `bastion-windows.zip`, `bastion-linux.zip`, `installer-bastion.sh` (Linux, icône sur le bureau) | `bastion-pare-feu/` |
 | ProtoLab v4 — atelier d'électronique façon Fritzing + Arduino | `protolabv4.zip` (Windows), `protolabv4-linux.zip` | `protolab/` |
 | SD Rescue — effacement, test et formatage de cartes SD | `sd-rescue.zip` | `sd-rescue/` |

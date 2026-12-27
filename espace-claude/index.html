@@ -72,6 +72,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
     <a class="card dl" href="logiciel/SimreseauServeurV2.exe" download><b>SimRéseau Serveur V2 — fichier .exe direct</b><span>SimreseauServeurV2.exe · 12 Mo · Windows 10/11 64 bits · sans installation</span></a>
     <a class="card dl" href="logiciel/bastion-windows.zip" download><b>Bastion — pare-feu personnel (Windows)</b><span>bastion-windows.zip · 0,1 Mo · Python 3 requis · lanceur lancer_windows.bat · droits administrateur</span></a>
     <a class="card dl" href="logiciel/sd-rescue.zip" download><b>SD Rescue — effacement, test et formatage de cartes SD (Windows)</b><span>sd-rescue.zip · 0,02 Mo · Windows 10/11 · PowerShell intégré · lanceur Lancer-SDRescue.bat · droits administrateur</span></a>
+    <a class="card dl" href="logiciel/ScannerReseauTotal.exe" download><b>Scanner Réseau Total v2 — inventaire du réseau à imprimer (Windows)</b><span>ScannerReseauTotal.exe · 1,2 Mo · Windows 10/11 · un seul fichier, sans installation · impression et PDF, historique, export CSV</span></a>
     <a class="card dl" href="logiciel/ffmpeg-win64.zip" download><b>FFmpeg — codec et convertisseur vidéo/audio (Windows)</b><span>ffmpeg-win64.zip · 65 Mo · Windows 10/11 64 bits · ffmpeg.exe + licence GPL · logiciel tiers open source</span></a>
     <a class="card dl" href="logiciel/CocheFFmpeg-Windows.zip" download><b>Coche FFmpeg — convertir et retoucher des vidéos en cochant des cases (Windows)</b><span>CocheFFmpeg-Windows.zip · 54 Mo · Windows 10/11 64 bits · CocheFFmpeg.exe autonome, FFmpeg inclus (GPL v3) · sans installation</span></a>
     <a class="card dl" href="logiciel/reduire-videos-noel.ps1" download><b>Réduire des vidéos en 720p (Windows)</b><span>reduire-videos-noel.ps1 · 4 Ko · script PowerShell · 1280×720 H.264 · originaux envoyés à la Corbeille · nécessite FFmpeg</span></a>
@@ -163,9 +164,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
   <p>Inventaire des appareils d’un réseau : adresse IP, adresse MAC, fabricant, nom, type d’appareil et ports ouverts, avec comparaison au scan précédent, impression, enregistrement en PDF et export CSV.</p>
   <p class="note warn">À n’utiliser que sur un réseau dont on a l’autorisation.</p>
   <ol class="steps">
-    <li>Télécharger <code>installer-scanner-reseau-total.sh</code> avec la carte ci-dessus.</li>
-    <li>Ouvrir un terminal dans le dossier du téléchargement et lancer <code>bash installer-scanner-reseau-total.sh</code> (le mot de passe est demandé).</li>
-    <li>Ouvrir « Scanner Réseau Total » depuis le bureau, choisir le réseau, puis « Lancer le scan ».</li>
+    <li><b>Windows</b> : télécharger <code>ScannerReseauTotal.exe</code> et double-cliquer dessus. Si « Windows a protégé votre ordinateur » s’affiche : « Informations complémentaires » puis « Exécuter quand même » (le programme n’est pas signé).</li>
+    <li><b>Linux</b> : télécharger <code>installer-scanner-reseau-total.sh</code>, ouvrir un terminal dans le dossier du téléchargement et lancer <code>bash installer-scanner-reseau-total.sh</code> (le mot de passe est demandé).</li>
+    <li>Dans le logiciel, choisir le réseau, puis « Lancer le scan ».</li>
   </ol>
 </section>
 <section id="p-ha" hidden>
