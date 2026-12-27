@@ -22,7 +22,7 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           function Photo($n){ $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$R\$n.png") }
           & { (Get-CimInstance Win32_OperatingSystem).Caption; (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full').Version; Get-Printer | Select-Object Name,DriverName | Format-Table | Out-String; arp -a } *> "$R\journal.txt"
-          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
+          Set-DisplayResolution -Width 1600 -Height 900 -Force -ErrorAction SilentlyContinue; Start-Sleep 3; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
           $p=Start-Process $E -ArgumentList "--csv `"$C`"" -PassThru; Start-Sleep 8; Photo 'principal'; Stop-Process $p -Force
           $p=Start-Process $E -ArgumentList "--csv `"$C`" --demo-print" -PassThru; Start-Sleep 12; Photo 'impression'; Stop-Process $p -Force
           $p=Start-Process $E -ArgumentList "--csv `"$C`" --essai-impression `"Microsoft Print to PDF`" `"$R\imprime.pdf`"" -PassThru; $p.WaitForExit(40000); "code impression : $($p.HasExited) $($p.ExitCode)" >> "$R\journal.txt"; Start-Sleep 5; Photo 'apres-impression'; if(!$p.HasExited){Stop-Process $p -Force}

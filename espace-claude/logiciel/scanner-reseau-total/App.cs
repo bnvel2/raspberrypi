@@ -1246,8 +1246,9 @@ namespace ScannerReseau
 			Text = "Scanner Réseau Total";
 			Font = fUi;
 			BackColor = Page;
-			base.ClientSize = new Size(Sc(1500), Sc(820));
-			MinimumSize = new Size(Sc(1000), Sc(560));
+			Rectangle ecran = Screen.PrimaryScreen.WorkingArea;
+			base.ClientSize = new Size(Math.Min(Sc(1500), ecran.Width - 20), Math.Min(Sc(820), ecran.Height - 45));
+			MinimumSize = new Size(Math.Min(Sc(1000), ecran.Width), Math.Min(Sc(560), ecran.Height));
 			base.StartPosition = FormStartPosition.CenterScreen;
 			try
 			{
@@ -2440,7 +2441,7 @@ namespace ScannerReseau
 		private void LoadCsv(string file)
 		{
 			string[] lines = File.ReadAllLines(file, Encoding.UTF8);
-			List<string> heads = lines[0].TrimStart('\uFEFF').Split(';').ToList();
+			List<string> heads = lines[0].TrimStart(new char[] { '\uFEFF' }).Split(';').ToList();
 			all = new List<Device>();
 			foreach (string line in lines.Skip(1).Where((string l) => l.Length > 2))
 			{
