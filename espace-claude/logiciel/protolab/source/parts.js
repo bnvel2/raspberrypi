@@ -905,9 +905,18 @@
     bb: {
       pins: function () { return [[0, 0], [0, -6], [1, -3], [7, 0], [7, -6]]; }, bbox: function () { return [-0.5, -6.6, 7.5, 0.6]; },
       draw: function (p, st) {
-        var on = st && st.on;
-        return S.rect(-0.45, -6.55, 7.9, 7.1, '#1f5fbf', '#123d80', 0.06, 0.2) + S.text(3.5, -4.2, 'SRD-' + (p.Vn === 12 ? '12' : '05') + 'VDC', 0.6, '#fff') + S.text(3.5, -3.2, '10A 250VAC', 0.45, '#cde') +
-          S.text(3.5, -1.6, on ? 'COLLÉ' : 'REPOS', 0.55, on ? '#7f7' : '#bcd');
+        var on = st && st.on, u = on ? -4.45 : -1.55, C = '#e8c15a', k, s;
+        s = S.rect(-0.45, -6.55, 7.9, 7.1, '#1f5fbf', '#123d80', 0.06, 0.2) + S.text(3.5, -5.95, 'SRD-' + (p.Vn === 12 ? '12' : '05') + 'VDC', 0.6, '#fff');
+        // fenêtre transparente : bobine à gauche, contact mobile à droite
+        s += S.rect(-0.2, -5.35, 7.4, 4.7, '#0f2b57', '#7fa8e6', 0.05, 0.15);
+        s += S.rect(0, -4.9, 0.75, 3.8, on ? '#ffb347' : '#a8642a', '#5c3312', 0.05, 0.08);
+        for (k = 0; k < 6; k++) s += S.line(0.05, -4.55 + k * 0.62, 0.7, -4.4 + k * 0.62, on ? '#fff0c9' : '#7d4517', 0.07);
+        if (on) s += S.glow(0.37, -3, 0.45, '#ffb347', 0.5);
+        s += S.line(5.9, -4.9, 7, -4.9, C, 0.16) + S.line(5.9, -1.1, 7, -1.1, C, 0.16);           // contacts fixes NO (haut) et NC (bas)
+        s += S.circ(5.9, -4.8, 0.2, on ? '#7dff8a' : '#cfd6e0', '#444', 0.04) + S.circ(5.9, -1.2, 0.2, on ? '#cfd6e0' : '#7dff8a', '#444', 0.04);
+        s += S.line(1, -3, 5.8, u, on ? '#7dff8a' : '#f4f4f4', 0.24) + S.circ(5.8, u, 0.17, C, '#444', 0.04) + S.circ(1, -3, 0.24, C, '#444', 0.05); // lame mobile (commun)
+        s += S.text(1.75, -3.75, 'COM', 0.42, '#dfe9fb') + S.text(6.65, -4.4, 'NO', 0.42, '#dfe9fb') + S.text(6.65, -1.65, 'NC', 0.42, '#dfe9fb');
+        return s + S.text(3.5, -0.08, on ? 'COLLÉ' : 'REPOS', 0.6, on ? '#7dff8a' : '#cfe0fb', 'middle', 0, ' font-weight="bold"');
       }
     },
     sch: {

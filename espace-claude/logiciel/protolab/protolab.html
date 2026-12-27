@@ -3315,9 +3315,18 @@ PL.Arduino = (function () {
     bb: {
       pins: function () { return [[0, 0], [0, -6], [1, -3], [7, 0], [7, -6]]; }, bbox: function () { return [-0.5, -6.6, 7.5, 0.6]; },
       draw: function (p, st) {
-        var on = st && st.on;
-        return S.rect(-0.45, -6.55, 7.9, 7.1, '#1f5fbf', '#123d80', 0.06, 0.2) + S.text(3.5, -4.2, 'SRD-' + (p.Vn === 12 ? '12' : '05') + 'VDC', 0.6, '#fff') + S.text(3.5, -3.2, '10A 250VAC', 0.45, '#cde') +
-          S.text(3.5, -1.6, on ? 'COLLÉ' : 'REPOS', 0.55, on ? '#7f7' : '#bcd');
+        var on = st && st.on, u = on ? -4.45 : -1.55, C = '#e8c15a', k, s;
+        s = S.rect(-0.45, -6.55, 7.9, 7.1, '#1f5fbf', '#123d80', 0.06, 0.2) + S.text(3.5, -5.95, 'SRD-' + (p.Vn === 12 ? '12' : '05') + 'VDC', 0.6, '#fff');
+        // fenêtre transparente : bobine à gauche, contact mobile à droite
+        s += S.rect(-0.2, -5.35, 7.4, 4.7, '#0f2b57', '#7fa8e6', 0.05, 0.15);
+        s += S.rect(0, -4.9, 0.75, 3.8, on ? '#ffb347' : '#a8642a', '#5c3312', 0.05, 0.08);
+        for (k = 0; k < 6; k++) s += S.line(0.05, -4.55 + k * 0.62, 0.7, -4.4 + k * 0.62, on ? '#fff0c9' : '#7d4517', 0.07);
+        if (on) s += S.glow(0.37, -3, 0.45, '#ffb347', 0.5);
+        s += S.line(5.9, -4.9, 7, -4.9, C, 0.16) + S.line(5.9, -1.1, 7, -1.1, C, 0.16);           // contacts fixes NO (haut) et NC (bas)
+        s += S.circ(5.9, -4.8, 0.2, on ? '#7dff8a' : '#cfd6e0', '#444', 0.04) + S.circ(5.9, -1.2, 0.2, on ? '#cfd6e0' : '#7dff8a', '#444', 0.04);
+        s += S.line(1, -3, 5.8, u, on ? '#7dff8a' : '#f4f4f4', 0.24) + S.circ(5.8, u, 0.17, C, '#444', 0.04) + S.circ(1, -3, 0.24, C, '#444', 0.05); // lame mobile (commun)
+        s += S.text(1.75, -3.75, 'COM', 0.42, '#dfe9fb') + S.text(6.65, -4.4, 'NO', 0.42, '#dfe9fb') + S.text(6.65, -1.65, 'NC', 0.42, '#dfe9fb');
+        return s + S.text(3.5, -0.08, on ? 'COLLÉ' : 'REPOS', 0.6, on ? '#7dff8a' : '#cfe0fb', 'middle', 0, ' font-weight="bold"');
       }
     },
     sch: {
@@ -4795,6 +4804,29 @@ PL.EXAMPLES = (function () {
     }
     PL.addPart(p, 'resistor', { R: 470 }, [59, 14, 270]);
     W(p, [59, 7], [59, -2], BLK);
+    return p;
+  } });
+
+  ex.push({ name: 'Relais : un bouton commande un moteur', desc: 'Le bouton BP1 pilote un transistor qui alimente la bobine du relais. Au repos, le contact NC allume la LED verte ; bouton appuyé, le relais bascule sur NO, la LED s’éteint et le moteur tourne. Cliquez sur le bouton (Maj + clic : il reste enfoncé).', build: function () {
+    var p = base('Relais et moteur', 'Commande : BP1 -> R1 (1 kΩ) -> base du BC547, qui met la bobine du relais à la masse.\nD1 (1N4007) est la diode de roue libre : elle absorbe la surtension de la bobine à l’ouverture.\nPuissance : le commun (COM) est au +. Repos : COM-NC, la LED verte est allumée. Travail : COM-NO, le moteur tourne.\nÀ essayer : comparer le courant de la base et celui du moteur.');
+    batt(p, '4.5V');
+    W(p, [3, -3], [3, 13], RED); W(p, [4, -2], [4, 14], BLK);
+    PL.addPart(p, 'button', null, [6, 7, 0]);
+    W(p, [6, 11], [7, 13], RED);
+    PL.addPart(p, 'resistor', { R: 1000 }, [8, 9, 0]);        // R1 : bouton -> base
+    PL.addPart(p, 'npn547', null, [11, 7, 0]);                // C = 11, B = 12, E = 13
+    W(p, [13, 11], [13, 14], BLK);
+    PL.addPart(p, 'relay', { Vn: 5 }, [14, 10, 0]);
+    W(p, [14, 11], [14, 13], RED);                            // bobine 1 -> +
+    W(p, [11, 8], [14, 2], ORA);                              // bobine 2 -> collecteur
+    PL.addPart(p, 'd1n4007', null, [14, 1, 270]);             // roue libre : cathode au +
+    W(p, [15, 11], [15, 13], RED);                            // COM -> +
+    PL.addPart(p, 'motor', { Vn: 6 }, [25, -5, 0]);
+    W(p, [21, 2], [25, -5], YEL);                             // NO -> moteur
+    W(p, [26, -5], [26, -2], BLK);
+    PL.addPart(p, 'resistor', { R: 150 }, [21, 11, 0]);       // NC -> LED verte
+    PL.addPart(p, 'led', { color: 'vert' }, [25, 10, 0]);
+    W(p, [26, 11], [26, 14], BLK);
     return p;
   } });
 

@@ -105,7 +105,8 @@ BIBLIOTHÈQUE (61 composants, chacun avec dessin réaliste, symbole et empreinte
 EXEMPLES PRÊTS À SIMULER (menu Exemples)
   LED + résistance · Diviseur de tension + multimètre · Clignotant NE555 avec
   oscilloscope · Veilleuse automatique (LDR + transistor) · Régulateur 7805 ·
-  Arduino Nano « Blink » · Chenillard 10 LED (NE555 + CD4017)
+  Arduino Nano « Blink » · Chenillard 10 LED (NE555 + CD4017) ·
+  Relais : un bouton commande un moteur (contact mobile visible)
 
 FICHIERS ET EXPORTS
   - Projets : fichiers .protolab (JSON lisible), sauvegarde automatique du

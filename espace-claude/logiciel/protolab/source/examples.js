@@ -281,5 +281,28 @@ PL.EXAMPLES = (function () {
     return p;
   } });
 
+  ex.push({ name: 'Relais : un bouton commande un moteur', desc: 'Le bouton BP1 pilote un transistor qui alimente la bobine du relais. Au repos, le contact NC allume la LED verte ; bouton appuyé, le relais bascule sur NO, la LED s’éteint et le moteur tourne. Cliquez sur le bouton (Maj + clic : il reste enfoncé).', build: function () {
+    var p = base('Relais et moteur', 'Commande : BP1 -> R1 (1 kΩ) -> base du BC547, qui met la bobine du relais à la masse.\nD1 (1N4007) est la diode de roue libre : elle absorbe la surtension de la bobine à l’ouverture.\nPuissance : le commun (COM) est au +. Repos : COM-NC, la LED verte est allumée. Travail : COM-NO, le moteur tourne.\nÀ essayer : comparer le courant de la base et celui du moteur.');
+    batt(p, '4.5V');
+    W(p, [3, -3], [3, 13], RED); W(p, [4, -2], [4, 14], BLK);
+    PL.addPart(p, 'button', null, [6, 7, 0]);
+    W(p, [6, 11], [7, 13], RED);
+    PL.addPart(p, 'resistor', { R: 1000 }, [8, 9, 0]);        // R1 : bouton -> base
+    PL.addPart(p, 'npn547', null, [11, 7, 0]);                // C = 11, B = 12, E = 13
+    W(p, [13, 11], [13, 14], BLK);
+    PL.addPart(p, 'relay', { Vn: 5 }, [14, 10, 0]);
+    W(p, [14, 11], [14, 13], RED);                            // bobine 1 -> +
+    W(p, [11, 8], [14, 2], ORA);                              // bobine 2 -> collecteur
+    PL.addPart(p, 'd1n4007', null, [14, 1, 270]);             // roue libre : cathode au +
+    W(p, [15, 11], [15, 13], RED);                            // COM -> +
+    PL.addPart(p, 'motor', { Vn: 6 }, [25, -5, 0]);
+    W(p, [21, 2], [25, -5], YEL);                             // NO -> moteur
+    W(p, [26, -5], [26, -2], BLK);
+    PL.addPart(p, 'resistor', { R: 150 }, [21, 11, 0]);       // NC -> LED verte
+    PL.addPart(p, 'led', { color: 'vert' }, [25, 10, 0]);
+    W(p, [26, 11], [26, 14], BLK);
+    return p;
+  } });
+
   return ex;
 })();
