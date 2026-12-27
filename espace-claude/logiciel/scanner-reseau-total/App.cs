@@ -1632,9 +1632,19 @@ namespace ScannerReseau
 			{
 				SetHover(-1);
 			};
+			// Windows interdit de changer la hauteur des lignes pendant qu'une colonne se redimensionne : on le fait juste après.
+			bool pending = false;
 			grid.ColumnWidthChanged += delegate
 			{
-				RecomputeHeights();
+				if (!pending && base.IsHandleCreated)
+				{
+					pending = true;
+					BeginInvoke(new Action(delegate
+					{
+						pending = false;
+						RecomputeHeights();
+					}));
+				}
 			};
 			grid.SelectionChanged += delegate
 			{
